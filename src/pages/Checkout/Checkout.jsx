@@ -1,0 +1,311 @@
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useSearchParams, Link } from 'react-router-dom'
+import { Timestamp } from 'firebase/firestore'
+import { Lock, Truck, MessageCircle, AlertCircle, Sparkles } from 'lucide-react'
+import { Button } from '../../components/common/Button'
+import { Input, Textarea, Select, Checkbox } from '../../components/common/Field'
+import { EmptyState, PageLoader, Notice } from '../../components/common/Feedback'
+import { CouponField, useCoupon } from '../Bag/CouponField'
+import { loadStudioDraft, loadStudioRef, clearStudio, validateStudioStep } from '../Customize/Customize'
+import { useAuth } from '../../context/AuthContext'
+import { useBag } from '../../context/BagContext'
+import { useCatalog } from '../../context/CatalogContext'
+import { useSettings } from '../../context/SettingsContext'
+import { useToast } from '../../context/ToastContext'
+import { useForm } from '../../hooks/useForm'
+import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { rules, friendlyFirebaseError } from '../../utils/validation'
+import { resolveBag, latestDelivery } from '../../utils/bag'
+import { estimatePrice, shippingFor } from '../../utils/pricing'
+import { productImage } from '../../utils/product'
+import { formatPrice, formatRange } from '../../utils/format'
+import { makeOrderCode } from '../../utils/slug'
+import { dataUrlToBlob } from '../../utils/imageCompress'
+import { PROVINCES } from '../../utils/constants'
+import { newOrderId, createOrder } from '../../services/orderService'
+import { uploadImage } from '../../services/storageService'
+import { updateUserProfile } from '../../services/userService'
+
+const PAYMENT = [
+  { id: 'cod', icon: Truck, title: 'Cash on Delivery', text: 'Pay in cash when your order arrives.' },
+  { id: 'whatsapp', icon: MessageCircle, title: 'Confirm on WhatsApp', text: 'We agree payment details with you on WhatsApp (e.g. bank transfer) before we start.' },
+]
+
+const schema = {
+  name: [rules.required('Please enter the receiver’s name.'), rules.max(80)],
+  phone: [rules.required('A phone number is needed for delivery.'), rules.phone()],
+  line1: [rules.required('Please enter the delivery address.'), rules.min(8, 'Please enter the full address.'), rules.max(200)],
+  city: [rules.required('Please enter your city.'), rules.max(60)],
+  province: [rules.required('Please choose a province.')],
+  postalCode: [rules.max(10)],
+  notes: [rules.max(300)],
+}
+
+export default function Checkout() {
+  useDocumentTitle('Checkout')
+  const [params] = useSearchParams()
+  const mode = params.get('mode') === 'custom' ? 'custom' : 'bag'
+  const navigate = useNavigate()
+  const { user, profile, profileLoaded } = useAuth()
+  const bag = useBag()
+  const { getById, loading } = useCatalog()
+  const { pricing, store } = useSettings()
+  const { toast } = useToast()
+  const [payment, setPayment] = useState('cod')
+  const [saveProfile, setSaveProfile] = useState(true)
+  const [stage, setStage] = useState('')
+  const [customCoupon, setCustomCoupon] = useState('')
+  const [draft] = useState(loadStudioDraft)
+  const [ref] = useState(loadStudioRef)
+
+  const form = useForm({ name: '', phone: '', line1: '', city: '', province: '', postalCode: '', notes: '' }, schema)
+
+  useEffect(() => {
+    if (!profileLoaded) return
+    form.setValues((v) => ({
+      ...v,
+      name: v.name || profile?.name || user?.displayName || '',
+      phone: v.phone || profile?.phone || '',
+      line1: v.line1 || profile?.address?.line1 || '',
+      city: v.city || profile?.address?.city || '',
+      province: v.province || profile?.address?.province || '',
+      postalCode: v.postalCode || profile?.address?.postalCode || '',
+    }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileLoaded])
+
+  const built = useMemo(() => {
+    if (mode === 'bag') {
+      const lines = resolveBag(bag.items, getById, pricing)
+      return {
+        problems: lines.filter((l) => l.problem).map((l) => `${l.name}: ${l.problem}`),
+        products: lines.map((l) => l.product),
+        items: lines.filter((l) => l.product).map((l) => ({
+          productId: l.productId,
+          name: l.product.name,
+          image: productImage(l.product),
+          sizeId: l.sizeId || null,
+          sizeLabel: l.sizeLabel || '',
+          colors: l.color ? [l.color] : [],
+          material: l.product.materials?.[0] || '',
+          qty: l.qty,
+          unitPrice: l.line.unitPrice,
+          lineTotal: l.line.total,
+          customization: null,
+        })),
+      }
+    }
+    const product = getById(draft.productId)
+    const problems = []
+    if (!product) problems.push('Your design could not be found. Please start again in the Studio.')
+    else {
+      for (let s = 0; s < 4; s += 1) {
+        const e = validateStudioStep(s, draft, product)
+        if (Object.keys(e).length) problems.push(Object.values(e)[0])
+      }
+    }
+    if (!product) return { problems, products: [], items: [] }
+    const est = estimatePrice(product, draft, pricing)
+    return {
+      problems,
+      products: [product],
+      est,
+      items: [{
+        productId: product.id,
+        name: product.name,
+        image: productImage(product),
+        sizeId: draft.sizeId || null,
+        sizeLabel: product.sizes?.find((s) => s.id === draft.sizeId)?.label || '',
+        colors: draft.colors,
+        material: draft.material || product.materials?.[0] || '',
+        qty: est.qty,
+        unitPrice: est.unitPrice,
+        lineTotal: est.total,
+        customization: {
+          occasion: draft.occasion,
+          text: draft.text.trim(),
+          instructions: draft.instructions.trim(),
+          referenceImage: null,
+        },
+      }],
+    }
+  }, [mode, bag.items, getById, pricing, draft])
+
+  const subtotal = built.items.reduce((n, i) => n + i.lineTotal, 0)
+  const couponCode = mode === 'bag' ? bag.couponCode : customCoupon
+  const coupon = useCoupon(couponCode, subtotal)
+  const discount = coupon.error ? 0 : coupon.discount
+  const shipping = built.items.length ? shippingFor(subtotal - discount, store) : 0
+  const total = subtotal - discount + shipping
+  const maxQty = Math.max(1, ...built.items.map((i) => i.qty))
+  const delivery = latestDelivery(built.products, pricing, { qty: maxQty, customized: mode === 'custom' })
+
+  const placeOrder = form.handleSubmit(async (values) => {
+    if (built.problems.length) {
+      toast({ title: 'Please fix the issues in your order first', tone: 'error' })
+      return
+    }
+    try {
+      const orderId = newOrderId()
+      const items = built.items.map((i) => ({ ...i, customization: i.customization ? { ...i.customization } : null }))
+      if (mode === 'custom' && ref?.dataUrl) {
+        setStage('Uploading your reference image…')
+        const blob = await dataUrlToBlob(ref.dataUrl)
+        items[0].customization.referenceImage = await uploadImage(blob, `references/${user.uid}/${orderId}/reference`, { compress: false })
+      }
+      setStage('Placing your order…')
+      const order = {
+        orderCode: makeOrderCode(),
+        userId: user.uid,
+        customer: { name: values.name.trim(), email: user.email, phone: values.phone.trim() },
+        type: mode === 'custom' ? 'custom' : 'ready',
+        productIds: [...new Set(items.map((i) => i.productId))],
+        items,
+        pricing: {
+          subtotal,
+          discount,
+          couponCode: discount > 0 ? couponCode : '',
+          shippingFee: shipping,
+          estimatedTotal: total,
+          finalPrice: null,
+          priceNote: '',
+          currency: 'PKR',
+          priceConfirmedAt: null,
+        },
+        delivery: {
+          name: values.name.trim(),
+          phone: values.phone.trim(),
+          address: values.line1.trim(),
+          city: values.city.trim(),
+          province: values.province,
+          postalCode: values.postalCode.trim(),
+          notes: values.notes.trim(),
+          estimatedFrom: delivery ? Timestamp.fromDate(delivery.from) : null,
+          estimatedTo: delivery ? Timestamp.fromDate(delivery.to) : null,
+          trackingNo: '',
+        },
+        payment: { method: payment, status: 'unpaid' },
+      }
+      await createOrder(orderId, order)
+      if (saveProfile) {
+        updateUserProfile(
+          user.uid,
+          { name: profile?.name || values.name, phone: values.phone, address: { line1: values.line1, city: values.city, province: values.province, postalCode: values.postalCode } },
+          profile,
+          user.email,
+        ).catch((e) => console.warn('Profile not updated', e))
+      }
+      if (mode === 'custom') clearStudio()
+      else bag.clear()
+      navigate(`/order/success/${orderId}`, { replace: true })
+    } catch (err) {
+      console.error(err)
+      toast({ title: 'Your order could not be placed', description: friendlyFirebaseError(err), tone: 'error', duration: 7000 })
+    } finally {
+      setStage('')
+    }
+  })
+
+  if (loading) return <PageLoader />
+
+  if (!built.items.length) {
+    return (
+      <div className="container-x py-16">
+        <EmptyState
+          title={mode === 'custom' ? 'No design to check out' : 'Your bag is empty'}
+          description={built.problems[0] || 'Add something to your bag or design a piece in the Studio first.'}
+          action={<Button to={mode === 'custom' ? '/customize' : '/shop'}>{mode === 'custom' ? 'Open the Studio' : 'Go to shop'}</Button>}
+        />
+      </div>
+    )
+  }
+
+  return (
+    <div className="container-x pt-10 sm:pt-14">
+      <p className="eyebrow mb-3">{mode === 'custom' ? 'Custom order' : 'Checkout'}</p>
+      <h1 className="display text-5xl sm:text-6xl">Delivery details</h1>
+
+      <form onSubmit={placeOrder} noValidate className="mt-10 grid gap-10 lg:grid-cols-[1fr_400px]">
+        <div className="space-y-10">
+          {built.problems.length > 0 && (
+            <Notice tone="danger" icon={AlertCircle}>
+              <p className="font-semibold">Please fix these before placing your order:</p>
+              <ul className="mt-1 list-disc pl-5">{built.problems.map((p) => <li key={p}>{p}</li>)}</ul>
+              <Link to={mode === 'custom' ? '/customize' : '/bag'} className="mt-2 inline-block font-semibold underline">{mode === 'custom' ? 'Back to the Studio' : 'Back to your bag'}</Link>
+            </Notice>
+          )}
+          <section aria-labelledby="address-title" className="card-surface p-6 sm:p-8">
+            <h2 id="address-title" className="text-lg font-semibold">Where should we deliver?</h2>
+            <div className="mt-6 grid gap-5 sm:grid-cols-2">
+              <Input label="Receiver’s full name" required autoComplete="name" {...form.bind('name')} />
+              <Input label="Phone (WhatsApp preferred)" type="tel" required autoComplete="tel" placeholder="03XX XXXXXXX" {...form.bind('phone')} />
+              <Input className="sm:col-span-2" label="Address" required autoComplete="street-address" placeholder="House, street, area" {...form.bind('line1')} />
+              <Input label="City" required autoComplete="address-level2" {...form.bind('city')} />
+              <Select label="Province" required placeholder="Choose province" options={PROVINCES} {...form.bind('province')} />
+              <Input label="Postal code" autoComplete="postal-code" hint="Optional" {...form.bind('postalCode')} />
+              <Textarea className="sm:col-span-2" rows={2} label="Delivery notes" hint="Optional, e.g. nearest landmark or best time to call" {...form.bind('notes')} />
+            </div>
+            <Checkbox className="mt-5" id="save-profile" label="Save these details to my profile" checked={saveProfile} onChange={(e) => setSaveProfile(e.target.checked)} />
+          </section>
+
+          <section aria-labelledby="payment-title" className="card-surface p-6 sm:p-8">
+            <h2 id="payment-title" className="text-lg font-semibold">Payment</h2>
+            <p className="mt-1 text-sm muted">No online payment is taken. Choose how you would like to pay.</p>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-labelledby="payment-title">
+              {PAYMENT.map(({ id, icon: Icon, title, text }) => (
+                <label key={id} className={`flex cursor-pointer gap-3 rounded-2xl border-2 p-4 transition-colors ${payment === id ? 'border-ink bg-beige/40' : 'border-beige hover:border-beige-dark'}`}>
+                  <input type="radio" name="payment" value={id} checked={payment === id} onChange={() => setPayment(id)} className="mt-1 size-4 accent-ink" />
+                  <span>
+                    <span className="flex items-center gap-2 font-semibold"><Icon className="size-4 text-terracotta-dark" />{title}</span>
+                    <span className="mt-1 block text-sm muted">{text}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="card-surface space-y-5 p-6">
+            <h2 className="text-lg font-semibold">Your order</h2>
+            <ul className="space-y-4">
+              {built.items.map((i) => (
+                <li key={i.productId + i.sizeId + i.colors.join()} className="flex gap-3">
+                  <img src={i.image} alt="" className="size-16 rounded-xl object-cover" />
+                  <div className="min-w-0 flex-1 text-sm">
+                    <p className="font-semibold">{i.name}</p>
+                    <p className="muted">{[i.sizeLabel, i.colors.join(', ')].filter(Boolean).join(' · ')} · Qty {i.qty}</p>
+                    {i.customization?.text && <p className="muted">“{i.customization.text}”</p>}
+                  </div>
+                  <p className="text-sm font-semibold">{formatPrice(i.lineTotal)}</p>
+                </li>
+              ))}
+            </ul>
+            {mode === 'custom' && (
+              <p className="flex items-center gap-2 rounded-xl bg-beige/60 px-3 py-2 text-xs">
+                <Sparkles className="size-4 text-terracotta-dark" /> {ref ? 'Reference image will be attached.' : 'No reference image.'} <Link to="/customize" className="ml-auto font-semibold underline">Edit design</Link>
+              </p>
+            )}
+            {mode === 'bag' ? (
+              <CouponField code={bag.couponCode} setCode={bag.setCouponCode} state={coupon} />
+            ) : (
+              <CouponField code={customCoupon} setCode={setCustomCoupon} state={coupon} />
+            )}
+            <dl className="space-y-2 border-t border-beige pt-4 text-sm">
+              <div className="flex justify-between"><dt className="muted">Subtotal</dt><dd>{formatPrice(subtotal)}</dd></div>
+              {discount > 0 && <div className="flex justify-between text-[#3E4630]"><dt>Discount</dt><dd>−{formatPrice(discount)}</dd></div>}
+              <div className="flex justify-between"><dt className="muted">Delivery</dt><dd>{shipping ? formatPrice(shipping) : 'Free'}</dd></div>
+              <div className="flex justify-between border-t border-beige pt-3 text-base font-semibold"><dt>Estimated total</dt><dd>{formatPrice(total)}</dd></div>
+            </dl>
+            {delivery && <p className="text-sm muted">Estimated delivery: <span className="font-semibold text-ink">{formatRange(delivery.from, delivery.to)}</span></p>}
+            {mode === 'custom' && <p className="rounded-xl bg-[#F7E7C8] p-3 text-xs text-[#6A4A12]">Custom orders may require final price confirmation by the shop before work begins.</p>}
+            <Button type="submit" size="lg" className="w-full" icon={Lock} loading={!!stage || form.submitting} disabled={built.problems.length > 0}>
+              {stage || 'Place order'}
+            </Button>
+            <p className="text-center text-xs muted">By placing this order you agree to be contacted on WhatsApp or phone about it.</p>
+          </div>
+        </aside>
+      </form>
+    </div>
+  )
+}

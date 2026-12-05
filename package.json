@@ -1,0 +1,49 @@
+{
+  "name": "rang-o-dastakari",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Rang-o-Dastakari: handmade crochet shopping and customisation platform",
+  "scripts": {
+    "local": "node scripts/local.mjs",
+    "local:phone": "node scripts/local.mjs --phone",
+    "dev": "vite",
+    "dev:emulator": "vite --mode emulator",
+    "build": "vite build",
+    "preview": "vite preview",
+    "emulators": "firebase emulators:start --project demo-rang-o-dastakari",
+    "seed:emulator": "node scripts/seed.mjs --emulator",
+    "seed": "node scripts/seed.mjs",
+    "set-admin": "node scripts/set-admin.mjs",
+    "test": "vitest run src",
+    "test:rules": "firebase emulators:exec --project demo-rang-o-dastakari --only auth,firestore,storage \"vitest run --config vitest.rules.config.js\"",
+    "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes,storage"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.0",
+    "@fontsource/anton": "^5.3.0",
+    "@fontsource/fraunces": "^5.3.0",
+    "firebase": "^12.19.0",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.30",
+    "lucide-react": "^1.88.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "recharts": "^3.11.3"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "firebase-admin": "^14.5.1",
+    "firebase-tools": "^15.38.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@firebase/app": "0.16.2",
+    "@firebase/app-compat": "0.5.18"
+  }
+}

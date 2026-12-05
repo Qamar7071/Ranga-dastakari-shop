@@ -1,0 +1,218 @@
+rules_version = '2';
+
+// Rang-o-Dastakari Firestore security rules.
+// Admin = Firebase Auth custom claim { admin: true }, set only with the Admin SDK
+// (scripts/set-admin.mjs). No profile field can grant admin rights.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.get('admin', false) == true; }
+    function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
+    function data() { return request.resource.data; }
+    function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
+    function optStr(v, max) { return v is string && v.size() <= max; }
+    function changedOnly(keys) { return data().diff(resource.data).affectedKeys().hasOnly(keys); }
+    function validAddress(a) {
+      return a is map
+        && a.keys().hasOnly(['line1', 'city', 'province', 'postalCode'])
+        && optStr(a.get('line1', ''), 200) && optStr(a.get('city', ''), 80)
+        && optStr(a.get('province', ''), 80) && optStr(a.get('postalCode', ''), 12);
+    }
+
+    // ---------- users ----------
+    // A customer may only write their own name, phone and address.
+    match /users/{uid} {
+      allow read: if isSelf(uid) || isAdmin();
+      allow create: if isSelf(uid)
+        && data().keys().hasOnly(['name', 'email', 'phone', 'address', 'createdAt', 'updatedAt'])
+        && str(data().name, 1, 80)
+        && data().email == request.auth.token.email
+        && optStr(data().phone, 20)
+        && validAddress(data().address)
+        && data().createdAt == request.time;
+      allow update: if isSelf(uid)
+        && changedOnly(['name', 'phone', 'address', 'updatedAt'])
+        && str(data().name, 1, 80)
+        && optStr(data().phone, 20)
+        && validAddress(data().address);
+      allow delete: if false;
+    }
+
+    // ---------- catalog ----------
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /products/{id} {
+      // Drafts are hidden from the public. List queries must filter status == 'active'.
+      allow read: if resource.data.status == 'active' || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /settings/{name} {
+      allow read: if true;
+      allow write: if isAdmin() && name in ['store', 'pricing', 'catalog'];
+    }
+
+    // ---------- coupons ----------
+    // Signed-in customers can look up one code; nobody but the admin can list them.
+    match /coupons/{code} {
+      allow get: if signedIn();
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // ---------- orders ----------
+    match /orders/{orderId} {
+      allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+
+      // Customers place orders in "received" state with no final price.
+      // The owner reviews the estimate and confirms the real price.
+      allow create: if signedIn()
+        && data().keys().hasOnly(['orderCode', 'userId', 'customer', 'type', 'productIds', 'items', 'pricing',
+                                  'delivery', 'payment', 'status', 'statusHistory', 'rejectionReason', 'adminNote',
+                                  'createdAt', 'updatedAt'])
+        && data().userId == request.auth.uid
+        && str(data().orderCode, 6, 30)
+        && data().customer.email == request.auth.token.email
+        && str(data().customer.name, 1, 80)
+        && str(data().customer.phone, 7, 20)
+        && data().type in ['ready', 'custom']
+        && data().items is list && data().items.size() >= 1 && data().items.size() <= 30
+        && data().productIds is list && data().productIds.size() >= 1 && data().productIds.size() <= 30
+        && data().pricing.finalPrice == null
+        && data().pricing.priceConfirmedAt == null
+        && data().pricing.estimatedTotal is number && data().pricing.estimatedTotal >= 0
+        && data().pricing.subtotal is number && data().pricing.subtotal >= 0
+        && data().pricing.currency == 'PKR'
+        && data().payment.keys().hasOnly(['method', 'status'])
+        && data().payment.method in ['cod', 'whatsapp']
+        && data().payment.status == 'unpaid'
+        && str(data().delivery.address, 3, 200)
+        && str(data().delivery.city, 2, 80)
+        && data().delivery.trackingNo == ''
+        && data().status == 'received'
+        && data().statusHistory.size() == 1
+        && data().statusHistory[0].status == 'received'
+        && data().statusHistory[0].by == 'customer'
+        && data().rejectionReason == ''
+        && data().adminNote == ''
+        && data().createdAt == request.time;
+
+      // Customers may only cancel their own order while it is still "received",
+      // or update the chat summary (last message, read time) on their own order.
+      allow update: if isAdmin() || (
+        signedIn()
+        && resource.data.userId == request.auth.uid
+        && resource.data.status == 'received'
+        && changedOnly(['status', 'statusHistory', 'updatedAt'])
+        && data().status == 'cancelled'
+        && data().statusHistory.size() == resource.data.statusHistory.size() + 1
+        && data().statusHistory[data().statusHistory.size() - 1].status == 'cancelled'
+        && data().statusHistory[data().statusHistory.size() - 1].by == 'customer'
+      ) || (
+        signedIn()
+        && resource.data.userId == request.auth.uid
+        && changedOnly(['chat'])
+        && customerChatUpdate()
+      );
+      allow delete: if false;
+
+      // Chat between the customer and the owner about this order.
+      match /messages/{messageId} {
+        function order() { return get(/databases/$(database)/documents/orders/$(orderId)).data; }
+        allow read: if isAdmin() || (signedIn() && order().userId == request.auth.uid);
+        allow create: if signedIn()
+          && data().keys().hasOnly(['text', 'sender', 'senderName', 'createdAt'])
+          && str(data().text, 1, 1000)
+          && str(data().senderName, 1, 80)
+          && data().createdAt == request.time
+          && ((isAdmin() && data().sender == 'admin')
+              || (data().sender == 'customer' && order().userId == request.auth.uid));
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
+    }
+
+    // The customer's side of the chat summary: they can say they sent a message or read the
+    // owner's replies, but never touch the owner's read marker.
+    function customerChatUpdate() {
+      let before = resource.data.get('chat', {});
+      let after = data().chat;
+      let changed = after.diff(before).affectedKeys();
+      return after is map
+        && after.keys().hasOnly(['lastAt', 'lastBy', 'lastText', 'adminSeenAt', 'customerSeenAt'])
+        && !changed.hasAny(['adminSeenAt'])
+        && (!changed.hasAny(['customerSeenAt']) || after.customerSeenAt == request.time)
+        && (!changed.hasAny(['lastAt', 'lastBy', 'lastText'])
+            || (after.lastBy == 'customer' && after.lastAt == request.time && str(after.lastText, 1, 140)));
+    }
+
+    // ---------- reviews ----------
+    // Only for a product in one of the author's delivered orders. Doc id = orderId_productId,
+    // so each order item can be reviewed once. Reviews stay hidden until the admin approves.
+    match /reviews/{reviewId} {
+      allow read: if resource.data.approved == true
+        || (signedIn() && resource.data.userId == request.auth.uid)
+        || isAdmin();
+      allow create: if signedIn()
+        && data().keys().hasOnly(['productId', 'productName', 'orderId', 'userId', 'userName', 'rating',
+                                  'title', 'text', 'approved', 'isDemo', 'createdAt'])
+        && data().userId == request.auth.uid
+        && reviewId == data().orderId + '_' + data().productId
+        && data().rating is int && data().rating >= 1 && data().rating <= 5
+        && optStr(data().title, 80)
+        && str(data().text, 10, 1000)
+        && str(data().userName, 1, 80)
+        && data().approved == false
+        && data().isDemo == false
+        && data().createdAt == request.time
+        && get(/databases/$(database)/documents/orders/$(data().orderId)).data.userId == request.auth.uid
+        && get(/databases/$(database)/documents/orders/$(data().orderId)).data.status == 'delivered'
+        && data().productId in get(/databases/$(database)/documents/orders/$(data().orderId)).data.productIds;
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- wishlists ----------
+    match /wishlists/{uid} {
+      allow read: if isSelf(uid);
+      allow write: if isSelf(uid)
+        && request.resource.data.keys().hasOnly(['productIds', 'updatedAt'])
+        && request.resource.data.productIds is list
+        && request.resource.data.productIds.size() <= 200;
+    }
+
+    // ---------- public forms (create-only) ----------
+    match /newsletter/{id} {
+      allow read, delete: if isAdmin();
+      // create only: re-subscribing the same email is an update and is refused.
+      allow create: if data().keys().hasOnly(['email', 'createdAt'])
+        && str(data().email, 5, 254)
+        && data().email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$')
+        && data().createdAt == request.time;
+    }
+
+    match /messages/{id} {
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin() && changedOnly(['status']) && data().status in ['new', 'handled'];
+      allow create: if data().keys().hasOnly(['name', 'email', 'phone', 'subject', 'message', 'status', 'createdAt'])
+        && str(data().name, 1, 80)
+        && str(data().email, 5, 254)
+        && data().email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$')
+        && optStr(data().phone, 20)
+        && str(data().subject, 1, 60)
+        && str(data().message, 10, 2000)
+        && data().status == 'new'
+        && data().createdAt == request.time;
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

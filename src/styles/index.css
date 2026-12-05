@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FAF6F0;
+  --color-beige: #EDE2D5;
+  --color-beige-dark: #E2D3C1;
+  /* Main colour: Windows-style azure blue (text, buttons, dark sections). */
+  --color-ink: #0067C0;
+  --color-ink-dark: #005A9E;
+  --color-ink-soft: #526878;
+  /* Light accent for text on blue, where terracotta would be too dark to read. */
+  --color-peach: #F8E1D4;
+  --color-terracotta: #B9755B;
+  --color-terracotta-dark: #9A5C44;
+  --color-sage: #A5AE91;
+  --color-sage-light: #DDE2D1;
+  --color-danger: #A63A2B;
+
+  --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
+  --font-serif: "Fraunces", "Georgia", serif;
+  --font-sans: "DM Sans Variable", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius-card: 1.25rem;
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-fade-up: fade-up 0.6s var(--ease-expo) both;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html { scroll-behavior: auto; -webkit-tap-highlight-color: transparent; }
+  body { font-family: var(--font-sans); background: var(--color-cream); color: var(--color-ink); }
+  ::selection { background: var(--color-terracotta); color: #fff; }
+  :focus-visible { outline: 2px solid var(--color-terracotta-dark); outline-offset: 3px; border-radius: 6px; }
+  img { max-width: 100%; display: block; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  input[type="number"]::-webkit-inner-spin-button { opacity: 0.4; }
+}
+
+@layer components {
+  .container-x { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: 1.25rem; }
+  @media (min-width: 768px) { .container-x { padding-inline: 2.5rem; } }
+  @media (min-width: 1280px) { .container-x { padding-inline: 3rem; } }
+
+  .display { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.005em; line-height: 0.92; font-weight: 400; }
+  .accent { font-family: var(--font-serif); font-style: italic; font-weight: 500; text-transform: none; letter-spacing: -0.01em; }
+  .eyebrow { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-terracotta-dark); }
+  .muted { color: var(--color-ink-soft); }
+
+  .card-surface { background: #fff; border-radius: var(--radius-card); box-shadow: 0 1px 0 color-mix(in srgb, var(--color-ink) 6%, transparent), 0 10px 30px -18px color-mix(in srgb, var(--color-ink) 25%, transparent); }
+  .image-bed { background: var(--color-beige); border-radius: var(--radius-card); overflow: hidden; }
+
+  .input-base {
+    width: 100%; border-radius: 0.875rem; border: 1px solid #DCCDBB; background: #fff;
+    padding: 0.75rem 1rem; font-size: 0.95rem; color: var(--color-ink);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .input-base::placeholder { color: #8A98A3; }
+  .input-base:focus { outline: none; border-color: var(--color-terracotta-dark); box-shadow: 0 0 0 3px rgba(185,117,91,0.18); }
+  .input-base[aria-invalid="true"] { border-color: var(--color-danger); }
+
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+
+  .link-underline { background-image: linear-gradient(currentColor, currentColor); background-size: 0% 1px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size .4s var(--ease-expo); }
+  .link-underline:hover { background-size: 100% 1px; }
+}
+
+/* Lenis smooth scroll */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+@media print {
+  header, footer, nav, .no-print { display: none !important; }
+  body { background: #fff; }
+}
