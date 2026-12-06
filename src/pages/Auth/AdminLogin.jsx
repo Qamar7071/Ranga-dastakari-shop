@@ -11,11 +11,12 @@ import { useToast } from '../../context/ToastContext'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useAdminManifest } from '../../hooks/useAdminManifest'
 import { rules, friendlyFirebaseError } from '../../utils/validation'
-import { login, logout } from '../../services/authService'
+import { login, logout, hasOwnerAccess } from '../../services/authService'
 
 /**
  * The owner's own way in: a focused login that works well on a phone. Owner access comes from
- * the admin custom claim, never from anything typed here, so a customer account is turned away.
+ * the admin claim or an admins/{uid} document (see hasOwnerAccess), never from anything typed
+ * here, so a customer account is turned away.
  */
 export default function AdminLogin() {
   useDocumentTitle('Owner login')
@@ -36,8 +37,7 @@ export default function AdminLogin() {
     setDenied(false)
     try {
       const cred = await login(email, password)
-      const token = await cred.user.getIdTokenResult(true)
-      if (!token.claims.admin) {
+      if (!(await hasOwnerAccess(cred.user, { refresh: true }))) {
         await logout()
         setDenied(true)
         return

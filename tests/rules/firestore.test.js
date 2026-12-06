@@ -16,6 +16,8 @@ const alice = () => env.authenticatedContext(ALICE.uid, { email: ALICE.email }).
 const bob = () => env.authenticatedContext(BOB.uid, { email: BOB.email }).firestore()
 const admin = () => env.authenticatedContext('owner', { email: 'owner@example.com', admin: true }).firestore()
 const guest = () => env.unauthenticatedContext().firestore()
+// An owner made in the Firebase console: no claim, just a document admins/carol.
+const carol = () => env.authenticatedContext('carol', { email: 'carol@example.com' }).firestore()
 
 const emptyAddress = { line1: '', city: '', province: '', postalCode: '' }
 
@@ -75,6 +77,32 @@ describe('users', () => {
     await assertFails(updateDoc(doc(alice(), 'users/bob'), { name: 'Hacked' }))
     await assertFails(getDocs(collection(alice(), 'users')))
     await assertSucceeds(getDocs(collection(admin(), 'users')))
+  })
+})
+
+describe('owner via admins document', () => {
+  it('nobody can make themselves owner from the site', async () => {
+    await assertFails(setDoc(doc(alice(), 'admins/alice'), { role: 'owner' }))
+    await assertFails(setDoc(doc(admin(), 'admins/alice'), { role: 'owner' }))
+    await seed('admins/carol', { role: 'owner' })
+    await assertFails(updateDoc(doc(carol(), 'admins/carol'), { role: 'boss' }))
+    await assertFails(deleteDoc(doc(carol(), 'admins/carol')))
+  })
+  it('an owner can read only their own entry', async () => {
+    await seed('admins/carol', { role: 'owner' })
+    await assertSucceeds(getDoc(doc(carol(), 'admins/carol')))
+    await assertFails(getDoc(doc(alice(), 'admins/carol')))
+    await assertSucceeds(getDoc(doc(alice(), 'admins/alice')))
+    await assertFails(getDoc(doc(guest(), 'admins/carol')))
+  })
+  it('an owner listed in admins/ gets the same rights as the admin claim', async () => {
+    await seed('orders/o1', newOrder())
+    await assertFails(setDoc(doc(carol(), 'categories/c1'), { name: 'Toys', slug: 'toys' }))
+    await assertFails(getDoc(doc(carol(), 'orders/o1')))
+    await seed('admins/carol', { role: 'owner' })
+    await assertSucceeds(setDoc(doc(carol(), 'categories/c1'), { name: 'Toys', slug: 'toys' }))
+    await assertSucceeds(getDoc(doc(carol(), 'orders/o1')))
+    await assertSucceeds(getDocs(collection(carol(), 'orders')))
   })
 })
 

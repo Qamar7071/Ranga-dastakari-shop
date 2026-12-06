@@ -80,7 +80,7 @@ and architecture write-up is in [`docs/PHASE-1-ARCHITECTURE.md`](docs/PHASE-1-AR
 ### For the studio owner (admin)
 - **Owner login** at `/admin/login` (also linked as "Owner login" in the footer). Works on any
   phone, tablet or computer, and the dashboard can be added to the home screen like an app.
-  Customer accounts are turned away: access comes only from the admin claim (see
+  Customer accounts are turned away: access comes only from the owner list (see
   [Security model](#security-model)).
 - **Works on a phone**: a slide-out menu, and orders and products shown as cards on small screens.
 - **Messages**: a live chat with the customer on every order. New messages show as a badge on
@@ -251,7 +251,7 @@ This runs 23 unit tests for the price estimator (including the worked example th
 npm run test:rules
 ```
 
-This runs 24 Firestore and Storage security-rule tests. It starts its own emulators, so **stop
+This runs 29 Firestore and Storage security-rule tests. It starts its own emulators, so **stop
 `npm run emulators` first**. The tests clear the emulator database, so never point them at the
 emulators that hold your dev data.
 
@@ -274,7 +274,9 @@ You need to do this once, on your own computer.
    (for Pakistan, `asia-south1` Mumbai is closest), and start in **production mode**.
 4. Open **Build → Storage → Get started**. Storage needs the pay-as-you-go **Blaze** plan. It has
    a free monthly allowance, so a small shop usually pays nothing, but a card must be on file. Set
-   a **budget alert** (for example $1) in Google Cloud Billing.
+   a **budget alert** (for example $1) in Google Cloud Billing. You can skip this step at first: the
+   site runs on the free plan with the sample photos, but uploading product photos and customers'
+   reference photos needs Storage.
 5. Open **Project settings → General → Your apps**, add a **Web app**, and copy its config.
 
 ### 2. Connect the site
@@ -285,6 +287,16 @@ Paste the web-app config into `.env.local`. These values identify your project a
 design; they are not secrets. Keep `VITE_USE_EMULATORS=false`.
 
 ### 3. Publish the security rules
+
+**In the browser (no terminal needed):**
+1. Open `firestore.rules` from this project (on GitHub: open the file, then **Copy raw file**).
+2. In Firebase, open **Firestore Database → Rules**, select everything in the editor, paste, and
+   click **Publish**.
+3. Later, once Storage is turned on, do the same with `storage.rules` in **Storage → Rules**. If
+   Firebase asks to give Storage permission to read Firestore, allow it (the Storage rules check the
+   same owner list).
+
+**Or from your computer:**
 ```bash
 npx firebase login
 ```
@@ -292,7 +304,16 @@ npx firebase login
 npm run deploy:rules -- --project YOUR-PROJECT-ID
 ```
 
+Not on the Blaze plan yet, so Storage is not set up? Publish only the database rules for now, and
+run the command above later, once Storage is turned on:
+
+```bash
+npm run deploy:firestore -- --project YOUR-PROJECT-ID
+```
+
 ### 4. Load the starter catalogue (optional)
+You can skip this: the site works with no products yet, and you add your own categories and
+products in the dashboard. To start with the sample catalogue instead (it needs your computer):
 1. In **Project settings → Service accounts**, click **Generate new private key** and save the file
    in the project folder as `service-account.json`.
 2. Run:
@@ -309,15 +330,26 @@ carry a "Sample" badge so they are never mistaken for real stock.
 > keep it somewhere safe.
 
 ### 5. Make yourself the admin
-1. Run the site (`npm run dev`), open http://localhost:5173/register and create your own account.
-2. Run:
-   ```bash
-   npm run set-admin -- you@example.com --key ./service-account.json
-   ```
-3. Sign out and back in at `/admin/login` (or press **Refresh access** on `/admin`). An **Admin**
-   link now appears in the bar at the top of the site, and the account icon opens the dashboard.
+First create your own account on the live site at `/register` (or `npm run dev` and
+http://localhost:5173/register). Then choose one way:
 
-To remove someone's admin access, run the same command with `--revoke`.
+**In the browser (no terminal needed):**
+1. Firebase → **Authentication → Users**: copy your account's **User UID**.
+2. Firebase → **Firestore Database → Data → + Start collection**. Collection ID: `admins`.
+3. Document ID: paste your User UID. Add one field: `role` (string) = `owner`. Click **Save**.
+4. Open `/admin/login` and log in (or press **Refresh access** on `/admin`).
+
+To remove someone's owner access, delete their document in `admins`.
+
+**Or from your computer:**
+```bash
+npm run set-admin -- you@example.com --key ./service-account.json
+```
+Then sign out and back in at `/admin/login`. To remove access, run the same command with
+`--revoke`.
+
+Either way, an **Admin** link appears in the bar at the top of the site, and the account icon opens
+the dashboard.
 
 ---
 
@@ -328,7 +360,9 @@ To remove someone's admin access, run the same command with `--revoke`.
    Vite, so there is nothing to change.
 3. Under **Environment Variables**, add the six `VITE_FIREBASE_*` values from `.env.local`, and
    `VITE_USE_EMULATORS=false`.
-4. Click **Deploy**.
+4. Click **Deploy**. Already deployed before adding the variables (the site shows "Connect Firebase
+   to continue")? Open **Deployments**, click **⋯** on the latest one and choose **Redeploy**. The
+   values are built into the site, so a change needs a new deployment.
 5. In Firebase, open **Authentication → Settings → Authorised domains** and add your Vercel domain
    (for example `rang-o-dastakari.vercel.app`) and any custom domain. Password-reset emails and
    logins need this.
@@ -452,7 +486,10 @@ use a deeper shade of the same colour for `--color-ink`, and keep the light one 
 
 ## Security model
 
-- **Admin is a Firebase custom claim** (`admin: true`), set only by `scripts/set-admin.mjs` on a
+- **Owner (admin) access** comes from either a Firebase custom claim (`admin: true`, set by
+  `scripts/set-admin.mjs`) or a document `admins/{uid}` created in the Firebase console. The rules
+  refuse every write to `admins/` from the website, so no customer can add themselves.
+- The custom claim is set only by `scripts/set-admin.mjs` on a
   trusted computer with the Admin SDK. It is **not** a field in the user's profile, so no one can
   make themselves admin from the website.
 - **Firestore rules** (`firestore.rules`) let:
@@ -467,7 +504,7 @@ use a deeper shade of the same colour for `--color-ink`, and keep the light one 
   - only admins change prices, status, products, coupons and settings.
 
   Everything else is denied.
-- **The owner login page** (`/admin/login`) checks the admin claim after signing in and signs a
+- **The owner login page** (`/admin/login`) checks owner access after signing in and signs a
   customer account straight back out. The dashboard routes check it again, and the rules check it
   on every read and write, so hiding or changing the page cannot unlock anything.
 - **Storage rules** (`storage.rules`) limit uploads to images under 5 MB. Product photos are

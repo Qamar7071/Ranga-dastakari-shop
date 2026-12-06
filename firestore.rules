@@ -1,15 +1,19 @@
 rules_version = '2';
 
 // Rang-o-Dastakari Firestore security rules.
-// Admin = Firebase Auth custom claim { admin: true }, set only with the Admin SDK
-// (scripts/set-admin.mjs). No profile field can grant admin rights.
+// Admin = either the Firebase Auth custom claim { admin: true } (set with scripts/set-admin.mjs)
+// or a document admins/{uid} created in the Firebase console. No client can write to admins/,
+// and no profile field can grant admin rights.
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
     // ---------- helpers ----------
     function signedIn() { return request.auth != null; }
-    function isAdmin() { return signedIn() && request.auth.token.get('admin', false) == true; }
+    function isAdmin() {
+      return signedIn() && (request.auth.token.get('admin', false) == true
+        || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
     function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
     function data() { return request.resource.data; }
     function str(v, min, max) { return v is string && v.size() >= min && v.size() <= max; }
@@ -20,6 +24,14 @@ service cloud.firestore {
         && a.keys().hasOnly(['line1', 'city', 'province', 'postalCode'])
         && optStr(a.get('line1', ''), 200) && optStr(a.get('city', ''), 80)
         && optStr(a.get('province', ''), 80) && optStr(a.get('postalCode', ''), 12);
+    }
+
+    // ---------- admins ----------
+    // Created only in the Firebase console (or with the Admin SDK). The owner may read their own
+    // entry so the site knows to open the dashboard; nobody can write here from the site.
+    match /admins/{uid} {
+      allow read: if isSelf(uid);
+      allow write: if false;
     }
 
     // ---------- users ----------

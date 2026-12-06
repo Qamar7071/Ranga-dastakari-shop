@@ -210,32 +210,50 @@ mukhtasar tareeqa yeh hai:
    - **Firestore Database** → region `asia-south1` (Mumbai, Pakistan ke qareeb) → production mode.
    - **Storage** → is ke liye **Blaze** plan chahiye (chhoti dukaan ke liye aam taur par muft rehta
      hai, magar card lagana parta hai). Google Cloud Billing mein **$1 ka budget alert** laga dein.
+     Shuru mein ye chhor bhi sakte hain: website free plan par sample photos ke saath chal jaati
+     hai, bas product ki nayi photos aur customer ki reference photo upload ke liye Storage chahiye.
    - **Project settings → Your apps → Web app** banayein aur config copy karein.
 2. Project folder mein `.env.example` ki copy `.env.local` naam se banayein aur config us mein paste
    karein. `VITE_USE_EMULATORS=false` rakhein.
-3. Security rules bhejein:
+3. **Security rules (sirf browser se):**
+   - GitHub par apni repo mein `firestore.rules` file kholein → **Copy raw file** button.
+   - Firebase → **Firestore Database → Rules** → editor mein sab select kar ke paste → **Publish**.
+   - Baad mein Storage on karein to yahi kaam `storage.rules` ke saath **Storage → Rules** mein.
+     Firebase permission maange to Allow karein.
+
+   Computer se karna ho to ye bhi chalta hai:
    ```bash
    npx firebase login
    ```
    ```bash
-   npm run deploy:rules -- --project AAP-KA-PROJECT-ID
+   npm run deploy:firestore -- --project AAP-KA-PROJECT-ID
    ```
-4. (Ikhtiyari) Sample catalogue daalna: **Project settings → Service accounts → Generate new private
-   key**, file ko project folder mein `service-account.json` naam se rakhein, phir:
+4. **Sample products (ikhtiyari):** chhor sakte hain. Site khaali shuru hogi, aur aap dashboard se
+   apni categories aur products daal dein. Sample chahiye hon to (computer par):
+   **Project settings → Service accounts → Generate new private key**, file ko project folder mein
+   `service-account.json` naam se rakhein, phir:
    ```bash
    npm run seed -- --key ./service-account.json
    ```
    > **`service-account.json` kabhi kisi ko na dein, GitHub par na daalein.** Is se aap ke poore
    > Firebase par qabza ho sakta hai. `.gitignore` isay pehle se rokta hai.
-5. Khud ko owner banayein: `npm run dev` chalayein, http://localhost:5173/register par **apna**
-   account banayein, phir:
-   ```bash
-   npm run set-admin -- aap-ki@email.com --key ./service-account.json
-   ```
-   Owner sirf is command se banta hai. Website se koi bhi khud ko owner nahi bana sakta.
+5. **Khud ko owner banayein (sirf browser se):**
+   - Live website par `/register` (misal `https://ranga-dastakari-shop.vercel.app/register`) se
+     **apna** account banayein.
+   - Firebase → **Authentication → Users** → apne account ka **User UID** copy karein.
+   - Firebase → **Firestore Database → Data → + Start collection** → Collection ID: `admins`.
+   - Document ID mein apna **User UID** paste karein. Ek field: `role` (string) = `owner` → **Save**.
+   - Website par `/admin/login` se login karein. Dashboard khul jaayega.
+
+   Website se koi bhi khud ko owner nahi bana sakta: `admins` mein sirf Firebase console se likha ja
+   sakta hai. Kisi ka owner access khatam karna ho to us ka document `admins` se delete kar dein.
+   (Computer wala tareeqa `npm run set-admin` bhi chalta hai; README dekhein.)
 6. **Vercel:** project GitHub par daalein → https://vercel.com → **Add New → Project** → repository
    import karein → **Environment Variables** mein `.env.local` ki chhe `VITE_FIREBASE_*` values aur
    `VITE_USE_EMULATORS=false` → **Deploy**.
+   Agar values daalne se pehle deploy ho chuka tha (site par "Connect Firebase to continue" aata
+   hai): **Deployments** → sab se upar wali deployment ke **⋯** → **Redeploy**. Values build ke
+   waqt site mein judti hain, is liye har tabdeeli ke baad Redeploy zaroori hai.
 7. Firebase → **Authentication → Settings → Authorised domains** mein apna Vercel domain (misal
    `rang-o-dastakari.vercel.app`) add karein.
 8. Bas! Ab kisi bhi phone, tablet ya computer se, kahin se bhi:
@@ -253,6 +271,9 @@ mukhtasar tareeqa yeh hai:
 | `port is busy` / `Is port 5173 already in use` | Kahin aur website pehle se chal rahi hai. Us terminal mein Ctrl + C, ya VS Code band kar ke dobara kholein |
 | Phone par site nahi khulti | Dono ek hi Wi-Fi par hon; `npm run local:phone` chalaya ho; Windows firewall mein Node.js aur Java ko **Private** allow kiya ho; Windows mein Wi-Fi network **Private** par set ho (Settings → Network & internet → Wi-Fi → network → Private) |
 | Login par "This account does not have owner access" | Yeh customer account hai. Owner account se login karein (local: `admin@rangodastakari.test`) |
+| Live site par "Connect Firebase to continue" | Vercel → Settings → Environment Variables mein chhe `VITE_FIREBASE_*` values aur `VITE_USE_EMULATORS=false` daalein, phir Deployments → ⋯ → **Redeploy** |
+| Live site par "You do not have permission to do that" ya products nahi dikhte | Security rules publish nahi huye: section 6, qadam 3 |
+| `/admin/login` par "This account does not have owner access" (live site) | `admins` mein aap ke **User UID** wala document nahi bana, ya UID galat copy hua: section 6, qadam 5 |
 | Purana data hatana hai | Ctrl + C, `emulator-data` folder delete, phir `npm run local` |
 
 ---

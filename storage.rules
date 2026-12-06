@@ -1,9 +1,13 @@
 rules_version = '2';
 
-// Rang-o-Dastakari Storage rules. Admin = custom claim { admin: true }.
+// Rang-o-Dastakari Storage rules. Admin = custom claim { admin: true } or a Firestore document
+// admins/{uid} (created only in the Firebase console), the same check as firestore.rules.
 service firebase.storage {
   match /b/{bucket}/o {
-    function isAdmin() { return request.auth != null && request.auth.token.get('admin', false) == true; }
+    function isAdmin() {
+      return request.auth != null && (request.auth.token.get('admin', false) == true
+        || firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)));
+    }
     function isImageUpload() {
       return request.resource.contentType.matches('image/.*')
         && request.resource.size < 5 * 1024 * 1024;

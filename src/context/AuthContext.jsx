@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { onAuthStateChanged } from 'firebase/auth'
 import { auth } from '../firebase/config'
 import { subscribeUserProfile } from '../services/userService'
+import { hasOwnerAccess } from '../services/authService'
 
 const AuthContext = createContext(null)
 
@@ -15,6 +16,7 @@ export function AuthProvider({ children }) {
   useEffect(
     () =>
       onAuthStateChanged(auth, async (u) => {
+        if (u) setLoading(true) // keep guards waiting until owner access is known
         setUser(u)
         if (!u) {
           setIsAdmin(false)
@@ -24,8 +26,7 @@ export function AuthProvider({ children }) {
           return
         }
         try {
-          const token = await u.getIdTokenResult()
-          setIsAdmin(token.claims.admin === true)
+          setIsAdmin(await hasOwnerAccess(u))
         } catch {
           setIsAdmin(false)
         }
@@ -49,8 +50,7 @@ export function AuthProvider({ children }) {
 
   const refreshClaims = useCallback(async () => {
     if (!auth.currentUser) return false
-    const token = await auth.currentUser.getIdTokenResult(true)
-    const admin = token.claims.admin === true
+    const admin = await hasOwnerAccess(auth.currentUser, { refresh: true })
     setIsAdmin(admin)
     return admin
   }, [])

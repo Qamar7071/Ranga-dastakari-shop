@@ -7,7 +7,7 @@ import { useForm } from '../../hooks/useForm'
 import { useToast } from '../../context/ToastContext'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { rules, friendlyFirebaseError } from '../../utils/validation'
-import { login } from '../../services/authService'
+import { login, hasOwnerAccess } from '../../services/authService'
 
 export default function Login() {
   useDocumentTitle('Log in')
@@ -20,9 +20,9 @@ export default function Login() {
   const onSubmit = form.handleSubmit(async ({ email, password }) => {
     try {
       const cred = await login(email, password)
-      const token = await cred.user.getIdTokenResult()
+      const owner = await hasOwnerAccess(cred.user)
       toast({ title: 'Welcome back!' })
-      navigate(next && next.startsWith('/') ? next : token.claims.admin ? '/admin' : '/account', { replace: true })
+      navigate(next && next.startsWith('/') ? next : owner ? '/admin' : '/account', { replace: true })
     } catch (err) {
       toast({ title: 'Could not log in', description: friendlyFirebaseError(err), tone: 'error' })
     }

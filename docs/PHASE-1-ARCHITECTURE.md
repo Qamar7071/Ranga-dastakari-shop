@@ -536,6 +536,11 @@ Demo images ship in `public/demo/` and are served by Vercel, so they use no Stor
 3. This sets the custom claim `{ admin: true }`. Rules check `request.auth.token.admin == true`.
 4. Profile documents have no role field, and the rules reject any attempt to add one. **A customer cannot make themselves admin.**
 
+> **Update after the build:** so the owner can finish setup without a terminal, owner access can
+> also come from a document `admins/{uid}`, created in the Firebase console. The rules deny every
+> write to `admins/` from the website (the owner may only read their own entry), and `isAdmin()` in
+> both rule sets accepts the claim or that document. Tested in `tests/rules/`.
+
 ### 10.2 Firestore rules (design; written and tested in Phase 8, drafted in Phase 5)
 
 | Collection | Read | Create | Update / Delete |
