@@ -57,11 +57,11 @@ export function Preloader() {
         <div className="mt-4 flex gap-3 overflow-hidden">
           {['Rang', '-o-', 'Dastakari'].map((w) => (
             <span key={w} className="overflow-hidden">
-              <span data-word className={`display inline-block text-4xl ${w === '-o-' ? 'text-peach' : ''}`}>{w}</span>
+              <span data-word className={`display inline-block text-4xl ${w === '-o-' ? 'text-lilac-light' : ''}`}>{w}</span>
             </span>
           ))}
         </div>
-        <p className="mt-6 font-mono text-sm tracking-[0.3em] text-cream/90"><span data-count>000</span></p>
+        <p className="mt-6 font-mono text-sm tracking-[0.3em] text-cream/95"><span data-count>000</span></p>
       </div>
     </div>
   )

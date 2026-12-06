@@ -76,11 +76,14 @@ Rules plus an admin role stored in **Firebase custom claims**, which customers c
 
 ### 2.2 Colour tokens (with accessibility check)
 
-> **Update after the build:** at the owner's request the deep brown was replaced with an azure
-> blue (the deep end of the Windows 11 logo). In code it is the `ink` token: `ink` `#0067C0` (text,
-> buttons, dark sections; 5.3:1 on cream, 5.7:1 with white text), `ink-dark` `#005A9E` (button
-> hover), `ink-soft` `#526878` (secondary text; 5.4:1 on cream), and `peach` `#F8E1D4` for accent
-> text on blue (4.5:1). The table below is the original plan.
+> **Update after the build:** at the owner's request the deep brown was replaced, first with blue
+> and then with the colours of two yarn photos the owner chose: lilac and ivory, made lighter and
+> pinker on request. In code: `ink` `#985079`, a soft pink-mauve from the lilac's hue and the
+> lightest shade still easy to read (text, buttons, dark sections; 5.1:1 on cream, 5.6:1 with white
+> text), `ink-dark` `#7D4062` (button hover), `ink-soft` `#75616C` (secondary text; 5.2:1 on cream),
+> `lilac` `#DEB5CE` (decorative fills only), `lilac-light` `#F7E9F1` (accent text on pink-mauve;
+> 4.8:1), `blush` `#F0D6E4` (newsletter panel, with `ink-dark` text at 5.6:1), `cream` `#F6F4EC`
+> and `beige` `#ECE8DD`. The table below is the original plan.
 
 | Token | Hex | Role |
 |---|---|---|

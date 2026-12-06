@@ -4,7 +4,7 @@ export function QuantityStepper({ value, onChange, min = 1, max = 50, id, size =
   const h = size === 'sm' ? 'h-9' : 'h-12'
   const set = (v) => onChange(Math.max(min, Math.min(max, Number.isFinite(v) ? v : min)))
   return (
-    <div className={`inline-flex ${h} items-center rounded-full border border-[#DCCDBB] bg-white`}>
+    <div className={`inline-flex ${h} items-center rounded-full border border-[#D6CFBF] bg-white`}>
       <button type="button" onClick={() => set(value - 1)} disabled={value <= min} className="flex h-full w-10 items-center justify-center rounded-l-full hover:bg-beige disabled:opacity-40" aria-label={`Decrease ${label.toLowerCase()}`}>
         <Minus className="size-4" />
       </button>

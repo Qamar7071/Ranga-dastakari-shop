@@ -26,7 +26,7 @@ export function ImageUploader({ id = 'image-upload', label = 'Upload an image', 
 
   if (preview) {
     return (
-      <div className="flex items-center gap-4 rounded-2xl border border-[#DCCDBB] bg-white p-3">
+      <div className="flex items-center gap-4 rounded-2xl border border-[#D6CFBF] bg-white p-3">
         <img src={preview} alt="Your reference" className="size-20 rounded-xl object-cover" />
         <div className="min-w-0 flex-1 text-sm">
           <p className="font-semibold">Reference image added</p>
@@ -46,7 +46,7 @@ export function ImageUploader({ id = 'image-upload', label = 'Upload an image', 
         onDragOver={(e) => { e.preventDefault(); setDrag(true) }}
         onDragLeave={() => setDrag(false)}
         onDrop={(e) => { e.preventDefault(); setDrag(false); pick(e.dataTransfer.files?.[0]) }}
-        className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors ${drag ? 'border-terracotta bg-[#F3E1D8]/50' : 'border-[#DCCDBB] bg-white hover:border-terracotta'}`}
+        className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors ${drag ? 'border-terracotta bg-[#F3E1D8]/50' : 'border-[#D6CFBF] bg-white hover:border-terracotta'}`}
       >
         {busy ? <Loader2 className="mb-2 size-7 animate-spin text-terracotta" /> : <ImagePlus className="mb-2 size-7 text-terracotta-dark" aria-hidden />}
         <span className="text-sm font-semibold">{label}</span>

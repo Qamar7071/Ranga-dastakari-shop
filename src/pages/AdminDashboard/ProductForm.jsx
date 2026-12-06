@@ -236,7 +236,7 @@ export default function ProductForm() {
                   </div>
                 </div>
               ))}
-              <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#DCCDBB] text-center text-xs font-semibold hover:border-terracotta">
+              <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#D6CFBF] text-center text-xs font-semibold hover:border-terracotta">
                 {uploading ? <Loader2 className="size-6 animate-spin text-terracotta" /> : <ImagePlus className="size-6 text-terracotta-dark" />}
                 <span className="mt-1.5">{uploading ? `Uploading ${uploading}…` : 'Add photos'}</span>
                 <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { onUpload(e.target.files); e.target.value = '' }} />
@@ -250,7 +250,7 @@ export default function ProductForm() {
             <div className="space-y-3">
               {form.colors.map((c, i) => (
                 <div key={i} className="grid grid-cols-[auto_1fr_1fr_auto] items-center gap-2">
-                  <input type="color" value={HEX.test(c.hex) ? c.hex : '#cccccc'} onChange={(e) => set({ colors: form.colors.map((x, k) => (k === i ? { ...x, hex: e.target.value } : x)) })} className="size-11 cursor-pointer rounded-xl border border-[#DCCDBB] bg-white p-1" aria-label={`Colour ${i + 1}`} />
+                  <input type="color" value={HEX.test(c.hex) ? c.hex : '#cccccc'} onChange={(e) => set({ colors: form.colors.map((x, k) => (k === i ? { ...x, hex: e.target.value } : x)) })} className="size-11 cursor-pointer rounded-xl border border-[#D6CFBF] bg-white p-1" aria-label={`Colour ${i + 1}`} />
                   <input value={c.name} placeholder="Colour name" onChange={(e) => set({ colors: form.colors.map((x, k) => (k === i ? { ...x, name: e.target.value } : x)) })} className="input-base" aria-label={`Colour ${i + 1} name`} />
                   <select value={Number.isInteger(c.imageIndex) ? c.imageIndex : ''} onChange={(e) => set({ colors: form.colors.map((x, k) => (k === i ? { ...x, imageIndex: e.target.value === '' ? null : Number(e.target.value) } : x)) })} className="input-base" aria-label={`Photo for colour ${i + 1}`}>
                     <option value="">No photo of this colour</option>
@@ -338,7 +338,7 @@ export default function ProductForm() {
               {occasions.map((o) => {
                 const on = form.occasions.includes(o.id)
                 return (
-                  <button key={o.id} type="button" role="checkbox" aria-checked={on} onClick={() => set({ occasions: on ? form.occasions.filter((x) => x !== o.id) : [...form.occasions, o.id] })} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${on ? 'border-ink bg-ink text-cream' : 'border-[#DCCDBB] bg-white'}`}>
+                  <button key={o.id} type="button" role="checkbox" aria-checked={on} onClick={() => set({ occasions: on ? form.occasions.filter((x) => x !== o.id) : [...form.occasions, o.id] })} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${on ? 'border-ink bg-ink text-cream' : 'border-[#D6CFBF] bg-white'}`}>
                     {o.label}
                   </button>
                 )

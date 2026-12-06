@@ -257,6 +257,25 @@ mukhtasar tareeqa yeh hai:
 
 ---
 
+## Rang (colours) badalna
+
+Website ke saare rang ek hi file mein hain: **`src/styles/index.css`** (VS Code mein **Ctrl + P** →
+`index.css`). Upar `@theme` mein:
+
+| Naam | Abhi | Kahan lagta hai |
+|---|---|---|
+| `--color-cream` | `#F6F4EC` | Page ka background (ivory) |
+| `--color-ink` | `#985079` | Asal rang (halka pink-mauve): headings, text, buttons, footer, admin menu |
+| `--color-ink-dark` | `#7D4062` | Button par mouse le jaane ka rang (ink se thora gehra) |
+| `--color-lilac` | `#DEB5CE` | Halka pink-lilac: home page ka ghoomta badge |
+| `--color-lilac-light` | `#F7E9F1` | Pink-mauve hisson par bohat halka pink text |
+| `--color-blush` | `#F0D6E4` | Halka pink box ("Join the yarn club") |
+
+Value badlein aur **Ctrl + S**; website foran badal jaati hai. Halka rang (jaise lilac) text ke liye
+nahi chalta, parhne mein mushkil hota hai, is liye text ke liye usi rang ka gehra shade rakhein.
+
+---
+
 ## Zaroori baatein
 
 - **Online card payment nahi hai.** Payment Cash on Delivery ya WhatsApp par hoti hai, aur owner khud

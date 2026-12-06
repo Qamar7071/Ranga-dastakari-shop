@@ -25,11 +25,11 @@ export function Footer() {
       <div className="container-x grid gap-12 py-16 lg:grid-cols-[1.3fr_2fr]">
         <div>
           <Logo light />
-          <p className="mt-5 max-w-sm text-sm leading-relaxed text-cream/90">
+          <p className="mt-5 max-w-sm text-sm leading-relaxed text-cream/95">
             Handmade crochet pieces, designed with you and made stitch by stitch in Pakistan. Every order is made by hand,
             so every piece is a little different.
           </p>
-          <div className="mt-6 space-y-2 text-sm text-cream/90">
+          <div className="mt-6 space-y-2 text-sm text-cream/95">
             {store.email && <a href={`mailto:${store.email}`} className="flex items-center gap-2 hover:text-cream"><Mail className="size-4" />{store.email}</a>}
             {store.phone && <a href={`tel:${store.phone}`} className="flex items-center gap-2 hover:text-cream"><Phone className="size-4" />{store.phone}</a>}
             {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-cream"><MessageCircle className="size-4" />WhatsApp us</a>}
@@ -49,7 +49,7 @@ export function Footer() {
           {COLS.map((c) => (
             <div key={c.title}>
               <h3 className="display text-lg tracking-wider text-cream">{c.title}</h3>
-              <ul className="mt-4 space-y-2.5 text-sm text-cream/90">
+              <ul className="mt-4 space-y-2.5 text-sm text-cream/95">
                 {c.links.map(([label, to]) => (
                   <li key={label}><Link to={to} className="link-underline hover:text-cream">{label}</Link></li>
                 ))}
@@ -59,7 +59,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-cream/10">
-        <div className="container-x flex flex-col gap-2 py-5 text-xs text-cream/90 sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-x flex flex-col gap-2 py-5 text-xs text-cream/95 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {store.name}. Handmade with love in Pakistan.</p>
           <p>
             Cash on Delivery · WhatsApp confirmation · Prices in PKR ·{' '}

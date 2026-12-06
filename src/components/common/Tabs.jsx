@@ -11,7 +11,7 @@ export function Tabs({ tabs, value, onChange, className = '' }) {
           className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${value === t.id ? 'bg-ink text-cream' : 'bg-white text-ink hover:bg-beige'}`}
         >
           {t.label}
-          {t.count !== undefined && <span className={`ml-1.5 ${value === t.id ? 'text-cream/90' : 'muted'}`}>{t.count}</span>}
+          {t.count !== undefined && <span className={`ml-1.5 ${value === t.id ? 'text-cream/95' : 'muted'}`}>{t.count}</span>}
         </button>
       ))}
     </div>

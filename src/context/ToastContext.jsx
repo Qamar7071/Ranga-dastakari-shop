@@ -38,9 +38,9 @@ export function ToastProvider({ children }) {
               <Icon className={`mt-0.5 size-5 shrink-0 ${t.tone === 'error' ? 'text-[#F2A99B]' : 'text-sage'}`} aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">{t.title}</p>
-                {t.description && <p className="mt-0.5 text-sm text-cream/90">{t.description}</p>}
+                {t.description && <p className="mt-0.5 text-sm text-cream/95">{t.description}</p>}
               </div>
-              <button type="button" onClick={() => dismiss(t.id)} className="rounded-full p-1 text-cream/90 hover:text-cream" aria-label="Dismiss notification">
+              <button type="button" onClick={() => dismiss(t.id)} className="rounded-full p-1 text-cream/95 hover:text-cream" aria-label="Dismiss notification">
                 <X className="size-4" />
               </button>
             </div>

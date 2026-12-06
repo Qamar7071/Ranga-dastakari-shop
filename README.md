@@ -406,15 +406,18 @@ the admin sidebar and the charts.
 
 ```css
 @theme {
-  --color-cream: #FAF6F0;          /* page background */
-  --color-beige: #EDE2D5;          /* cards, image backgrounds */
-  --color-beige-dark: #E2D3C1;     /* borders, switch track */
-  --color-ink: #0067C0;            /* MAIN colour: headings, text, buttons, footer, admin sidebar */
-  --color-ink-dark: #005A9E;       /* button hover (a slightly darker ink) */
-  --color-ink-soft: #526878;       /* secondary text */
-  --color-peach: #F8E1D4;          /* accent text on ink-coloured sections */
+  --color-cream: #F6F4EC;          /* page background (ivory, from the cream yarn) */
+  --color-beige: #ECE8DD;          /* cards, image backgrounds */
+  --color-beige-dark: #DED8C9;     /* borders, switch track */
+  --color-ink: #985079;            /* MAIN colour (soft pink-mauve from the lilac yarn): headings,
+                                      text, buttons, footer, admin sidebar */
+  --color-ink-dark: #7D4062;       /* button hover (a slightly darker ink) */
+  --color-ink-soft: #75616C;       /* secondary text */
+  --color-lilac: #DEB5CE;          /* light pink-lilac: decorative fills (spinning hero badge) */
+  --color-lilac-light: #F7E9F1;    /* accent text on ink-coloured sections */
+  --color-blush: #F0D6E4;          /* soft pink panel (newsletter box), with ink-dark text */
   --color-terracotta: #B9755B;     /* accent: logo, "you.", chart bars, highlights */
-  --color-terracotta-dark: #9A5C44;/* accent text, links, newsletter box */
+  --color-terracotta-dark: #9A5C44;/* accent text and links */
   --color-sage: #A5AE91;           /* "delivered" and success states */
   --color-sage-light: #DDE2D1;
   --color-danger: #A63A2B;         /* errors */
@@ -424,7 +427,7 @@ the admin sidebar and the charts.
 ### Steps in VS Code
 1. Open the project folder in VS Code and press **Ctrl+P** (Cmd+P on Mac), type `index.css`, and
    open `src/styles/index.css`.
-2. Change the hex value, for example `--color-ink: #0067C0;` to `--color-ink: #7B2CBF;`. VS Code
+2. Change the hex value, for example `--color-ink: #985079;` to `--color-ink: #7B2CBF;`. VS Code
    shows a small colour square next to each value; click it for a colour picker.
 3. Save (**Ctrl+S**). If `npm run dev` is running, the browser updates straight away.
 4. When you change `--color-ink`, also change `--color-ink-dark` to a slightly darker shade of the
@@ -432,15 +435,18 @@ the admin sidebar and the charts.
 
 ### Keep text readable
 Text sits on cream, and cream text sits on the main colour, so the main colour must be dark
-enough. Check a new colour at https://webaim.org/resources/contrastchecker/ with `#FAF6F0` as the
-other colour: aim for **4.5 or more**. Very light colours (sky blue, pastel pink) fail this; use a
-deeper shade of the same colour for `--color-ink`.
+enough. Check a new colour at https://webaim.org/resources/contrastchecker/ with `#F6F4EC` as the
+other colour: aim for **4.5 or more**. Very light colours (lilac, sky blue, pastel pink) fail this;
+use a deeper shade of the same colour for `--color-ink`, and keep the light one for fills, as
+`--color-lilac` does.
 
-### Two files that are not automatic
+### Files that are not automatic
 - `public/favicon.svg` (the browser-tab icon) has its colours written inside it. Open it and
-  replace the hex values.
-- `index.html` has `<meta name="theme-color" content="#FAF6F0">`, the colour of the phone's
-  browser bar. Change it if you change the cream background.
+  replace the hex values. The home-screen icons in `public/icons/` are PNG pictures; recreate
+  them (for example from the favicon) if you change the main colour.
+- `index.html` has `<meta name="theme-color" content="#F6F4EC">`, the colour of the phone's
+  browser bar, and `public/*.webmanifest` repeat it. Change them if you change the cream
+  background.
 
 ---
 

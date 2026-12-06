@@ -4,7 +4,7 @@ const TONES = {
   terracotta: 'bg-[#F3E1D8] text-terracotta-dark',
   ink: 'bg-ink text-cream',
   danger: 'bg-[#F6DCD6] text-danger',
-  muted: 'bg-[#EEE9E3] text-ink-soft',
+  muted: 'bg-[#ECE9E1] text-ink-soft',
   white: 'bg-white/90 text-ink backdrop-blur',
 }
 

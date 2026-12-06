@@ -14,10 +14,10 @@ import { themeColor } from '../../utils/theme'
 // Chart colours come from src/styles/index.css, so they change with the site palette.
 const C = {
   bar: themeColor('terracotta', '#B9755B'),
-  line: themeColor('ink', '#0067C0'),
-  grid: themeColor('beige', '#EDE2D5'),
-  axis: themeColor('ink-soft', '#526878'),
-  cursor: themeColor('cream', '#FAF6F0'),
+  line: themeColor('ink', '#985079'),
+  grid: themeColor('beige', '#ECE8DD'),
+  axis: themeColor('ink-soft', '#75616C'),
+  cursor: themeColor('cream', '#F6F4EC'),
 }
 const compact = (n) => (n >= 1000 ? `${Math.round(n / 100) / 10}k` : String(n))
 const axisProps = { tick: { fill: C.axis, fontSize: 12 }, tickLine: false, axisLine: false }

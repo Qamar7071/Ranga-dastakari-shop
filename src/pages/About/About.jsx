@@ -89,7 +89,7 @@ export default function About() {
         <div className="flex flex-col gap-6 rounded-[2rem] bg-ink p-8 text-cream sm:p-12 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 id="contact-strip" className="display text-4xl sm:text-5xl">Have an idea? Let's make it.</h2>
-            <p className="mt-2 text-cream/90">Tell us what you have in mind. We usually reply within a day.</p>
+            <p className="mt-2 text-cream/95">Tell us what you have in mind. We usually reply within a day.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <WhatsAppButton phone={store.whatsapp} text="Assalam o Alaikum! I have an idea for a custom piece." />

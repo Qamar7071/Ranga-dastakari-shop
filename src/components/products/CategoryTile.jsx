@@ -10,7 +10,7 @@ export function CategoryTile({ category, count, className = '' }) {
       <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/10 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
         <div>
-          {count !== undefined && <p className="text-xs font-semibold uppercase tracking-widest text-cream/90">{count} pieces</p>}
+          {count !== undefined && <p className="text-xs font-semibold uppercase tracking-widest text-cream/95">{count} pieces</p>}
           <h3 className="display mt-1 text-3xl text-cream sm:text-4xl">{category.name}</h3>
         </div>
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-cream text-ink transition-transform duration-500 group-hover:rotate-45">

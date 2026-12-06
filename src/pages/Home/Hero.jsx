@@ -21,12 +21,12 @@ function SpinningBadge() {
         <defs>
           <path id="badge-circle" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" />
         </defs>
-        <circle cx="60" cy="60" r="58" className="fill-ink" />
-        <text className="fill-cream" fontSize="11.5" fontWeight="700" letterSpacing="3.2">
+        <circle cx="60" cy="60" r="58" className="fill-lilac" />
+        <text className="fill-ink-dark" fontSize="11.5" fontWeight="700" letterSpacing="3.2">
           <textPath href="#badge-circle">DESIGN IT YOUR WAY • HANDMADE •</textPath>
         </text>
       </svg>
-      <Sparkles className="absolute left-1/2 top-1/2 size-7 -translate-x-1/2 -translate-y-1/2 text-peach" />
+      <Sparkles className="absolute left-1/2 top-1/2 size-7 -translate-x-1/2 -translate-y-1/2 text-ink-dark" />
     </div>
   )
 }

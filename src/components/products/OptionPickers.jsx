@@ -58,10 +58,10 @@ export function SizeSelector({ sizes = [], value, onChange, id = 'size', priceFo
               role="radio"
               aria-checked={on}
               onClick={() => onChange(s.id)}
-              className={`rounded-2xl border px-3 py-3 text-left transition-colors ${on ? 'border-ink bg-ink text-cream' : 'border-[#DCCDBB] bg-white hover:border-ink'}`}
+              className={`rounded-2xl border px-3 py-3 text-left transition-colors ${on ? 'border-ink bg-ink text-cream' : 'border-[#D6CFBF] bg-white hover:border-ink'}`}
             >
               <span className="block text-sm font-semibold">{s.label}</span>
-              {priceFor && <span className={`text-xs ${on ? 'text-cream/90' : 'muted'}`}>{priceFor(s)}</span>}
+              {priceFor && <span className={`text-xs ${on ? 'text-cream/95' : 'muted'}`}>{priceFor(s)}</span>}
             </button>
           )
         })}
@@ -88,7 +88,7 @@ export function ChipGroup({ options, value, onChange, label, id, multiple = fals
             role={multiple ? 'checkbox' : 'radio'}
             aria-checked={isOn(o.id)}
             onClick={() => click(o.id)}
-            className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${isOn(o.id) ? 'border-ink bg-ink text-cream' : 'border-[#DCCDBB] bg-white hover:border-ink'}`}
+            className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${isOn(o.id) ? 'border-ink bg-ink text-cream' : 'border-[#D6CFBF] bg-white hover:border-ink'}`}
           >
             {o.label}
           </button>

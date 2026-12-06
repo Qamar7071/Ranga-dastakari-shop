@@ -19,7 +19,7 @@ export function Logo({ light = false, className = '', compact = false, stacked =
           Rang<span className="text-terracotta">-o-</span>Dastakari
         </span>
         {!compact && (
-          <span lang="ur" dir="rtl" className={`mt-0.5 self-start font-serif text-[0.78rem] not-italic ${light ? 'text-cream/90' : 'text-ink-soft'}`}>
+          <span lang="ur" dir="rtl" className={`mt-0.5 self-start font-serif text-[0.78rem] not-italic ${light ? 'text-cream/95' : 'text-ink-soft'}`}>
             رنگ و دستکاری
           </span>
         )}

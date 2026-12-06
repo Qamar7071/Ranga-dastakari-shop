@@ -3,7 +3,7 @@ import { estimatePrice } from './pricing'
 export const PLACEHOLDER_IMG =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><rect width="400" height="500" fill="#EDE2D5"/><circle cx="200" cy="230" r="70" fill="none" stroke="#B9755B" stroke-width="10"/><path d="M140 210c40 20 80 20 120 0M135 250c45 25 85 25 130 0" fill="none" stroke="#B9755B" stroke-width="7" stroke-linecap="round"/></svg>',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500"><rect width="400" height="500" fill="#ECE8DD"/><circle cx="200" cy="230" r="70" fill="none" stroke="#B9755B" stroke-width="10"/><path d="M140 210c40 20 80 20 120 0M135 250c45 25 85 25 130 0" fill="none" stroke="#B9755B" stroke-width="7" stroke-linecap="round"/></svg>',
   )
 
 export const productImage = (p, i = 0) => p?.images?.[i]?.url || p?.images?.[0]?.url || PLACEHOLDER_IMG
