@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { Timestamp } from 'firebase/firestore'
 import { Lock, Truck, MessageCircle, AlertCircle, Sparkles } from 'lucide-react'
-import { Button } from '../../components/common/Button'
-import { Input, Textarea, Select, Checkbox } from '../../components/common/Field'
-import { EmptyState, PageLoader, Notice } from '../../components/common/Feedback'
+import { Button } from '../../components/ui/Button'
+import { Input, Textarea, Select, Checkbox } from '../../components/ui/Field'
+import { EmptyState, PageLoader, Notice } from '../../components/ui/Feedback'
 import { CouponField, useCoupon } from '../Bag/CouponField'
 import { loadStudioDraft, loadStudioRef, clearStudio, validateStudioStep } from '../Customize/Customize'
 import { useAuth } from '../../context/AuthContext'
@@ -256,7 +256,7 @@ export default function Checkout() {
                 <label key={id} className={`flex cursor-pointer gap-3 rounded-2xl border-2 p-4 transition-colors ${payment === id ? 'border-ink bg-beige/40' : 'border-beige hover:border-beige-dark'}`}>
                   <input type="radio" name="payment" value={id} checked={payment === id} onChange={() => setPayment(id)} className="mt-1 size-4 accent-ink" />
                   <span>
-                    <span className="flex items-center gap-2 font-semibold"><Icon className="size-4 text-terracotta-dark" />{title}</span>
+                    <span className="flex items-center gap-2 font-semibold"><Icon className="size-4 text-rose" />{title}</span>
                     <span className="mt-1 block text-sm muted">{text}</span>
                   </span>
                 </label>
@@ -283,7 +283,7 @@ export default function Checkout() {
             </ul>
             {mode === 'custom' && (
               <p className="flex items-center gap-2 rounded-xl bg-beige/60 px-3 py-2 text-xs">
-                <Sparkles className="size-4 text-terracotta-dark" /> {ref ? 'Reference image will be attached.' : 'No reference image.'} <Link to="/customize" className="ml-auto font-semibold underline">Edit design</Link>
+                <Sparkles className="size-4 text-rose" /> {ref ? 'Reference image will be attached.' : 'No reference image.'} <Link to="/customize" className="ml-auto font-semibold underline">Edit design</Link>
               </p>
             )}
             {mode === 'bag' ? (

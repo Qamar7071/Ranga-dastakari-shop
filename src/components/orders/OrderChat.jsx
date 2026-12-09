@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { MessageCircle, Send } from 'lucide-react'
-import { Button } from '../common/Button'
+import { Button } from '../ui/Button'
 import { subscribeOrderMessages, sendOrderMessage, markChatSeen, hasUnreadChat } from '../../services/orderChatService'
 import { useSettings } from '../../context/SettingsContext'
 import { useToast } from '../../context/ToastContext'
@@ -49,7 +49,7 @@ export function OrderChat({ order, viewer }) {
       await sendOrderMessage(order, {
         text: clean,
         sender: viewer,
-        senderName: viewer === 'admin' ? store.name || 'Rang-o-Dastakari' : order.customer?.name || 'Customer',
+        senderName: viewer === 'admin' ? store.name || 'CROCHÉA' : order.customer?.name || 'Customer',
       })
     } catch (err) {
       setText(clean)
@@ -77,7 +77,7 @@ export function OrderChat({ order, viewer }) {
 
       <ol
         ref={listRef}
-        data-lenis-prevent
+       
         aria-live="polite"
         aria-label={`Messages with ${otherName}`}
         className="mt-5 max-h-[26rem] min-h-[7rem] space-y-3 overflow-y-auto overscroll-contain rounded-2xl bg-cream/70 p-3 sm:p-4"

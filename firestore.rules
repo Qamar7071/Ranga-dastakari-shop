@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Rang-o-Dastakari Firestore security rules.
+// CROCHÉA Firestore security rules.
 // Admin = either the Firebase Auth custom claim { admin: true } (set with scripts/set-admin.mjs)
 // or a document admins/{uid} created in the Firebase console. No client can write to admins/,
 // and no profile field can grant admin rights.
@@ -35,11 +35,17 @@ service cloud.firestore {
     }
 
     // ---------- users ----------
-    // A customer may only write their own name, phone and address.
+    // role is 'buyer' or 'seller', chosen once at sign-up. It is never part of an update, so nobody
+    // can change it later, and 'admin' is not a value a user can pick: owner access lives in admins/.
+    // A user may only edit their own name, phone and address.
+    function myRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', 'buyer');
+    }
     match /users/{uid} {
       allow read: if isSelf(uid) || isAdmin();
       allow create: if isSelf(uid)
-        && data().keys().hasOnly(['name', 'email', 'phone', 'address', 'createdAt', 'updatedAt'])
+        && data().keys().hasOnly(['name', 'email', 'phone', 'address', 'role', 'createdAt', 'updatedAt'])
+        && data().get('role', 'buyer') in ['buyer', 'seller']
         && str(data().name, 1, 80)
         && data().email == request.auth.token.email
         && optStr(data().phone, 20)
@@ -53,16 +59,104 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ---------- artist (seller) profiles ----------
+    // A seller creates their own profile once, always as 'pending'. Only the owner (admin) can
+    // approve or suspend it. A seller may edit their public details but never their status.
+    function validImage(v) {
+      return v == null || (v is map && v.keys().hasOnly(['url', 'path']) && str(v.url, 1, 2000) && optStr(v.path, 500));
+    }
+    function validArtist(d) {
+      return str(d.displayName, 2, 60)
+        && optStr(d.get('city', ''), 80)
+        && optStr(d.get('bio', ''), 600)
+        && optStr(d.get('story', ''), 2000)
+        && validImage(d.get('avatar', null))
+        && validImage(d.get('banner', null))
+        && d.get('categories', []) is list && d.get('categories', []).size() <= 10;
+    }
+    function myArtist() {
+      return get(/databases/$(database)/documents/artistProfiles/$(request.auth.uid)).data;
+    }
+    function isApprovedSeller() {
+      return signedIn() && myArtist().status == 'approved';
+    }
+    match /artistProfiles/{uid} {
+      allow get: if isSelf(uid) || isAdmin() || resource.data.status == 'approved';
+      allow list: if isAdmin() || resource.data.status == 'approved';
+      allow create: if isSelf(uid)
+        && myRole() == 'seller'
+        && data().keys().hasOnly(['displayName', 'city', 'bio', 'story', 'avatar', 'banner', 'categories', 'status', 'createdAt', 'updatedAt'])
+        && validArtist(data())
+        && data().status == 'pending'
+        && data().createdAt == request.time;
+      allow update: if (isSelf(uid)
+          && changedOnly(['displayName', 'city', 'bio', 'story', 'avatar', 'banner', 'categories', 'updatedAt'])
+          && validArtist(data()))
+        || (isAdmin()
+          && changedOnly(['status', 'reviewedAt', 'updatedAt'])
+          && data().status in ['pending', 'approved', 'suspended']);
+      // Only sample shops from the demo data are ever removed (Admin → Products → Remove demo data).
+      allow delete: if isAdmin() && resource.data.get('isDemo', false) == true;
+    }
+
     // ---------- catalog ----------
     match /categories/{id} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
+    // Products belong to an approved seller (ownerId), or to the store when the owner adds them.
+    // A seller writes only their own products and never the fields the store controls
+    // (featured, ratings, popularity, sample flag). sellerName must match their shop name.
+    function productKeys() {
+      return ['name', 'slug', 'description', 'categoryId', 'categoryName', 'categorySlug', 'basePrice',
+              'compareAtPrice', 'availability', 'stock', 'lowStockThreshold', 'makingDays', 'materials',
+              'complexity', 'colors', 'includedColors', 'maxColors', 'sizes', 'occasions', 'tags',
+              'customizable', 'personalization', 'maxQty', 'featured', 'status', 'story', 'care', 'images',
+              'ownerId', 'sellerName', 'popularity', 'ratingAvg', 'ratingCount', 'isDemo', 'createdAt', 'updatedAt'];
+    }
+    function sellerEditableKeys() {
+      return ['name', 'slug', 'description', 'categoryId', 'categoryName', 'categorySlug', 'basePrice',
+              'compareAtPrice', 'availability', 'stock', 'lowStockThreshold', 'makingDays', 'materials',
+              'complexity', 'colors', 'includedColors', 'maxColors', 'sizes', 'occasions', 'tags',
+              'customizable', 'personalization', 'maxQty', 'status', 'story', 'care', 'images', 'sellerName', 'updatedAt'];
+    }
+    function validProduct(d) {
+      return str(d.name, 2, 100)
+        && d.slug is string && d.slug.size() <= 120 && d.slug.matches('^[a-z0-9]+(-[a-z0-9]+)*$')
+        && optStr(d.get('description', ''), 3000)
+        && str(d.categoryId, 1, 100)
+        && d.basePrice is number && d.basePrice > 0 && d.basePrice <= 1000000
+        && d.availability in ['in_stock', 'made_to_order', 'out_of_stock']
+        && d.status in ['active', 'draft', 'archived']
+        && d.images is list && d.images.size() <= 8
+        && d.colors is list && d.colors.size() <= 20
+        && d.sizes is list && d.sizes.size() >= 1 && d.sizes.size() <= 12
+        && d.maxQty is number && d.maxQty >= 1 && d.maxQty <= 500;
+    }
+    function ownsProduct() {
+      return signedIn() && resource.data.get('ownerId', '') == request.auth.uid;
+    }
     match /products/{id} {
-      // Drafts are hidden from the public. List queries must filter status == 'active'.
-      allow read: if resource.data.status == 'active' || isAdmin();
-      allow write: if isAdmin();
+      // Drafts are hidden from the public. Public list queries must filter status == 'active';
+      // a seller lists their own with ownerId == their uid.
+      allow read: if resource.data.status == 'active' || isAdmin() || ownsProduct();
+      allow create: if isAdmin() || (isApprovedSeller()
+        && data().keys().hasOnly(productKeys())
+        && data().ownerId == request.auth.uid
+        && data().sellerName == myArtist().displayName
+        && validProduct(data())
+        && data().featured == false
+        && data().popularity == 0 && data().ratingAvg == 0 && data().ratingCount == 0
+        && data().isDemo == false
+        && data().createdAt == request.time);
+      allow update: if isAdmin() || (isApprovedSeller()
+        && ownsProduct()
+        && data().keys().hasOnly(productKeys())
+        && changedOnly(sellerEditableKeys())
+        && data().sellerName == myArtist().displayName
+        && validProduct(data()));
+      allow delete: if isAdmin() || ownsProduct();
     }
 
     match /settings/{name} {

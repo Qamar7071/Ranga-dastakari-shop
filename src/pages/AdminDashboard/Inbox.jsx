@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Mail, Check, Trash2, Download, RotateCcw } from 'lucide-react'
 import { AdminHeader, Table, exportCsv } from '../../components/admin/AdminUI'
-import { Button } from '../../components/common/Button'
-import { Badge } from '../../components/common/Badge'
-import { Tabs } from '../../components/common/Tabs'
-import { ConfirmDialog } from '../../components/common/Modal'
-import { PageLoader, ErrorState, EmptyState } from '../../components/common/Feedback'
+import { Button } from '../../components/ui/Button'
+import { Badge } from '../../components/ui/Badge'
+import { Tabs } from '../../components/ui/Tabs'
+import { ConfirmDialog } from '../../components/ui/Modal'
+import { PageLoader, ErrorState, EmptyState } from '../../components/ui/Feedback'
 import { WhatsAppButton } from '../../components/orders/WhatsAppButton'
 import { useAsync } from '../../hooks/useAsync'
 import { useToast } from '../../context/ToastContext'
@@ -55,18 +55,18 @@ export default function Inbox() {
         ) : (
           <div className="space-y-4">
             {list.map((m) => (
-              <article key={m.id} className={`card-surface p-5 ${m.status === 'new' ? 'ring-2 ring-terracotta/40' : ''}`}>
+              <article key={m.id} className={`card-surface p-5 ${m.status === 'new' ? 'ring-2 ring-rose-soft/40' : ''}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-semibold">{m.name} <span className="font-normal muted">· {m.email}{m.phone ? ` · ${m.phone}` : ''}</span></p>
                     <p className="text-xs muted">{formatDateTime(m.createdAt)} · {subjectLabel(m.subject)}</p>
                   </div>
-                  <Badge tone={m.status === 'new' ? 'terracotta' : 'muted'}>{m.status === 'new' ? 'New' : 'Handled'}</Badge>
+                  <Badge tone={m.status === 'new' ? 'rose' : 'muted'}>{m.status === 'new' ? 'New' : 'Handled'}</Badge>
                 </div>
                 <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{m.message}</p>
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-beige pt-4">
                   <Button size="sm" variant="outline" icon={Mail} href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${subjectLabel(m.subject)}`)}`}>Reply by email</Button>
-                  {m.phone && <WhatsAppButton size="sm" phone={m.phone} text={`Assalam o Alaikum ${m.name}, thank you for contacting Rang-o-Dastakari.`}>Reply on WhatsApp</WhatsAppButton>}
+                  {m.phone && <WhatsAppButton size="sm" phone={m.phone} text={`Assalam o Alaikum ${m.name}, thank you for contacting CROCHÉA.`}>Reply on WhatsApp</WhatsAppButton>}
                   {m.status === 'new' ? (
                     <Button size="sm" variant="sage" icon={Check} loading={busyId === m.id} onClick={() => run(m.id, () => setMessageStatus(m.id, 'handled'), 'Marked as handled')}>Mark handled</Button>
                   ) : (

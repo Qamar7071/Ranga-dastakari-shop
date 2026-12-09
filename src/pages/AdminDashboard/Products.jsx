@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Plus, Pencil, Trash2, Eraser } from 'lucide-react'
 import { AdminHeader, Table, SearchInput } from '../../components/admin/AdminUI'
-import { Button } from '../../components/common/Button'
-import { Badge, SampleBadge } from '../../components/common/Badge'
-import { ConfirmDialog } from '../../components/common/Modal'
-import { PageLoader, ErrorState, EmptyState } from '../../components/common/Feedback'
+import { Button } from '../../components/ui/Button'
+import { Badge, SampleBadge } from '../../components/ui/Badge'
+import { ConfirmDialog } from '../../components/ui/Modal'
+import { PageLoader, ErrorState, EmptyState } from '../../components/ui/Feedback'
 import { useAsync } from '../../hooks/useAsync'
 import { useCatalog } from '../../context/CatalogContext'
 import { useSettings } from '../../context/SettingsContext'
@@ -30,7 +30,7 @@ export default function Products() {
 
   const products = useMemo(() => {
     const term = q.trim().toLowerCase()
-    return (data || []).filter((p) => !term || `${p.name} ${p.categoryName} ${p.slug}`.toLowerCase().includes(term)).sort((a, b) => a.name.localeCompare(b.name))
+    return (data || []).filter((p) => !term || `${p.name} ${p.categoryName} ${p.slug} ${p.sellerName || ''}`.toLowerCase().includes(term)).sort((a, b) => a.name.localeCompare(b.name))
   }, [data, q])
   const demoCount = (data || []).filter((p) => p.isDemo).length
 
@@ -71,7 +71,7 @@ export default function Products() {
     <div>
       <AdminHeader
         title="Products"
-        description="Add, edit and price your pieces. Products marked Sample are demo data, not real inventory."
+        description="Every product in the marketplace: the store's own and those listed by sellers. Products marked Sample are demo data, not real inventory."
         actions={
           <>
             {demoCount > 0 && <Button variant="outline" size="sm" icon={Eraser} onClick={() => setDemoConfirm(true)}>Remove demo data ({demoCount})</Button>}
@@ -93,12 +93,12 @@ export default function Products() {
                   <span className="block truncate font-semibold">{p.name}</span>
                   <span className="block text-sm">
                     <span className="font-semibold">{formatPrice(priceRange(p, pricing).min)}</span>
-                    <span className="muted"> · {AVAILABILITY[p.availability]?.label}{p.availability === 'in_stock' && p.stock != null ? ` (${p.stock})` : ''}</span>
+                    <span className="text-muted"> · {p.ownerId ? p.sellerName : 'Store'} · {AVAILABILITY[p.availability]?.label}{p.availability === 'in_stock' && p.stock != null ? ` (${p.stock})` : ''}</span>
                   </span>
                   <span className="flex flex-wrap gap-1.5 pt-1">
                     <Badge tone={p.status === 'active' ? 'sage' : 'muted'}>{p.status === 'active' ? 'Active' : 'Draft'}</Badge>
                     {p.isDemo && <SampleBadge className="!bg-beige" />}
-                    {isLowStock(p) && <Badge tone="terracotta">Low stock</Badge>}
+                    {isLowStock(p) && <Badge tone="rose">Low stock</Badge>}
                   </span>
                 </span>
               </Link>
@@ -111,7 +111,7 @@ export default function Products() {
         )}
       </ul>
       <div className="max-md:hidden">
-      <Table head={['Product', 'Category', 'Price', 'Availability', 'Stock', 'Status', '']} empty={products.length === 0 && <EmptyState className="m-4 border-0" title="No products" description="Create your first product." action={<Button to="/admin/products/new" icon={Plus}>New product</Button>} />}>
+      <Table head={['Product', 'Seller', 'Category', 'Price', 'Availability', 'Status', '']} empty={products.length === 0 && <EmptyState className="m-4 border-0" title="No products" description="Create your first product." action={<Button to="/admin/products/new" icon={Plus}>New product</Button>} />}>
         {products.map((p) => (
           <tr key={p.id} className="hover:bg-cream/60">
             <td className="px-4 py-3">
@@ -119,15 +119,15 @@ export default function Products() {
                 <img src={productImage(p)} alt="" className="size-12 rounded-xl object-cover" />
                 <span className="min-w-0">
                   <span className="block font-semibold hover:underline">{p.name}</span>
-                  <span className="flex gap-1.5 pt-0.5">{p.isDemo && <SampleBadge className="!bg-beige" />}{p.featured && <Badge tone="terracotta">Featured</Badge>}{p.customizable && <Badge>Custom</Badge>}</span>
+                  <span className="flex gap-1.5 pt-0.5">{p.isDemo && <SampleBadge className="!bg-beige" />}{p.featured && <Badge tone="rose">Featured</Badge>}{p.customizable && <Badge>Custom</Badge>}</span>
                 </span>
               </Link>
             </td>
-            <td className="px-4 py-3 muted">{p.categoryName}</td>
+            <td className="px-4 py-3">{p.ownerId ? p.sellerName || 'Seller' : <span className="text-muted">Store</span>}</td>
+            <td className="px-4 py-3 text-muted">{p.categoryName}</td>
             <td className="px-4 py-3"><span className="font-semibold">{formatPrice(priceRange(p, pricing).min)}</span><span className="block text-xs muted">base {formatPrice(p.basePrice)}</span></td>
-            <td className="px-4 py-3">{AVAILABILITY[p.availability]?.label}</td>
-            <td className={`px-4 py-3 ${isLowStock(p) ? 'font-semibold text-terracotta-dark' : ''}`}>{p.availability === 'in_stock' ? p.stock ?? '—' : '—'}</td>
-            <td className="px-4 py-3"><Badge tone={p.status === 'active' ? 'sage' : 'muted'}>{p.status === 'active' ? 'Active' : 'Draft'}</Badge></td>
+            <td className={`px-4 py-3 ${isLowStock(p) ? 'font-semibold text-terracotta-dark' : ''}`}>{AVAILABILITY[p.availability]?.label}{p.availability === 'in_stock' && p.stock != null ? ` (${p.stock})` : ''}</td>
+            <td className="px-4 py-3"><Badge tone={p.status === 'active' ? 'green' : 'muted'}>{p.status === 'active' ? 'Live' : 'Draft'}</Badge></td>
             <td className="px-4 py-3">
               <div className="flex justify-end gap-1">
                 <Link to={`/admin/products/${p.id}`} className="rounded-full p-2 hover:bg-beige" aria-label={`Edit ${p.name}`}><Pencil className="size-4" /></Link>
@@ -139,7 +139,7 @@ export default function Products() {
       </Table>
       </div>
       <ConfirmDialog open={!!toDelete} onClose={() => setToDelete(null)} onConfirm={remove} loading={busy} title="Delete product?" message={`“${toDelete?.name}” and its uploaded images will be permanently deleted. Past orders keep their own copy of the details.`} confirmLabel="Delete" />
-      <ConfirmDialog open={demoConfirm} onClose={() => setDemoConfirm(false)} onConfirm={removeDemo} loading={busy} title="Remove all demo data?" message="This deletes every sample product, sample review and sample coupon. Your own products, categories and orders are not touched." confirmLabel="Remove demo data" />
+      <ConfirmDialog open={demoConfirm} onClose={() => setDemoConfirm(false)} onConfirm={removeDemo} loading={busy} title="Remove all demo data?" message="This deletes every sample product, sample review, sample coupon and sample shop. Real sellers, your own products, categories and orders are not touched." confirmLabel="Remove demo data" />
     </div>
   )
 }

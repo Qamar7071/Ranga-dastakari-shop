@@ -55,6 +55,6 @@ export const stockReserved = (status) =>
 export function statusTone(status) {
   if (status === 'delivered') return 'sage'
   if (status === 'rejected' || status === 'cancelled') return 'danger'
-  if (status === 'received') return 'terracotta'
+  if (status === 'received') return 'rose'
   return 'ink'
 }

@@ -17,7 +17,7 @@ export function waLink(phone, text = '') {
   return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ''}`
 }
 
-export function orderConfirmationText(order, storeName = 'Rang-o-Dastakari') {
+export function orderConfirmationText(order, storeName = 'CROCHÉA') {
   const lines = [
     `Assalam o Alaikum ${storeName}!`,
     `I have placed order *${order.orderCode}*.`,
@@ -29,7 +29,7 @@ export function orderConfirmationText(order, storeName = 'Rang-o-Dastakari') {
   return lines.join('\n')
 }
 
-export function statusUpdateText(order, storeName = 'Rang-o-Dastakari') {
+export function statusUpdateText(order, storeName = 'CROCHÉA') {
   const name = order.customer?.name?.split(' ')[0] || ''
   const lines = [`Assalam o Alaikum ${name}!`, `Your ${storeName} order *${order.orderCode}* is now: *${statusLabel(order.status)}*.`]
   if (order.pricing?.finalPrice != null) lines.push(`Confirmed price: ${formatPrice(order.pricing.finalPrice)}`)

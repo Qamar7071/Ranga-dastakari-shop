@@ -1,12 +1,20 @@
-# Rang-o-Dastakari · رنگ و دستکاری
+# CROCHÉA
 
-**Smart handmade shopping and customisation platform for crochet.**
-*"Don't just buy handmade. Design it your way."*
+**A handmade crochet marketplace.**
+*"Imagine it. Draw it. Customize it. Crochet it."*
 
-Customers browse ready-made pieces or design their own in the Customisation Studio and see a
-live price estimate as they go. Orders follow a seven-step workflow that the studio owner runs
-from an admin dashboard. Built with React, Vite, Tailwind CSS and Firebase (Auth, Firestore,
-Storage), and deployable to Vercel.
+Buyers shop handmade crochet or customize a piece and see an estimated price before they order.
+Crochet artists apply to sell, and the owner approves each shop. Orders follow a step-by-step
+workflow that the owner runs from an admin dashboard. Built with React, Vite, Tailwind CSS and
+Firebase (Auth, Firestore, Storage), and deployable to Vercel.
+
+CROCHÉA is being rebuilt in phases (see `docs/STEP-0-CROCHEA.md`).
+- **Phase 1 (done):** the new design system, home page, header and footer, sign-up as buyer or
+  seller, and the buyer, seller and admin dashboards.
+- **Phase 2 (done):** the marketplace with filters, product pages, seller product management,
+  public artist shops and the wishlist.
+
+Some screenshots below still show the earlier design.
 
 ![Home page](docs/screenshots/01-home.jpg)
 
@@ -46,11 +54,25 @@ and architecture write-up is in [`docs/PHASE-1-ARCHITECTURE.md`](docs/PHASE-1-AR
 - **Home**: preloader, split-text headline reveals, a marquee, a pinned "How it works" scroll
   section, category tiles, product carousels and an occasion strip. Uses GSAP and Lenis smooth
   scrolling, and switches all of it off when the device asks for reduced motion.
-- **Shop**: search, category, price range, availability and "customisable" filters, sorting,
-  and filters kept in the URL so results can be shared. Low-stock and sold-out badges.
-- **Product details**: gallery with colour swatches that switch photos, size picker, a live
-  **Smart Price Estimate**, the handmade story, a care card, approved reviews, wishlist,
-  "recently viewed", and a WhatsApp enquiry button.
+- **Marketplace** (`/shop`):
+  - Filters: category, price range, dispatch time, rating and "customizable only". On phones
+    they open in a drawer.
+  - Sorting, a result count, removable filter chips and "Show more" (24 at a time).
+  - Filters are kept in the URL, so results can be shared.
+  - Cards show the maker, rating, a "Ready to ship" or "Made in 3–6 days" badge, and low-stock
+    and sold-out badges.
+  - Everything is live: when a seller changes a price, photo, description or availability, or
+    hides a product, open pages update without a reload.
+- **Product page**:
+  - Gallery with thumbnails and colour swatches that switch photos, and a size picker.
+  - Live price, quantity, and an estimated arrival date.
+  - A card about the maker, linking to their shop.
+  - Approved reviews.
+  - "More from this artist", related pieces and "Recently viewed".
+- **Artists** (`/artists`) and each **artist's shop** (`/artists/:id`):
+  - Shop banner, photo, city, story and what they make.
+  - A rating combined from their products' reviews.
+  - Their products, with a category filter, and their reviews.
 - **Customisation Studio** (the main feature), a five-step designer:
   1. Product
   2. Colours, size and material
@@ -74,8 +96,18 @@ and architecture write-up is in [`docs/PHASE-1-ARCHITECTURE.md`](docs/PHASE-1-AR
   - The final price, once the studio confirms it.
   - Cancel while the order is still "Received".
   - Reviews of delivered items.
-  - Wishlist and profile.
+  - Wishlist (prices and availability are live; pieces a maker has hidden are counted, with a
+    button to remove them) and profile.
 - **About** and **Contact** (the message goes to the admin inbox), plus a newsletter signup.
+
+### For sellers (crochet artists)
+- **Apply to sell** at sign-up. The shop starts as "waiting for review" until the owner approves it.
+- **Shop profile**: shop name, city, short description, story, profile photo, banner and the
+  categories they make. A renamed shop updates the name on all its products.
+- **My products** (approved shops only): add, edit, publish, hide and delete their own products,
+  with photos, colours, sizes, stock and making time. Published products appear in the
+  marketplace at once.
+- Orders still go to the owner for now. Seller order handling is planned for a later phase.
 
 ### For the studio owner (admin)
 - **Owner login** at `/admin/login` (also linked as "Owner login" in the footer). Works on any
@@ -102,7 +134,10 @@ and architecture write-up is in [`docs/PHASE-1-ARCHITECTURE.md`](docs/PHASE-1-AR
   transaction; cancelling puts the stock back. One click opens WhatsApp with a ready message for
   the customer.
 - **Products**: create, edit and delete; photo upload and reordering; colours linked to photos;
-  sizes with price multipliers; stock; featured; and customisable or not.
+  sizes with price multipliers; stock; featured; and customisable or not. A Seller column shows
+  which shop listed each product.
+- **Sellers**: review, approve or suspend shops. Products of a suspended shop leave the
+  marketplace straight away.
 - **Categories**, **Customers** (with order history and CSV export), **Reviews** (approve or
   hide), **Coupons** (percent or fixed, minimum order, usage limit, expiry), and **Inbox**
   (contact messages plus a newsletter list with CSV export).
@@ -173,7 +208,10 @@ In VS Code you can also use **Terminal → Run Task… → Start website (this c
 | Test account | Email | Password |
 |---|---|---|
 | Owner (admin) | `admin@rangodastakari.test` | `Admin#12345` |
-| Customer | `customer@rangodastakari.test` | `Customer#12345` |
+| Buyer | `customer@rangodastakari.test` | `Customer#12345` |
+| Seller (waiting for review) | `seller@rangodastakari.test` | `Seller#12345` |
+
+These accounts exist only in the local emulator, never in your real Firebase project.
 
 Sample coupon: **WELCOME10** (10% off orders over Rs 2,000). The emulator dashboard (to look at
 the raw data) is at http://localhost:4000.
@@ -321,9 +359,10 @@ products in the dashboard. To start with the sample catalogue instead (it needs 
    npm run seed -- --key ./service-account.json
    ```
 
-This adds the six categories, the 19 **sample** products and the default settings. On a real
-project the script **never** creates test users, fake orders or fake reviews. Sample products
-carry a "Sample" badge so they are never mistaken for real stock.
+This adds the six categories, the 19 **sample** products, the three **sample** shops that list
+them (Noor Stitch Studio, Little Loops and Gul Crochet House) and the default settings. On a real
+project the script **never** creates test users, fake orders or fake reviews. Sample products and
+shops carry a "Sample" badge so they are never mistaken for real sellers or real stock.
 
 > **Never commit `service-account.json` or share it.** It gives full control of your Firebase
 > project. `.gitignore` already excludes it. Delete it from your computer when you are done, or
@@ -384,8 +423,8 @@ caches built files for a long time.
    multipliers are set on the product itself.
 3. **Products**: add your own pieces with your own photos. Square photos, at least 1200 px wide,
    look best.
-4. **Products → Remove demo data**: deletes every sample product, sample review and sample coupon
-   in one go. Your own products, categories and orders are not touched. The sample photos shipped
+4. **Products → Remove demo data**: deletes every sample product, sample shop, sample review and
+   sample coupon in one go. Your own products, categories and orders are not touched. The sample photos shipped
    in `public/demo/` are small placeholders cut from inspiration screenshots, so replace them
    before launch.
 5. **Coupons**: create a welcome code if you want one.
@@ -434,53 +473,43 @@ that is the price the customer pays.
 
 ## Changing colours
 
-Every colour on the site comes from **one file: `src/styles/index.css`**, in the `@theme` block at
-the top. Change a value there and the whole site follows: text, buttons, dark sections, shadows,
-the admin sidebar and the charts.
+Every colour, font size, corner radius and shadow comes from **one file: `src/styles/index.css`**,
+in the `@theme` block at the top. Change a value there and the whole site follows.
 
 ```css
 @theme {
-  --color-cream: #F6F4EC;          /* page background (ivory, from the cream yarn) */
-  --color-beige: #ECE8DD;          /* cards, image backgrounds */
-  --color-beige-dark: #DED8C9;     /* borders, switch track */
-  --color-ink: #985079;            /* MAIN colour (soft pink-mauve from the lilac yarn): headings,
-                                      text, buttons, footer, admin sidebar */
-  --color-ink-dark: #7D4062;       /* button hover (a slightly darker ink) */
-  --color-ink-soft: #75616C;       /* secondary text */
-  --color-lilac: #DEB5CE;          /* light pink-lilac: decorative fills (spinning hero badge) */
-  --color-lilac-light: #F7E9F1;    /* accent text on ink-coloured sections */
-  --color-blush: #F0D6E4;          /* soft pink panel (newsletter box), with ink-dark text */
-  --color-terracotta: #B9755B;     /* accent: logo, "you.", chart bars, highlights */
-  --color-terracotta-dark: #9A5C44;/* accent text and links */
-  --color-sage: #A5AE91;           /* "delivered" and success states */
-  --color-sage-light: #DDE2D1;
-  --color-danger: #A63A2B;         /* errors */
+  --color-ivory: #FBF7F0;           /* page background */
+  --color-cream: #F3EBDD;           /* panels, image beds, footer */
+  --color-chocolate: #3B2A20;       /* MAIN colour: text, headings, dark buttons */
+  --color-terracotta: #C2674A;      /* accent for icons, large text and tints only */
+  --color-terracotta-dark: #A8523A; /* accent buttons and small links (readable on ivory) */
+  --color-terracotta-deep: #8F4430; /* accent hover */
+  --color-sage: #8FA68A;            /* calm fills, always with chocolate text */
+  --color-line: #E6DCCB;            /* borders and dividers */
+  --color-muted: #716156;           /* secondary text */
 }
 ```
 
+Fonts: **Fraunces** for headings and **Inter** for text, loaded from `@fontsource-variable` in
+`src/main.jsx` (no Google Fonts request).
+
 ### Steps in VS Code
-1. Open the project folder in VS Code and press **Ctrl+P** (Cmd+P on Mac), type `index.css`, and
-   open `src/styles/index.css`.
-2. Change the hex value, for example `--color-ink: #985079;` to `--color-ink: #7B2CBF;`. VS Code
-   shows a small colour square next to each value; click it for a colour picker.
-3. Save (**Ctrl+S**). If `npm run dev` is running, the browser updates straight away.
-4. When you change `--color-ink`, also change `--color-ink-dark` to a slightly darker shade of the
-   same colour (it is the button hover).
+1. Press **Ctrl+P** (Cmd+P on Mac), type `index.css`, and open `src/styles/index.css`.
+2. Change a hex value. VS Code shows a small colour square next to each value; click it for a
+   colour picker.
+3. Save (**Ctrl+S**). If the site is running, the browser updates straight away.
 
 ### Keep text readable
-Text sits on cream, and cream text sits on the main colour, so the main colour must be dark
-enough. Check a new colour at https://webaim.org/resources/contrastchecker/ with `#F6F4EC` as the
-other colour: aim for **4.5 or more**. Very light colours (lilac, sky blue, pastel pink) fail this;
-use a deeper shade of the same colour for `--color-ink`, and keep the light one for fills, as
-`--color-lilac` does.
+Check a new colour at https://webaim.org/resources/contrastchecker/ against `#FBF7F0` (ivory):
+aim for **4.5 or more** for normal text. That is why small links and accent buttons use
+`--color-terracotta-dark`: plain terracotta is only 3.7 on ivory, so it is kept for icons, large
+headings and tinted fills.
 
 ### Files that are not automatic
-- `public/favicon.svg` (the browser-tab icon) has its colours written inside it. Open it and
-  replace the hex values. The home-screen icons in `public/icons/` are PNG pictures; recreate
-  them (for example from the favicon) if you change the main colour.
-- `index.html` has `<meta name="theme-color" content="#F6F4EC">`, the colour of the phone's
-  browser bar, and `public/*.webmanifest` repeat it. Change them if you change the cream
-  background.
+- `public/favicon.svg` (the browser-tab icon) has its colours written inside it. The home-screen
+  icons in `public/icons/` are PNG pictures; recreate them if you change the main colours.
+- `index.html` has `<meta name="theme-color" content="#FBF7F0">`, the colour of the phone's
+  browser bar, and `public/*.webmanifest` repeat it.
 
 ---
 
@@ -492,6 +521,17 @@ use a deeper shade of the same colour for `--color-ink`, and keep the light one 
 - The custom claim is set only by `scripts/set-admin.mjs` on a
   trusted computer with the Admin SDK. It is **not** a field in the user's profile, so no one can
   make themselves admin from the website.
+- **Buyer or seller** is chosen once at sign-up and stored as `role` on `users/{uid}`. The rules
+  accept only `buyer` or `seller`, and refuse any later change to it, so nobody can switch roles or
+  give themselves `admin` by editing their profile.
+- **Sellers** get an `artistProfiles/{uid}` document that always starts as `pending`. A seller can
+  edit their shop name, city, description, story, photos and categories, but never the status.
+  Only the owner can approve or suspend a shop (Admin → Sellers). The public can read approved
+  shops only.
+- **Seller products**: only an approved seller can add products, and only as themselves
+  (`ownerId` must be their own id, and the seller name must match their shop). They can edit and
+  delete only their own products. They cannot set "featured", popularity, ratings or the sample
+  flag. The public can read live products only; drafts are visible to their seller and the owner.
 - **Firestore rules** (`firestore.rules`) let:
   - customers create orders only in the "Received" state, with no final price and unpaid;
   - customers cancel only their own orders, and only while the order is still "Received";
@@ -501,14 +541,15 @@ use a deeper shade of the same colour for `--color-ink`, and keep the light one 
   - order messages be read only by that order's customer and the admin; a customer can write
     only as "customer" on their own orders, only the admin can write as the studio, and nobody
     can edit a sent message;
-  - only admins change prices, status, products, coupons and settings.
+  - only admins change order prices and status, coupons and settings, and any product.
 
   Everything else is denied.
 - **The owner login page** (`/admin/login`) checks owner access after signing in and signs a
   customer account straight back out. The dashboard routes check it again, and the rules check it
   on every read and write, so hiding or changing the page cannot unlock anything.
-- **Storage rules** (`storage.rules`) limit uploads to images under 5 MB. Product photos are
-  admin-only. Customer reference photos can be read only by that customer and the admin.
+- **Storage rules** (`storage.rules`) limit uploads to images under 5 MB. Store product photos are
+  admin-only. A seller can upload only into their own folder (`sellers/{their id}/`). Customer
+  reference photos can be read only by that customer and the admin.
 - Both rule sets are covered by `npm run test:rules`.
 
 ---
@@ -520,6 +561,8 @@ use a deeper shade of the same colour for `--color-ink`, and keep the light one 
   Stripe) plus a server to verify payments; none of that is simulated.
 - **WhatsApp is click-to-chat** (`wa.me` links with a prefilled message). A person presses Send;
   nothing is automated.
+- **Sellers do not handle orders yet.** Every order goes to the owner, who runs it from the admin
+  dashboard. Seller order handling is planned for a later phase.
 - **No live 3D preview.** The Studio shows the product photo with the chosen options listed beside
   it.
 - **Email notifications** for order updates are not sent. They need a server (for example Firebase

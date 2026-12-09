@@ -15,8 +15,8 @@ export const DEFAULT_OCCASIONS = [
 
 export const DEFAULT_SETTINGS = {
   store: {
-    name: 'Rang-o-Dastakari',
-    tagline: 'Handmade With Love, Designed By You.',
+    name: 'CROCHÉA',
+    tagline: 'Imagine it. Draw it. Customize it. Crochet it.',
     whatsapp: '',
     email: '',
     phone: '',
@@ -98,7 +98,6 @@ export const STORAGE_KEYS = {
   studio: 'rod_studio_v1',
   studioRef: 'rod_studio_ref_v1',
   recentlyViewed: 'rod_recent_v1',
-  preloaderSeen: 'rod_preloader_seen',
 }
 
 export const MAX_REFERENCE_MB = 5

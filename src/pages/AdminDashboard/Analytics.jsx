@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { ResponsiveContainer, BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts'
 import { AdminHeader, Panel, StatCard } from '../../components/admin/AdminUI'
-import { Tabs } from '../../components/common/Tabs'
-import { PageLoader, ErrorState, EmptyState } from '../../components/common/Feedback'
+import { Tabs } from '../../components/ui/Tabs'
+import { PageLoader, ErrorState, EmptyState } from '../../components/ui/Feedback'
 import { useAllOrders } from '../../hooks/useOrders'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { monthlySeries, popularProducts, orderValue, countsAsSale } from '../../utils/analytics'
@@ -13,11 +13,11 @@ import { themeColor } from '../../utils/theme'
 // Chart tokens: one hue per chart (single series), recessive axes and grid.
 // Chart colours come from src/styles/index.css, so they change with the site palette.
 const C = {
-  bar: themeColor('terracotta', '#B9755B'),
-  line: themeColor('ink', '#985079'),
-  grid: themeColor('beige', '#ECE8DD'),
-  axis: themeColor('ink-soft', '#75616C'),
-  cursor: themeColor('cream', '#F6F4EC'),
+  bar: themeColor('rose', '#985079'),
+  line: themeColor('rose', '#985079'),
+  grid: themeColor('beige', '#F2EDE5'),
+  axis: themeColor('ink-soft', '#6B5862'),
+  cursor: themeColor('cream', '#FAF7F2'),
 }
 const compact = (n) => (n >= 1000 ? `${Math.round(n / 100) / 10}k` : String(n))
 const axisProps = { tick: { fill: C.axis, fontSize: 12 }, tickLine: false, axisLine: false }
@@ -35,8 +35,8 @@ function ChartTooltip({ active, payload, label, format }) {
 function DataTable({ caption, head, rows }) {
   return (
     <details className="mt-4 text-sm">
-      <summary className="cursor-pointer font-semibold text-terracotta-dark">Show as table</summary>
-      <div className="mt-3 overflow-x-auto" data-lenis-prevent>
+      <summary className="cursor-pointer font-semibold text-rose">Show as table</summary>
+      <div className="mt-3 overflow-x-auto">
         <table className="w-full text-left">
           <caption className="sr-only">{caption}</caption>
           <thead className="text-xs uppercase tracking-wider text-ink-soft"><tr>{head.map((h) => <th key={h} scope="col" className="py-2 pr-4 font-semibold">{h}</th>)}</tr></thead>

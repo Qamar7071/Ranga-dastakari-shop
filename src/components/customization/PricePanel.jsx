@@ -55,11 +55,11 @@ export function PricePanel({ product, draft, est, delivery }) {
               <span className="display text-4xl" aria-live="polite">{formatPrice(est.total)}</span>
             </div>
             {delivery && (
-              <p className="mt-3 flex items-center gap-2 text-sm muted"><CalendarClock className="size-4 text-terracotta-dark" aria-hidden /> Estimated delivery {formatRange(delivery.from, delivery.to)}</p>
+              <p className="mt-3 flex items-center gap-2 text-sm muted"><CalendarClock className="size-4 text-rose" aria-hidden /> Estimated delivery {formatRange(delivery.from, delivery.to)}</p>
             )}
             <p className="mt-4 flex gap-2 rounded-xl bg-beige/70 p-3 text-xs leading-relaxed">
-              <Info className="mt-0.5 size-4 shrink-0 text-terracotta-dark" aria-hidden />
-              This is an estimate. Custom orders may need a final price confirmation from Rang-o-Dastakari before work begins.
+              <Info className="mt-0.5 size-4 shrink-0 text-rose" aria-hidden />
+              This is an estimate. Custom orders may need a final price confirmation from the maker before work begins.
             </p>
           </div>
         </>

@@ -14,6 +14,15 @@ export async function listApprovedReviews(productId) {
   return snap.docs.map(withId).sort(byNewest)
 }
 
+/** Approved reviews for many products (a shop page). Firestore "in" takes at most 30 values per query. */
+export async function listApprovedReviewsFor(productIds, max = 12) {
+  const ids = [...new Set(productIds)]
+  const chunks = []
+  for (let i = 0; i < ids.length; i += 30) chunks.push(ids.slice(i, i + 30))
+  const snaps = await Promise.all(chunks.map((c) => getDocs(query(col(), where('productId', 'in', c), where('approved', '==', true)))))
+  return snaps.flatMap((s) => s.docs.map(withId)).sort(byNewest).slice(0, max)
+}
+
 export async function listLatestApproved(count = 8) {
   const snap = await getDocs(query(col(), where('approved', '==', true), limit(40)))
   return snap.docs.map(withId).sort(byNewest).slice(0, count)

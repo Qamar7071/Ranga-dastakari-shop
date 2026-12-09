@@ -1,4 +1,4 @@
-import { Badge } from '../common/Badge'
+import { Badge } from '../ui/Badge'
 import { statusLabel, statusTone } from '../../utils/orderStatus'
 
 export function StatusBadge({ status }) {

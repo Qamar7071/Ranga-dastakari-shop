@@ -75,7 +75,8 @@ Link par **Ctrl + click** karein, website khul jaayegi.
 | Kaun | Email | Password |
 |---|---|---|
 | Owner (admin) | `admin@rangodastakari.test` | `Admin#12345` |
-| Customer | `customer@rangodastakari.test` | `Customer#12345` |
+| Buyer | `customer@rangodastakari.test` | `Customer#12345` |
+| Seller (review ka intezar) | `seller@rangodastakari.test` | `Seller#12345` |
 
 Sample coupon: **WELCOME10** (Rs 2,000 se upar ke order par 10% off).
 
@@ -193,6 +194,23 @@ se behtar live website (https) par chalta hai.
 5. Launch se pehle sample products hatane hon to: **Products → Remove demo data**. Aap ke apne
    products aur orders ko kuch nahi hota.
 
+### Seller (artist) ki dukaan approve karna
+1. Koi artist sign-up par **"I want to sell"** chunta hai. Us ki dukaan "waiting for review" rehti hai.
+2. **Admin → Sellers** kholein. Menu par badge batata hai kitni dukaanein intezar mein hain.
+3. **Review** dabayein, maloomat dekhein, phir **Approve** (ya **Suspend**).
+4. Approve hone ke baad seller apne dashboard (**/seller**) se **My products** mein apne products
+   daal, badal, chhupa (hide) ya delete kar sakta hai, aur **Shop profile** mein naam, sheher, kahani,
+   profile photo aur banner laga sakta hai.
+5. Seller jo bhi badle (price, photo, tafseel, hide), woh marketplace par **foran** nazar aata hai,
+   page reload kiye baghair.
+6. Suspend ki hui dukaan ke products marketplace se foran hat jaate hain.
+
+Local test ke liye seller account: `seller@rangodastakari.test` / `Seller#12345`. Pehle admin se
+approve karein, phir seller ke tor par login kar ke product daalein.
+
+> Abhi orders seller ke paas nahi jaate; har order owner (admin) ke paas aata hai. Seller ke orders
+> agle phase mein banenge.
+
 ### Dukaan ki maloomat
 **Settings → Store**: WhatsApp number (har WhatsApp button isi par jaata hai), email, phone, pata,
 delivery fee, free delivery ki had, aur upar wali announcement line.
@@ -303,6 +321,7 @@ nahi chalta, parhne mein mushkil hota hai, is liye text ke liye usi rang ka gehr
   "Mark as paid" karta hai. Card payment ke liye asli payment gateway chahiye.
 - **3D preview nahi hai.** Studio product ki asli photo dikhata hai, saath chune hue options likhe hote
   hain.
-- **Sample products** par "Sample" likha hota hai. Yeh asli stock nahi hai; launch se pehle
-  "Remove demo data" se hata dein aur apni photos daalein.
+- **Sample products aur sample dukaanein** (Noor Stitch Studio, Little Loops, Gul Crochet House) par
+  "Sample" likha hota hai. Yeh asli sellers ya asli stock nahi hain; launch se pehle "Remove demo data"
+  se hata dein aur apni photos daalein.
 - **Apna kaam mehfooz rakhein:** project ko GitHub par rakhein ya zip ki copy sambhaal kar rakhein.

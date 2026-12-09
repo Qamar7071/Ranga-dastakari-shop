@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { HandHeart, Leaf, ShieldCheck, Palette, Mail, MessageCircle } from 'lucide-react'
-import { Button } from '../../components/common/Button'
-import { SectionHeading } from '../../components/common/SectionHeading'
+import { Button } from '../../components/ui/Button'
+import { SectionHeading } from '../../components/ui/SectionHeading'
 import { WhatsAppButton } from '../../components/orders/WhatsAppButton'
 import { useSettings } from '../../context/SettingsContext'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -32,7 +32,7 @@ export default function About() {
         <div>
           <p className="eyebrow mb-4">About us</p>
           <h1 className="display text-6xl sm:text-8xl" data-reveal="lines">
-            Colour & <span className="accent text-terracotta-dark">handcraft</span>
+            Colour & <span className="accent text-rose">handcraft</span>
           </h1>
         </div>
         <p className="max-w-xl text-lg leading-relaxed muted" data-reveal="fade">
@@ -63,7 +63,7 @@ export default function About() {
             {PROCESS.map((p, i) => (
               <li key={p.title}>
                 <div className="aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-cream"><img src={p.img} alt="" className="h-full w-full object-cover" loading="lazy" /></div>
-                <p className="display mt-5 text-5xl text-terracotta">0{i + 1}</p>
+                <p className="display mt-5 text-5xl text-rose-soft">0{i + 1}</p>
                 <h3 className="display mt-1 text-2xl">{p.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed muted">{p.text}</p>
               </li>
@@ -77,7 +77,7 @@ export default function About() {
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-reveal="stagger">
           {VALUES.map(({ icon: Icon, title, text }) => (
             <li key={title} className="card-surface p-6">
-              <Icon className="size-7 text-terracotta-dark" aria-hidden />
+              <Icon className="size-7 text-rose" aria-hidden />
               <h3 className="display mt-5 text-2xl">{title}</h3>
               <p className="mt-2 text-sm leading-relaxed muted">{text}</p>
             </li>

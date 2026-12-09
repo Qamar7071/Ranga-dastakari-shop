@@ -1,5 +1,5 @@
 import {
-  collection, doc, getDoc, getDocs, query, where, limit, setDoc, updateDoc, deleteDoc,
+  collection, doc, getDoc, getDocs, query, where, limit, setDoc, updateDoc, deleteDoc, onSnapshot,
   serverTimestamp, writeBatch,
 } from 'firebase/firestore'
 import { db } from '../firebase/config'
@@ -10,6 +10,31 @@ const withId = (d) => ({ id: d.id, ...d.data() })
 export async function listActiveProducts() {
   const snap = await getDocs(query(productsCol(), where('status', '==', 'active')))
   return snap.docs.map(withId)
+}
+
+/** Live list of active products, so seller edits show in the marketplace straight away. */
+export function subscribeActiveProducts(cb, onError) {
+  return onSnapshot(query(productsCol(), where('status', '==', 'active')), (snap) => cb(snap.docs.map(withId)), onError)
+}
+
+/** A seller's own products in every status (drafts and archived included). */
+export function subscribeSellerProducts(uid, cb, onError) {
+  return onSnapshot(query(productsCol(), where('ownerId', '==', uid)), (snap) => cb(snap.docs.map(withId)), onError)
+}
+
+/** Publish or hide a product. A seller passes their shop name, which the rules check on every write. */
+export async function setProductStatus(id, status, sellerName) {
+  await updateDoc(doc(db, 'products', id), { status, ...(sellerName ? { sellerName } : {}), updatedAt: serverTimestamp() })
+}
+
+/** After a seller renames their shop, their products carry the new name (the rules require a match). */
+export async function syncSellerName(uid, sellerName) {
+  const snap = await getDocs(query(productsCol(), where('ownerId', '==', uid)))
+  for (let i = 0; i < snap.docs.length; i += 400) {
+    const batch = writeBatch(db)
+    snap.docs.slice(i, i + 400).forEach((d) => batch.update(d.ref, { sellerName, updatedAt: serverTimestamp() }))
+    await batch.commit()
+  }
 }
 
 export async function getProductBySlug(slug) {
@@ -40,6 +65,7 @@ export async function saveProduct(id, data, isNew) {
   if (isNew) {
     await setDoc(ref, {
       ...data,
+      featured: data.featured === true,
       popularity: 0,
       ratingAvg: 0,
       ratingCount: 0,
@@ -58,10 +84,10 @@ export async function deleteProduct(product) {
   await Promise.all((product.images || []).map((img) => deleteFile(img.path)))
 }
 
-/** Removes every document flagged isDemo (products, reviews, coupons). */
+/** Removes every document flagged isDemo (products, reviews, coupons, sample shops). */
 export async function deleteDemoData() {
   let removed = 0
-  for (const name of ['products', 'reviews', 'coupons']) {
+  for (const name of ['products', 'reviews', 'coupons', 'artistProfiles']) {
     const snap = await getDocs(query(collection(db, name), where('isDemo', '==', true)))
     for (let i = 0; i < snap.docs.length; i += 400) {
       const batch = writeBatch(db)

@@ -1,187 +1,229 @@
-import { useMemo, useRef } from 'react'
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, HandHeart, Palette, Leaf, ShieldCheck, Gift } from 'lucide-react'
-import { Hero } from './Hero'
-import { HowItWorks } from './HowItWorks'
-import { Newsletter } from './Newsletter'
-import { Marquee } from '../../components/common/Marquee'
-import { Button } from '../../components/common/Button'
-import { SectionHeading } from '../../components/common/SectionHeading'
-import { ErrorState } from '../../components/common/Feedback'
-import { ProductCarousel } from '../../components/products/ProductCarousel'
-import { CategoryTile } from '../../components/products/CategoryTile'
+import { ArrowRight, Sparkles, Truck, BadgeCheck, PackageSearch, MousePointerClick, Palette, MessageCircle, Package, Store, Star } from 'lucide-react'
+import { Button } from '../../components/ui/Button'
+import { SectionHeading } from '../../components/ui/SectionHeading'
+import { ErrorState, Skeleton } from '../../components/ui/Feedback'
+import { Reveal } from '../../components/ui/Reveal'
+import { Shelf } from '../../features/marketplace/Shelf'
+import { CollectionTile } from '../../features/marketplace/CollectionTile'
 import { ReviewCard } from '../../components/products/ReviewList'
 import { useCatalog } from '../../context/CatalogContext'
-import { useSettings } from '../../context/SettingsContext'
-import { useReveal } from '../../hooks/useMotion'
 import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { listLatestApproved } from '../../services/reviewService'
-import { productImage, priceRange } from '../../utils/product'
-import { formatPrice } from '../../utils/format'
+import { ArtistCard } from '../../features/artists/ArtistCard'
+import { productsOf } from '../../features/artists/artistStats'
 
-const MARQUEE = [
-  { text: 'Handmade' },
-  { text: 'Personalised' },
-  { text: 'رنگ و دستکاری', urdu: true },
-  { text: 'Made in Pakistan' },
-  { text: 'Cash on delivery' },
+const HERO_PHOTOS = [
+  { src: '/demo/sunflower-pot.webp', alt: 'Crochet sunflower in a small pot', className: 'row-span-2' },
+  { src: '/demo/lilac-bow-frock.webp', alt: 'Lilac crochet baby frock on a hanger', className: 'aspect-square' },
+  { src: '/demo/amigurumi-bears.webp', alt: 'Two crochet amigurumi bears', className: 'aspect-square' },
 ]
 
-const VALUES = [
-  { icon: HandHeart, title: 'Made by hand', text: 'No machines, no mass production. Every stitch is placed by a real person, so every piece is one of a kind.' },
-  { icon: Palette, title: 'Your colours, your way', text: 'Choose from our palette or send a reference. We adapt the design so it feels like yours.' },
-  { icon: Leaf, title: 'Gentle materials', text: 'Soft milk cotton and quality yarns that are kind to babies’ skin and last for years.' },
-  { icon: ShieldCheck, title: 'Checked twice', text: 'Every piece goes through a quality check for loose ends, shape and finish before it leaves us.' },
+const FACTS = [
+  { icon: Truck, text: 'Cash on delivery' },
+  { icon: BadgeCheck, text: 'Estimated price before you order' },
+  { icon: PackageSearch, text: 'Track every step' },
+]
+
+// The steps that work today. Drawing in the Studio and artist matching join this list when they are built.
+const STEPS = [
+  { icon: MousePointerClick, title: 'Choose a piece', text: 'Browse the marketplace and start from something you love.' },
+  { icon: Palette, title: 'Customize it', text: 'Pick colours, size and a name. The estimated price updates as you go.' },
+  { icon: MessageCircle, title: 'Confirm the price', text: 'The maker confirms the final price and timing with you before work starts.' },
+  { icon: Package, title: 'Track your order', text: 'Follow each stage from your dashboard and pay cash when it arrives.' },
 ]
 
 export default function Home() {
   useDocumentTitle('')
-  const scope = useRef(null)
-  const { products, categories, loading, error, reload } = useCatalog()
-  const { occasions } = useSettings()
+  const { products, artists, categories, loading, error, reload } = useCatalog()
   const reviews = useAsync(() => listLatestApproved(6), [])
-  useReveal(scope, [loading, reviews.loading])
 
-  const featured = useMemo(() => {
-    const f = products.filter((p) => p.featured)
-    return (f.length >= 4 ? f : [...f, ...products.filter((p) => !p.featured)]).sort((a, b) => (b.popularity || 0) - (a.popularity || 0)).slice(0, 10)
-  }, [products])
-  const customizable = useMemo(() => products.filter((p) => p.customizable && p.personalization?.enabled).slice(0, 3), [products])
+  const trending = useMemo(() => [...products].sort((a, b) => (b.popularity || 0) - (a.popularity || 0)).slice(0, 12), [products])
+  const madeToOrder = useMemo(() => products.filter((p) => p.customizable).slice(0, 12), [products])
+  const fromArtists = useMemo(
+    () => products.filter((p) => p.ownerId).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)).slice(0, 12),
+    [products],
+  )
+  const featuredShops = useMemo(
+    () => artists.map((a) => ({ artist: a, own: productsOf(products, a.id) })).filter((s) => s.own.length).sort((a, b) => b.own.length - a.own.length).slice(0, 3),
+    [artists, products],
+  )
   const countByCategory = useMemo(() => {
     const m = {}
     products.forEach((p) => { m[p.categoryId] = (m[p.categoryId] || 0) + 1 })
     return m
   }, [products])
-  const { pricing } = useSettings()
-
-  const bento = ['col-span-2 row-span-2', '', '', 'col-span-2', 'col-span-2', 'col-span-2']
 
   return (
-    <div ref={scope}>
-      <Hero />
+    <div>
+      {/* Hero */}
+      <section className="container-x grid items-center gap-12 pb-16 pt-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pb-24 lg:pt-16" aria-labelledby="hero-title">
+        <Reveal>
+          <p className="eyebrow">Handmade crochet marketplace</p>
+          <h1 id="hero-title" className="display mt-4 text-[2.6rem] sm:text-display-sm lg:text-display">
+            Imagine it. Draw it. Customize it. <span className="accent text-terracotta-dark">Crochet it.</span>
+          </h1>
+          <p className="mt-5 max-w-lg text-lg text-muted">
+            Shop handmade crochet, or customize a piece with your colours, size and name and see an estimated price before you order.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button to="/shop" variant="accent" size="lg" iconRight={ArrowRight}>Explore Marketplace</Button>
+            <Button to="/customize" variant="secondary" size="lg" icon={Sparkles}>Customize a piece</Button>
+          </div>
+          <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm">
+            {FACTS.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center gap-2"><Icon className="size-4 text-terracotta" aria-hidden />{text}</li>
+            ))}
+          </ul>
+        </Reveal>
 
-      <div className="border-y border-ink/10 bg-beige py-5 text-ink">
-        <Marquee items={MARQUEE} />
-      </div>
+        <Reveal delay={0.1} className="grid grid-cols-2 gap-3 sm:gap-4">
+          {HERO_PHOTOS.map((p, i) => (
+            <div key={p.src} className={`image-bed shadow-soft ${p.className}`}>
+              <img src={p.src} alt={p.alt} className="h-full w-full object-cover" fetchPriority={i === 0 ? 'high' : undefined} />
+            </div>
+          ))}
+        </Reveal>
+      </section>
 
-      <div className="space-y-24 pt-20 sm:space-y-32 sm:pt-24">
+      <div className="space-y-20 lg:space-y-28">
+        {/* Collections */}
+        {(loading || categories.length > 0) && (
+          <section className="container-x" aria-labelledby="collections-title">
+            <Reveal>
+              <SectionHeading eyebrow="Collections" title="Shop by collection" id="collections-title" size="md" className="mb-8" />
+            </Reveal>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
+              {loading
+                ? Array.from({ length: 6 }).map((_, i) => <div key={i}><Skeleton className="aspect-[4/5] rounded-[var(--radius-card)]" /><Skeleton className="mt-3 h-4 w-2/3" /></div>)
+                : categories.slice(0, 6).map((c, i) => (
+                    <Reveal key={c.id} delay={i * 0.05}>
+                      <CollectionTile category={c} count={countByCategory[c.id] || 0} />
+                    </Reveal>
+                  ))}
+            </div>
+          </section>
+        )}
+
+        {/* Trending */}
         {error ? (
           <div className="container-x"><ErrorState message={error} onRetry={reload} /></div>
         ) : (
-          <ProductCarousel
-            id="featured-title"
-            eyebrow="Featured"
-            title="Loved right now"
-            products={featured}
-            loading={loading}
-            action={<Link to="/shop" className="mr-2 hidden text-sm font-semibold underline-offset-4 hover:underline sm:inline">Shop all</Link>}
-          />
+          <Reveal>
+            <Shelf
+              id="trending-title"
+              title="Trending handmade"
+              description="The pieces people are loving right now."
+              products={trending}
+              loading={loading}
+              seeAllTo="/shop"
+              icon={Store}
+              emptyTitle="No products yet"
+              emptyText="Products appear here as soon as they are added to the marketplace."
+            />
+          </Reveal>
         )}
 
-        {categories.length > 0 && (
-          <section className="container-x" aria-labelledby="collections-title">
-            <SectionHeading eyebrow="Popular categories" title="Shop by" id="collections-title" accent="collection" className="mb-10" action={<Button to="/shop" variant="outline" iconRight={ArrowRight}>View all</Button>} />
-            <div className="grid auto-rows-[200px] grid-cols-2 gap-4 sm:auto-rows-[260px] lg:grid-cols-4 lg:gap-5">
-              {categories.slice(0, 6).map((c, i) => (
-                <CategoryTile key={c.id} category={c} count={countByCategory[c.id] || 0} className={bento[i] || ''} />
+        {/* How it works */}
+        <section className="bg-cream section-y" aria-labelledby="how-title">
+          <div className="container-x">
+            <Reveal>
+              <SectionHeading eyebrow="How CROCHÉA works" title="From your idea to your door" id="how-title" align="center" className="mb-12" />
+            </Reveal>
+            <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {STEPS.map(({ icon: Icon, title, text }, i) => (
+                <Reveal as="li" key={title} delay={i * 0.06} className="rounded-[var(--radius-card)] border border-line bg-white p-6 shadow-soft">
+                  <div className="flex items-center justify-between">
+                    <span className="flex size-11 items-center justify-center rounded-xl bg-terracotta-tint text-terracotta-dark"><Icon className="size-5" aria-hidden /></span>
+                    <span className="display text-h2 text-line" aria-hidden>{i + 1}</span>
+                  </div>
+                  <h3 className="display mt-6 text-h3">{title}</h3>
+                  <p className="mt-2 text-sm text-muted">{text}</p>
+                </Reveal>
               ))}
-            </div>
-          </section>
-        )}
-
-        <HowItWorks />
-
-        <section className="container-x" aria-labelledby="gifts-title">
-          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-            <div className="relative">
-              <div data-reveal="clip" className="image-bed aspect-[4/5] max-h-[640px] w-full">
-                <img src="/demo/name-garland.webp" alt="Pastel crochet name garland" className="h-full w-full object-cover" loading="lazy" />
-              </div>
-              <div className="absolute -bottom-6 -right-2 hidden w-44 rotate-3 overflow-hidden rounded-2xl ring-4 ring-cream sm:block" data-speed="0.3">
-                <img src="/demo/name-keychains.webp" alt="Crochet name keychains" className="h-full w-full object-cover" loading="lazy" />
-              </div>
-            </div>
-            <div>
-              <SectionHeading eyebrow="Personalised gifts" title="Gifts with their" id="gifts-title" accent="name on it" description="Name garlands, sweaters, keychains and bouquets with a handwritten tag. Tell us the name, pick the colours, and we will stitch it in." />
-              <ul className="mt-8 divide-y divide-beige-dark border-y border-beige-dark" data-reveal="stagger">
-                {customizable.map((p) => (
-                  <li key={p.id}>
-                    <Link to={`/customize/${p.slug}`} className="group flex items-center gap-4 py-4">
-                      <img src={productImage(p)} alt="" className="size-16 rounded-2xl object-cover" loading="lazy" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block font-semibold">{p.name}</span>
-                        <span className="text-sm muted">From {formatPrice(priceRange(p, pricing).min)}</span>
-                      </span>
-                      <span className="flex items-center gap-1 text-sm font-semibold text-terracotta-dark">Personalise <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" /></span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-8 flex flex-wrap gap-2" data-reveal="fade">
-                {occasions.slice(0, 6).map((o) => (
-                  <Link key={o.id} to={`/gifts/${o.id}`} className="rounded-full bg-white px-4 py-2 text-sm font-semibold hover:bg-beige">{o.label}</Link>
-                ))}
-              </div>
-              <div className="mt-8 flex flex-wrap gap-3" data-reveal="fade">
-                <Button to="/customize" icon={Gift}>Design a gift</Button>
-                <Button to="/gifts" variant="outline">Open Gift Finder</Button>
-              </div>
-            </div>
+            </ol>
           </div>
         </section>
 
-        <section className="bg-beige py-20 sm:py-28" aria-labelledby="why-title">
-          <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
-            <div>
-              <SectionHeading eyebrow="Why choose handmade" title="Made slowly," id="why-title" accent="made to last" />
-              <div data-reveal="clip" className="mt-10 aspect-[4/5] max-w-md overflow-hidden rounded-[var(--radius-card)]">
-                <img src="/demo/landscape-wall-art.webp" alt="Crochet landscape wall art with sunflowers" className="h-full w-full object-cover" loading="lazy" />
+        {/* Made to order */}
+        {!error && (
+          <Reveal>
+            <Shelf
+              id="made-to-order-title"
+              title="Made to order, made for you"
+              description="Pieces you can customize with your colours, size and name."
+              products={madeToOrder}
+              loading={loading}
+              seeAllTo="/shop?custom=1"
+              icon={Palette}
+              emptyTitle="No customizable pieces yet"
+              emptyText="Customizable products show up here once they are listed."
+            />
+          </Reveal>
+        )}
+
+        {/* New from artists */}
+        {!error && fromArtists.length > 0 && (
+          <Reveal>
+            <Shelf id="new-artists-title" title="New from the artists" description="Fresh listings from independent makers." products={fromArtists} seeAllTo="/shop?sort=newest" />
+          </Reveal>
+        )}
+
+        {/* Meet the artists */}
+        {featuredShops.length > 0 && (
+          <section className="container-x" aria-labelledby="artists-title">
+            <Reveal className="mb-6 flex items-end justify-between gap-4">
+              <div>
+                <h2 id="artists-title" className="display text-[1.6rem] sm:text-h2">Meet the artists</h2>
+                <p className="mt-1 text-sm text-muted">Every shop is reviewed before it opens.</p>
               </div>
-            </div>
-            <ul className="grid content-center gap-x-10 gap-y-12 sm:grid-cols-2" data-reveal="stagger">
-              {VALUES.map(({ icon: Icon, title, text }) => (
-                <li key={title}>
-                  <span className="flex size-14 items-center justify-center rounded-full bg-cream text-terracotta-dark"><Icon className="size-6" aria-hidden /></span>
-                  <h3 className="display mt-5 text-3xl">{title}</h3>
-                  <p className="mt-2 leading-relaxed muted">{text}</p>
-                </li>
+              <Link to="/artists" className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-terracotta-dark hover:underline">
+                All artists <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </Reveal>
+            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {featuredShops.map(({ artist, own }, i) => (
+                <Reveal as="li" key={artist.id} delay={i * 0.06}><ArtistCard artist={artist} products={own} /></Reveal>
               ))}
             </ul>
-          </div>
-        </section>
+          </section>
+        )}
 
+        {/* Reviews (only real, approved reviews) */}
         {reviews.data?.length > 0 && (
           <section className="container-x" aria-labelledby="reviews-title">
-            <SectionHeading eyebrow="Customer reviews" title="Loved by" id="reviews-title" accent="our customers" className="mb-10" />
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" data-reveal="stagger">
-              {reviews.data.slice(0, 3).map((r) => (
-                <ReviewCard key={r.id} review={r} showProduct />
+            <Reveal>
+              <SectionHeading eyebrow="Reviews" title="What buyers say" id="reviews-title" size="md" className="mb-8" />
+            </Reveal>
+            <div className="grid gap-4 md:grid-cols-3">
+              {reviews.data.slice(0, 3).map((r, i) => (
+                <Reveal key={r.id} delay={i * 0.06}><ReviewCard review={r} showProduct /></Reveal>
               ))}
             </div>
           </section>
         )}
 
-        <section className="container-x" aria-labelledby="story-title">
-          <div className="grid items-center gap-10 overflow-hidden rounded-[2rem] bg-white lg:grid-cols-2">
-            <div data-reveal="clip" className="aspect-square h-full w-full lg:aspect-auto lg:min-h-[560px]">
+        {/* Sell on CROCHÉA */}
+        <section className="container-x" aria-labelledby="sell-title">
+          <Reveal className="grid items-center overflow-hidden rounded-[1.5rem] bg-chocolate text-ivory lg:grid-cols-[1.1fr_1fr]">
+            <div className="p-8 sm:p-12">
+              <p className="eyebrow !text-[#E9B7A3]">For crochet artists</p>
+              <h2 id="sell-title" className="display mt-3 text-[2rem] sm:text-h1">Turn your stitches into a shop</h2>
+              <p className="mt-4 max-w-md text-ivory/85">
+                Apply as a seller and tell buyers about your work. Every seller is reviewed by our team before their shop goes live.
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Button to="/register?role=seller" variant="light" iconRight={ArrowRight}>Apply to sell</Button>
+                <Button to="/about" variant="outlineLight" icon={Star}>About CROCHÉA</Button>
+              </div>
+            </div>
+            <div className="h-full min-h-[260px]">
               <img src="/demo/freeform-mandala-process.webp" alt="Freeform crochet mandala with yarn, hook and scissors" className="h-full w-full object-cover" loading="lazy" />
             </div>
-            <div className="px-6 pb-12 lg:px-4 lg:py-12 lg:pr-14">
-              <SectionHeading eyebrow="Our story" title="Behind the" id="story-title" accent="stitches" size="md" />
-              <p className="mt-6 leading-relaxed muted" data-reveal="fade">
-                Rang-o-Dastakari started with one hook, a basket of yarn and a love for colour. <em>Rang</em> means colour, and <em>dastakari</em> means handcraft.
-                We make pieces that carry a story: a frock for a first Eid, a name garland for a nursery, a bouquet that never wilts.
-              </p>
-              <p className="mt-4 leading-relaxed muted" data-reveal="fade">
-                Every order is planned with you, made by hand and checked twice before it is packed.
-              </p>
-              <Button to="/about" variant="outline" className="mt-8" iconRight={ArrowRight}>Read our story</Button>
-            </div>
-          </div>
+          </Reveal>
         </section>
-
-        <Newsletter />
       </div>
     </div>
   )

@@ -1,5 +1,5 @@
 import { Droplets, Wind, Archive, Sparkles, Printer } from 'lucide-react'
-import { YarnMark } from '../common/Logo'
+import { YarnMark } from '../brand/Logo'
 
 const DEFAULT_CARE = {
   wash: 'Hand wash in cool water with a mild detergent. Do not wring.',
@@ -30,7 +30,7 @@ export function CareCard({ product, orderCode, printable = false }) {
       <dl className="mt-6 grid gap-5 sm:grid-cols-2">
         {rows.map(({ icon: Icon, label, text }) => (
           <div key={label} className="flex gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-beige text-terracotta-dark"><Icon className="size-4" aria-hidden /></span>
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-beige text-rose"><Icon className="size-4" aria-hidden /></span>
             <div>
               <dt className="text-sm font-semibold">{label}</dt>
               <dd className="mt-0.5 text-sm muted">{text}</dd>
@@ -40,7 +40,7 @@ export function CareCard({ product, orderCode, printable = false }) {
       </dl>
       {product?.materials?.length > 0 && <p className="mt-6 border-t border-beige-dark pt-4 text-xs muted">Materials: {product.materials.join(', ')}</p>}
       {printable && (
-        <button type="button" onClick={() => window.print()} className="no-print mt-5 inline-flex items-center gap-2 text-sm font-semibold text-terracotta-dark">
+        <button type="button" onClick={() => window.print()} className="no-print mt-5 inline-flex items-center gap-2 text-sm font-semibold text-rose">
           <Printer className="size-4" /> Print care card
         </button>
       )}

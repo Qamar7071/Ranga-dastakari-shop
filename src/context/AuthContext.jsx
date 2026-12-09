@@ -64,6 +64,9 @@ export function AuthProvider({ children }) {
       loading,
       refreshClaims,
       displayName: profile?.name || user?.displayName || user?.email?.split('@')[0] || '',
+      // Role is written once at sign-up and the rules never let a user change it. Older accounts have none: buyer.
+      role: profile?.role === 'seller' ? 'seller' : 'buyer',
+      isSeller: profile?.role === 'seller',
     }),
     [user, profile, profileLoaded, isAdmin, loading, refreshClaims],
   )

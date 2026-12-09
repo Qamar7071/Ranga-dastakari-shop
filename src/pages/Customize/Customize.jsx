@@ -4,12 +4,12 @@ import { ArrowLeft, ArrowRight, Pencil, ChevronUp } from 'lucide-react'
 import { StudioStepper } from '../../components/customization/StudioStepper'
 import { PricePanel, PriceBreakdown } from '../../components/customization/PricePanel'
 import { ColorSwatches, SizeSelector, ChipGroup } from '../../components/products/OptionPickers'
-import { Button } from '../../components/common/Button'
-import { Input, Textarea, Select, Checkbox } from '../../components/common/Field'
-import { QuantityStepper } from '../../components/common/QuantityStepper'
-import { ImageUploader } from '../../components/common/ImageUploader'
-import { Modal } from '../../components/common/Modal'
-import { PageLoader, EmptyState, Notice } from '../../components/common/Feedback'
+import { Button } from '../../components/ui/Button'
+import { Input, Textarea, Select, Checkbox } from '../../components/ui/Field'
+import { QuantityStepper } from '../../components/ui/QuantityStepper'
+import { ImageUploader } from '../../components/ui/ImageUploader'
+import { Modal } from '../../components/ui/Modal'
+import { PageLoader, EmptyState, Notice } from '../../components/ui/Feedback'
 import { useCatalog } from '../../context/CatalogContext'
 import { useSettings } from '../../context/SettingsContext'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -19,7 +19,7 @@ import { formatPrice, formatRange } from '../../utils/format'
 import { compressImage, blobToDataUrl } from '../../utils/imageCompress'
 import { readJSON, writeJSON } from '../../utils/localStore'
 import { STORAGE_KEYS } from '../../utils/constants'
-import { scrollToTop } from '../../hooks/useLenis'
+import { scrollToTop } from '../../utils/scroll'
 
 const STEPS = ['Product', 'Colours & size', 'Quantity & occasion', 'Personalise', 'Review']
 const EMPTY = { productId: '', sizeId: '', colors: [], material: '', qty: 1, occasion: '', text: '', instructions: '', step: 0, maxReached: 0 }
@@ -176,7 +176,7 @@ export default function Customize() {
     <div className="container-x pb-28 pt-10 lg:pb-16">
       <header className="mb-8 max-w-3xl">
         <p className="eyebrow mb-3">Customisation Studio</p>
-        <h1 className="display text-5xl sm:text-7xl">Design it <span className="accent text-terracotta-dark">your way</span></h1>
+        <h1 className="display text-5xl sm:text-7xl">Design it <span className="accent text-rose">your way</span></h1>
         <p className="mt-4 text-lg muted">Five quick steps. Your estimated price updates as you choose.</p>
       </header>
 
@@ -314,7 +314,7 @@ export default function Customize() {
                       <dt className="text-sm muted">{k}</dt>
                       <dd className="flex min-w-0 items-start gap-3 text-right text-sm font-semibold">
                         <span className="break-words">{v}</span>
-                        <button type="button" onClick={() => goTo(step)} className="shrink-0 rounded-full p-1 text-terracotta-dark hover:bg-beige" aria-label={`Edit ${k.toLowerCase()}`}><Pencil className="size-3.5" /></button>
+                        <button type="button" onClick={() => goTo(step)} className="shrink-0 rounded-full p-1 text-rose hover:bg-beige" aria-label={`Edit ${k.toLowerCase()}`}><Pencil className="size-3.5" /></button>
                       </dd>
                     </div>
                   ))}
@@ -325,7 +325,7 @@ export default function Customize() {
                 <p className="mt-1 text-sm muted">Estimated delivery {formatRange(delivery.from, delivery.to)}</p>
               </div>
               <Notice className="mt-6" tone="warn">
-                <strong>Estimated price.</strong> Custom orders may require a final price confirmation by Rang-o-Dastakari. We will message you on WhatsApp before we start. Nothing is charged online; you pay cash on delivery.
+                <strong>Estimated price.</strong> Custom orders may require a final price confirmation by the maker. We will message you on WhatsApp before we start. Nothing is charged online; you pay cash on delivery.
               </Notice>
               <Checkbox className="mt-5" id="agree" label="I understand the price is an estimate and will be confirmed before work begins." checked={agree} onChange={(e) => { setAgree(e.target.checked); setErrors({}) }} error={errors.agree} />
             </section>

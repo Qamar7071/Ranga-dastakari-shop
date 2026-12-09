@@ -1,9 +1,9 @@
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Cake, Gem, Heart, Flower2, GraduationCap, Moon, Baby, Gift, Church, Sparkles } from 'lucide-react'
-import { ProductGrid } from '../../components/products/ProductGrid'
-import { EmptyState } from '../../components/common/Feedback'
-import { Button } from '../../components/common/Button'
+import { ProductGrid } from '../../features/marketplace/ProductGrid'
+import { EmptyState } from '../../components/ui/Feedback'
+import { Button } from '../../components/ui/Button'
 import { useCatalog } from '../../context/CatalogContext'
 import { useSettings } from '../../context/SettingsContext'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
@@ -46,7 +46,7 @@ export default function GiftFinder() {
       <header className="max-w-3xl">
         <p className="eyebrow mb-3">Gift Finder</p>
         <h1 className="display text-5xl sm:text-7xl" data-reveal="lines">
-          Find the <span className="accent text-terracotta-dark">perfect</span> handmade gift
+          Find the <span className="accent text-rose">perfect</span> handmade gift
         </h1>
         <p className="mt-4 text-lg muted">Choose the occasion and we will show the pieces that fit. Everything can be wrapped as a gift.</p>
       </header>
@@ -63,7 +63,7 @@ export default function GiftFinder() {
               onClick={() => navigate(on ? '/gifts' : `/gifts/${o.id}`, { replace: true })}
               className={`group flex flex-col items-start gap-6 rounded-[var(--radius-card)] p-5 text-left transition-all duration-500 ${on ? 'bg-ink text-cream' : 'bg-white hover:-translate-y-1 hover:shadow-lg'}`}
             >
-              <span className={`flex size-12 items-center justify-center rounded-full transition-colors ${on ? 'bg-terracotta text-white' : 'bg-beige text-terracotta-dark group-hover:bg-terracotta group-hover:text-white'}`}><Icon className="size-5" aria-hidden /></span>
+              <span className={`flex size-12 items-center justify-center rounded-full transition-colors ${on ? 'bg-rose-soft text-white' : 'bg-beige text-rose group-hover:bg-rose-soft group-hover:text-white'}`}><Icon className="size-5" aria-hidden /></span>
               <span className="display text-2xl">{o.label}</span>
             </button>
           )

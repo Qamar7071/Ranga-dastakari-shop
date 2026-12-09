@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom'
 import { ShoppingCart, Clock, CheckCircle2, Wallet, AlertTriangle, Inbox, Hammer, MessageCircle } from 'lucide-react'
 import { AdminHeader, StatCard, Panel } from '../../components/admin/AdminUI'
 import { StatusBadge } from '../../components/orders/StatusBadge'
-import { PageLoader, ErrorState, EmptyState } from '../../components/common/Feedback'
-import { Button } from '../../components/common/Button'
+import { PageLoader, ErrorState, EmptyState } from '../../components/ui/Feedback'
+import { Button } from '../../components/ui/Button'
 import { useAllOrders } from '../../hooks/useOrders'
 import { useAsync } from '../../hooks/useAsync'
 import { useSettings } from '../../context/SettingsContext'
@@ -41,21 +41,21 @@ export default function Overview() {
         </div>
       )}
       {unreadChats > 0 && (
-        <Link to="/admin/orders?status=messages" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-terracotta-dark px-5 py-4 text-sm text-white hover:bg-[#87503a]">
+        <Link to="/admin/orders?status=messages" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-rose px-5 py-4 text-sm text-white hover:bg-rose-dark">
           <span className="flex items-center gap-2"><MessageCircle className="size-5" aria-hidden /><strong>{unreadChats} unread customer {unreadChats === 1 ? 'message' : 'messages'}</strong></span>
           <span className="font-semibold underline">Open</span>
         </Link>
       )}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <StatCard label="Total orders" value={s.total} icon={ShoppingCart} to="/admin/orders" />
-        <StatCard label="Pending review" value={s.pending} icon={Clock} tone={s.pending ? 'terracotta' : 'white'} hint="Waiting for you to accept" to="/admin/orders?status=received" />
+        <StatCard label="Pending review" value={s.pending} icon={Clock} tone={s.pending ? 'rose' : 'white'} hint="Waiting for you to accept" to="/admin/orders?status=received" />
         <StatCard label="In progress" value={s.inProgress} icon={Hammer} to="/admin/orders?status=active" />
         <StatCard label="Completed" value={s.completed} icon={CheckCircle2} tone="sage" to="/admin/orders?status=delivered" />
         <StatCard label="Total sales" value={formatPrice(s.sales)} icon={Wallet} tone="ink" hint={`+ ${formatPrice(s.pipeline)} confirmed, not yet delivered`} />
       </div>
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <Panel title="Recent orders" action={<Link to="/admin/orders" className="text-sm font-semibold text-terracotta-dark">View all</Link>}>
+        <Panel title="Recent orders" action={<Link to="/admin/orders" className="text-sm font-semibold text-rose">View all</Link>}>
           {orders.length === 0 ? (
             <EmptyState title="No orders yet" description="New orders will appear here instantly." />
           ) : (
@@ -91,13 +91,13 @@ export default function Overview() {
               </ol>
             )}
           </Panel>
-          <Panel title="Low-stock alerts" action={<AlertTriangle className="size-4 text-terracotta-dark" />}>
+          <Panel title="Low-stock alerts" action={<AlertTriangle className="size-4 text-rose" />}>
             {lowStock.length === 0 ? <p className="text-sm muted">All good. No products running low.</p> : (
               <ul className="space-y-2.5">
                 {lowStock.map((p) => (
                   <li key={p.id} className="flex items-center justify-between gap-3 text-sm">
                     <Link to={`/admin/products/${p.id}`} className="truncate font-semibold hover:underline">{p.name}</Link>
-                    <span className={p.availability === 'out_of_stock' ? 'font-semibold text-danger' : 'text-terracotta-dark'}>{p.availability === 'out_of_stock' ? 'Sold out' : `${p.stock} left`}</span>
+                    <span className={p.availability === 'out_of_stock' ? 'font-semibold text-danger' : 'text-rose'}>{p.availability === 'out_of_stock' ? 'Sold out' : `${p.stock} left`}</span>
                   </li>
                 ))}
               </ul>
@@ -105,7 +105,7 @@ export default function Overview() {
           </Panel>
           <Panel title="Inbox" action={<Inbox className="size-4 muted" />}>
             <p className="text-sm">{unread ? <><strong>{unread}</strong> new message{unread > 1 ? 's' : ''} from the contact form.</> : 'No new messages.'}</p>
-            <Link to="/admin/inbox" className="mt-2 inline-block text-sm font-semibold text-terracotta-dark">Open inbox</Link>
+            <Link to="/admin/inbox" className="mt-2 inline-block text-sm font-semibold text-rose">Open inbox</Link>
           </Panel>
         </div>
       </div>

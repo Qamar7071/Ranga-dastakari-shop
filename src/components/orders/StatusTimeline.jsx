@@ -27,7 +27,7 @@ export function StatusTimeline({ order }) {
             {!last && <span className={`absolute left-[19px] top-10 h-[calc(100%-2.5rem)] w-0.5 ${i < reached ? 'bg-sage' : 'bg-beige-dark'}`} aria-hidden />}
             <span
               className={`relative z-10 flex size-10 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-                done ? 'border-sage bg-sage text-ink' : current ? 'border-terracotta bg-terracotta text-white shadow-[0_0_0_6px_rgba(185,117,91,0.18)]' : 'border-beige-dark bg-cream text-ink-soft'
+                done ? 'border-sage bg-sage text-ink' : current ? 'border-rose-soft bg-rose-soft text-white shadow-[0_0_0_6px_rgba(185,117,91,0.18)]' : 'border-beige-dark bg-cream text-ink-soft'
               }`}
             >
               {done ? <Check className="size-5" strokeWidth={3} /> : <Icon className="size-[18px]" />}
@@ -35,7 +35,7 @@ export function StatusTimeline({ order }) {
             <div className="pt-1.5">
               <p className={`font-semibold ${!done && !current ? 'text-ink-soft' : ''}`}>
                 {step.label}
-                {current && <span className="ml-2 rounded-full bg-[#F3E1D8] px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wider text-terracotta-dark">Current</span>}
+                {current && <span className="ml-2 rounded-full bg-[#F3E1D8] px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wider text-rose">Current</span>}
               </p>
               <p className="text-sm muted">{entry ? formatDateTime(entry.at) : step.description}</p>
               {entry?.note && entry.note !== 'Order placed' && <p className="mt-1 text-sm">“{entry.note}”</p>}
@@ -65,7 +65,7 @@ export function MiniTimeline({ status }) {
     <div aria-label={`Progress: ${side ? side.label : ORDER_FLOW[idx]?.label}`}>
       <div className="flex gap-1">
         {ORDER_FLOW.map((s, i) => (
-          <span key={s.id} className={`h-1.5 flex-1 rounded-full ${side ? 'bg-[#F6DCD6]' : i <= idx ? (status === 'delivered' ? 'bg-sage' : 'bg-terracotta') : 'bg-beige-dark'}`} />
+          <span key={s.id} className={`h-1.5 flex-1 rounded-full ${side ? 'bg-[#F6DCD6]' : i <= idx ? (status === 'delivered' ? 'bg-sage' : 'bg-rose-soft') : 'bg-beige-dark'}`} />
         ))}
       </div>
     </div>

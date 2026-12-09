@@ -10,7 +10,7 @@ import { hasUnreadChat } from '../../utils/chat'
 /** Small "new message" pill for order lists. */
 export function UnreadChatBadge({ label = 'New message', className = '' }) {
   return (
-    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full bg-terracotta-dark px-2 py-0.5 text-[0.7rem] font-semibold text-white ${className}`}>
+    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full bg-rose px-2 py-0.5 text-[0.7rem] font-semibold text-white ${className}`}>
       <MessageCircle className="size-3" aria-hidden />
       {label}
     </span>
@@ -71,7 +71,7 @@ export function CustomizationDetails({ c, item }) {
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         {rows.map(({ icon: Icon, label, value }) => (
           <div key={label} className="flex gap-2">
-            <Icon className="mt-0.5 size-4 shrink-0 text-terracotta-dark" aria-hidden />
+            <Icon className="mt-0.5 size-4 shrink-0 text-rose" aria-hidden />
             <div className="min-w-0">
               <dt className="inline font-semibold">{label}: </dt>
               <dd className="inline break-words muted">{value}</dd>

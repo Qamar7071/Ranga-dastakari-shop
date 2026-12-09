@@ -1,8 +1,8 @@
 import { Mail, Phone, MapPin, Clock, Send, CheckCircle2 } from 'lucide-react'
-import { InstagramIcon, FacebookIcon, TikTokIcon } from '../../components/common/SocialIcons'
+import { InstagramIcon, FacebookIcon, TikTokIcon } from '../../components/brand/SocialIcons'
 import { useState } from 'react'
-import { Button } from '../../components/common/Button'
-import { Input, Textarea, Select } from '../../components/common/Field'
+import { Button } from '../../components/ui/Button'
+import { Input, Textarea, Select } from '../../components/ui/Field'
 import { WhatsAppButton } from '../../components/orders/WhatsAppButton'
 import { useForm } from '../../hooks/useForm'
 import { useSettings } from '../../context/SettingsContext'
@@ -52,7 +52,7 @@ export default function Contact() {
     <div className="container-x pt-10 sm:pt-14">
       <header className="max-w-3xl">
         <p className="eyebrow mb-3">Contact</p>
-        <h1 className="display text-5xl sm:text-7xl">Let's <span className="accent text-terracotta-dark">talk</span> yarn</h1>
+        <h1 className="display text-5xl sm:text-7xl">Let's <span className="accent text-rose">talk</span> yarn</h1>
         <p className="mt-4 text-lg muted">Questions about an order, a custom idea or a bulk order for an event? Send a message or chat on WhatsApp.</p>
       </header>
 
@@ -77,13 +77,13 @@ export default function Contact() {
           <div className="rounded-[var(--radius-card)] bg-ink p-6 text-cream sm:p-8">
             <h2 className="display text-3xl">Fastest reply</h2>
             <p className="mt-2 text-sm text-cream/95">Chat with us on WhatsApp for order updates and quick questions.</p>
-            <WhatsAppButton className="mt-5" phone={store.whatsapp} text="Assalam o Alaikum! I have a question about Rang-o-Dastakari." />
+            <WhatsAppButton className="mt-5" phone={store.whatsapp} text="Assalam o Alaikum! I have a question about CROCHÉA." />
           </div>
           {info.length > 0 && (
             <ul className="card-surface divide-y divide-beige p-2">
               {info.map(({ icon: Icon, label, value, href }) => (
                 <li key={label} className="flex items-center gap-4 p-4">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-beige text-terracotta-dark"><Icon className="size-[18px]" aria-hidden /></span>
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-beige text-rose"><Icon className="size-[18px]" aria-hidden /></span>
                   <span className="min-w-0 text-sm">
                     <span className="block muted">{label}</span>
                     {href ? <a href={href} className="break-words font-semibold hover:underline">{value}</a> : <span className="font-semibold">{value}</span>}

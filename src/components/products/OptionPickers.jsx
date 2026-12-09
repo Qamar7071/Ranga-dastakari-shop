@@ -13,7 +13,7 @@ export function ColorSwatches({ colors = [], value, onChange, mode = 'single', m
     <fieldset>
       <legend id={`${id}-label`} className="mb-3 text-sm font-semibold">
         {label}
-        {selected.length > 0 && <span className="font-normal muted">: {selected.join(', ')}</span>}
+        {selected.length > 0 && <span className="font-normal text-muted">: {selected.join(', ')}</span>}
       </legend>
       <div className="flex flex-wrap gap-2.5">
         {colors.map((c) => {
@@ -27,11 +27,11 @@ export function ColorSwatches({ colors = [], value, onChange, mode = 'single', m
               aria-label={c.name}
               title={c.name}
               onClick={() => toggle(c.name)}
-              className={`relative size-11 rounded-full border-2 p-0.5 transition-transform hover:scale-105 ${on ? 'border-ink' : 'border-transparent'}`}
+              className={`relative size-10 rounded-full border-2 p-0.5 transition-transform hover:scale-105 ${on ? 'border-chocolate' : 'border-transparent hover:border-line'}`}
             >
               <span className="block h-full w-full rounded-full ring-1 ring-black/10" style={{ background: c.hex }} />
               {on && (
-                <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-ink text-cream">
+                <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-chocolate text-ivory">
                   <Check className="size-3" strokeWidth={3} />
                 </span>
               )}
@@ -58,10 +58,10 @@ export function SizeSelector({ sizes = [], value, onChange, id = 'size', priceFo
               role="radio"
               aria-checked={on}
               onClick={() => onChange(s.id)}
-              className={`rounded-2xl border px-3 py-3 text-left transition-colors ${on ? 'border-ink bg-ink text-cream' : 'border-[#D6CFBF] bg-white hover:border-ink'}`}
+              className={`rounded-xl border px-3 py-2.5 text-left transition-colors ${on ? 'border-chocolate bg-chocolate text-ivory' : 'border-line bg-white hover:border-chocolate/50'}`}
             >
               <span className="block text-sm font-semibold">{s.label}</span>
-              {priceFor && <span className={`text-xs ${on ? 'text-cream/95' : 'muted'}`}>{priceFor(s)}</span>}
+              {priceFor && <span className={`text-xs ${on ? 'text-ivory/85' : 'text-muted'}`}>{priceFor(s)}</span>}
             </button>
           )
         })}
@@ -88,7 +88,7 @@ export function ChipGroup({ options, value, onChange, label, id, multiple = fals
             role={multiple ? 'checkbox' : 'radio'}
             aria-checked={isOn(o.id)}
             onClick={() => click(o.id)}
-            className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${isOn(o.id) ? 'border-ink bg-ink text-cream' : 'border-[#D6CFBF] bg-white hover:border-ink'}`}
+            className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${isOn(o.id) ? 'border-chocolate bg-chocolate text-ivory' : 'border-line bg-white hover:border-chocolate/50'}`}
           >
             {o.label}
           </button>

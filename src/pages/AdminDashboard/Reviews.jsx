@@ -2,12 +2,12 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Check, EyeOff, Trash2 } from 'lucide-react'
 import { AdminHeader } from '../../components/admin/AdminUI'
-import { Button } from '../../components/common/Button'
-import { Badge } from '../../components/common/Badge'
-import { Tabs } from '../../components/common/Tabs'
-import { Stars } from '../../components/common/Rating'
-import { ConfirmDialog } from '../../components/common/Modal'
-import { PageLoader, ErrorState, EmptyState } from '../../components/common/Feedback'
+import { Button } from '../../components/ui/Button'
+import { Badge } from '../../components/ui/Badge'
+import { Tabs } from '../../components/ui/Tabs'
+import { Stars } from '../../components/ui/RatingStars'
+import { ConfirmDialog } from '../../components/ui/Modal'
+import { PageLoader, ErrorState, EmptyState } from '../../components/ui/Feedback'
 import { useAsync } from '../../hooks/useAsync'
 import { useCatalog } from '../../context/CatalogContext'
 import { useToast } from '../../context/ToastContext'
@@ -71,7 +71,7 @@ export default function Reviews() {
                 </div>
                 <div className="flex shrink-0 gap-1.5">
                   {r.isDemo && <Badge tone="muted">Sample</Badge>}
-                  <Badge tone={r.approved ? 'sage' : 'terracotta'}>{r.approved ? 'Live' : 'Pending'}</Badge>
+                  <Badge tone={r.approved ? 'sage' : 'rose'}>{r.approved ? 'Live' : 'Pending'}</Badge>
                 </div>
               </div>
               <p className="mt-2 flex-1 text-sm leading-relaxed">{r.text}</p>
