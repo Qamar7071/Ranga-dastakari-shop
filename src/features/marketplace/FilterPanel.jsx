@@ -27,8 +27,10 @@ function RadioList({ name, options, value, onChange }) {
   )
 }
 
-/** Marketplace filters: category, price, dispatch time, rating, customizable. Writes to the URL via `update`. */
-export function FilterPanel({ filters, categories, categoryCounts, update, clear, activeCount }) {
+/** Shop filters: category, occasion, price, dispatch time, rating, customizable. Writes to the URL via `update`. */
+export function FilterPanel({ filters, categories, categoryCounts, occasions = [], occasionCounts = {}, update, clear, activeCount }) {
+  // Only occasions that have pieces (or the one already chosen) are offered.
+  const occasionOptions = occasions.filter((o) => occasionCounts[o.id] || o.id === filters.occasion)
   // The panel renders twice (sidebar and phone drawer): keep radio groups and ids separate.
   const uid = useId()
   const [min, setMin] = useState(filters.min ?? '')
@@ -51,6 +53,16 @@ export function FilterPanel({ filters, categories, categoryCounts, update, clear
           options={[{ value: '', label: 'All categories' }, ...categories.map((c) => ({ value: c.slug, label: c.name, count: categoryCounts[c.id] || 0 }))]}
         />
       </Section>
+      {occasionOptions.length > 0 && (
+        <Section title="Occasion">
+          <RadioList
+            name={`${uid}-occasion`}
+            value={filters.occasion}
+            onChange={(v) => update({ occasion: v })}
+            options={[{ value: '', label: 'Any occasion' }, ...occasionOptions.map((o) => ({ value: o.id, label: o.label, count: occasionCounts[o.id] || 0 }))]}
+          />
+        </Section>
+      )}
       <Section title="Price (Rs)">
         <form onSubmit={applyPrice} className="flex items-center gap-2">
           <input type="number" min="0" inputMode="numeric" placeholder="Min" aria-label="Minimum price" value={min} onChange={(e) => setMin(e.target.value)} className="input-base !px-3 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" />

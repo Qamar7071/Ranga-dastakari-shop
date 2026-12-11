@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { ShoppingBag, Sparkles, Truck, Banknote, MessageSquareText } from 'lucide-react'
 import { ColorSwatches, SizeSelector } from '../../components/products/OptionPickers'
@@ -64,6 +64,16 @@ function ProductView({ product }) {
   const [qty, setQty] = useState(1)
   const [active, setActive] = useState(0)
   const reviews = useAsync(() => listApprovedReviews(product.id), [product.id])
+  // Phones: once the main buttons scroll up out of view, a slim bar keeps "Add to bag" in reach.
+  const actionsRef = useRef(null)
+  const [actionsGone, setActionsGone] = useState(false)
+  useEffect(() => {
+    const el = actionsRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([e]) => setActionsGone(!e.isIntersecting && e.boundingClientRect.top < 0))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
 
   useEffect(() => { addRecent(product.id) }, [product.id, addRecent])
 
@@ -167,7 +177,7 @@ function ProductView({ product }) {
             )}
           </div>
 
-          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+          <div ref={actionsRef} className="mt-7 flex flex-col gap-3 sm:flex-row">
             <Button variant="accent" size="lg" icon={ShoppingBag} onClick={addToBag} disabled={!buyable} className="flex-1">
               {buyable ? 'Add to bag' : 'Sold out'}
             </Button>
@@ -207,15 +217,21 @@ function ProductView({ product }) {
               {
                 title: 'Details & materials',
                 content: (
-                  <ul className="space-y-1.5">
-                    {product.materials?.length > 0 && <li><strong className="text-chocolate">Materials:</strong> {product.materials.join(', ')}</li>}
-                    {product.sizes?.length > 0 && <li><strong className="text-chocolate">Sizes:</strong> {product.sizes.map((s) => s.label).join(' · ')}</li>}
-                    <li>
-                      <strong className="text-chocolate">{readyNow ? 'Ready to ship' : 'Made to order'}:</strong>{' '}
-                      {readyNow ? 'packed within 1–2 days' : `${product.makingDays?.min ?? 3}–${product.makingDays?.max ?? 6} days of handwork`}
-                    </li>
-                    {product.personalization?.enabled && <li><strong className="text-chocolate">Personalization:</strong> up to {product.personalization.maxChars} characters</li>}
-                  </ul>
+                  <dl className="divide-y divide-line">
+                    {[
+                      product.materials?.length > 0 && ['Made with', product.materials.join(', ')],
+                      product.sizes?.length > 0 && ['Sizes', product.sizes.map((s) => s.label).join(' · ')],
+                      readyNow
+                        ? ['Ready to ship', 'Packed within 1–2 days']
+                        : ['Made to order', `${product.makingDays?.min ?? 3}–${product.makingDays?.max ?? 6} days of handwork`],
+                      product.personalization?.enabled && ['Personalization', `Up to ${product.personalization.maxChars} characters`],
+                    ].filter(Boolean).map(([term, value]) => (
+                      <div key={term} className="grid grid-cols-[7.5rem_minmax(0,1fr)] gap-4 py-2.5 first:pt-0 sm:grid-cols-[9rem_minmax(0,1fr)]">
+                        <dt className="font-semibold text-chocolate">{term}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 ),
               },
               ...(story.note || story.hoursToMake || story.yarn
@@ -239,6 +255,21 @@ function ProductView({ product }) {
           />
         </div>
       </div>
+
+      {buyable && (
+        <div
+          className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ivory/95 px-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-transform duration-300 lg:hidden ${actionsGone ? 'translate-y-0' : 'pointer-events-none translate-y-full'}`}
+          aria-hidden={!actionsGone}
+        >
+          <div className="flex items-center gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">{product.name}</p>
+              <p className="truncate text-sm text-muted">{formatPrice(est.unitPrice)}{[sizeId && product.sizes?.find((s) => s.id === sizeId)?.label, color].filter(Boolean).map((t) => ` · ${t}`).join('')}</p>
+            </div>
+            <Button variant="accent" icon={ShoppingBag} onClick={addToBag} tabIndex={actionsGone ? 0 : -1} className="shrink-0">Add to bag</Button>
+          </div>
+        </div>
+      )}
 
       <section id="reviews" className="container-x scroll-mt-36 border-t border-line py-14" aria-labelledby="reviews-title">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-6">

@@ -20,7 +20,7 @@ const PAGE = 24
 export default function MarketplacePage() {
   const [params, setParams] = useSearchParams()
   const { products, categories, loading, error, reload } = useCatalog()
-  const { pricing } = useSettings()
+  const { pricing, occasions } = useSettings()
   const [drawer, setDrawer] = useState(false)
   const [shown, setShown] = useState(PAGE)
 
@@ -32,6 +32,12 @@ export default function MarketplacePage() {
   const categoryCounts = useMemo(() => {
     const m = {}
     products.forEach((p) => { m[p.categoryId] = (m[p.categoryId] || 0) + 1 })
+    return m
+  }, [products])
+
+  const occasionCounts = useMemo(() => {
+    const m = {}
+    products.forEach((p) => (p.occasions || []).forEach((id) => { m[id] = (m[id] || 0) + 1 }))
     return m
   }, [products])
 
@@ -52,6 +58,7 @@ export default function MarketplacePage() {
   const activeCount = activeFilterCount(filters)
   const chips = [
     filters.q && { key: 'q', label: `“${filters.q}”`, clear: { q: '' } },
+    filters.occasion && { key: 'occasion', label: occasions.find((o) => o.id === filters.occasion)?.label || filters.occasion, clear: { occasion: '' } },
     (filters.min !== null || filters.max !== null) && {
       key: 'price',
       label: filters.min !== null && filters.max !== null ? `${formatPrice(filters.min)} – ${formatPrice(filters.max)}` : filters.min !== null ? `From ${formatPrice(filters.min)}` : `Up to ${formatPrice(filters.max)}`,
@@ -63,7 +70,7 @@ export default function MarketplacePage() {
   ].filter(Boolean)
 
   const title = category ? category.name : filters.q ? `Results for “${filters.q}”` : 'Shop'
-  const panel = <FilterPanel filters={filters} categories={categories} categoryCounts={categoryCounts} update={update} clear={clear} activeCount={activeCount} />
+  const panel = <FilterPanel filters={filters} categories={categories} categoryCounts={categoryCounts} occasions={occasions} occasionCounts={occasionCounts} update={update} clear={clear} activeCount={activeCount} />
 
   return (
     <div className="container-x pb-20 pt-6">

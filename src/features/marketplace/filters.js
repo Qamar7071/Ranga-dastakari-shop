@@ -24,7 +24,7 @@ export const RATINGS = [
   { value: '3', label: '3 stars & up' },
 ]
 
-export const FILTER_KEYS = ['q', 'category', 'min', 'max', 'dispatch', 'rating', 'custom', 'sort']
+export const FILTER_KEYS = ['q', 'category', 'occasion', 'min', 'max', 'dispatch', 'rating', 'custom', 'sort']
 
 /** Most days before dispatch: 0 for pieces in stock, otherwise the maker's longest making time. */
 export function dispatchDays(p) {
@@ -38,6 +38,7 @@ export function readFilters(params) {
   return {
     q: get('q'),
     category: get('category'),
+    occasion: get('occasion'),
     min: num('min'),
     max: num('max'),
     dispatch: DISPATCH.some((d) => d.value === get('dispatch')) ? get('dispatch') : '',
@@ -49,7 +50,7 @@ export function readFilters(params) {
 
 /** Filters that narrow results (search and category are shown separately). */
 export function activeFilterCount(f) {
-  return [f.min !== null || f.max !== null, f.dispatch, f.rating, f.custom].filter(Boolean).length
+  return [f.occasion, f.min !== null || f.max !== null, f.dispatch, f.rating, f.custom].filter(Boolean).length
 }
 
 const recommended = (a, b) =>
@@ -74,6 +75,7 @@ const SORTERS = {
 export function applyFilters(products, f, { pricing, categoryId } = {}) {
   let list = searchProducts(products, f.q)
   if (f.category) list = list.filter((p) => p.categoryId === categoryId || p.categorySlug === f.category)
+  if (f.occasion) list = list.filter((p) => (p.occasions || []).includes(f.occasion))
   if (f.custom) list = list.filter((p) => p.customizable)
   if (f.dispatch === 'ready') list = list.filter((p) => p.availability === 'in_stock')
   else if (f.dispatch) list = list.filter((p) => p.availability !== 'out_of_stock' && dispatchDays(p) <= Number(f.dispatch))

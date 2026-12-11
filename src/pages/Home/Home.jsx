@@ -15,6 +15,7 @@ import { useAsync } from '../../hooks/useAsync'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { listLatestApproved } from '../../services/reviewService'
 import { HeroPhotos } from './HeroPhotos'
+import { StitchPattern } from '../../components/brand/StitchPattern'
 
 
 const FACTS = [
@@ -121,6 +122,25 @@ export default function Home() {
             />
           </Reveal>
         )}
+
+        {/* Statement: one large line about the craft, over a chain-stitch pattern */}
+        <section className="container-x" aria-labelledby="craft-title">
+          <Reveal className="relative overflow-hidden rounded-[1.5rem] bg-chocolate px-7 py-16 text-ivory sm:px-14 sm:py-24">
+            <StitchPattern className="text-ivory/[0.07]" />
+            <div className="relative mx-auto max-w-3xl text-center">
+              <p className="eyebrow !text-[#E9B7A3]">Made slowly, by hand</p>
+              <h2 id="craft-title" className="display mt-5 text-[1.9rem] leading-[1.15] sm:text-[2.9rem]">
+                Every piece begins as a single loop of yarn, and grows <span className="accent text-[#E9B7A3]">one stitch at a time.</span>
+              </h2>
+              <p className="mx-auto mt-6 max-w-xl text-ivory/80">
+                Nothing here comes off a machine. Each order is crocheted by hand, so no two pieces are ever exactly alike.
+              </p>
+              <Link to="/about" className="mt-8 inline-flex items-center gap-2 border-b border-ivory/40 pb-1 text-sm font-semibold hover:border-ivory">
+                Read our story <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </div>
+          </Reveal>
+        </section>
 
         {/* How it works: a quiet, numbered list */}
         <section className="bg-cream section-y" aria-labelledby="how-title">

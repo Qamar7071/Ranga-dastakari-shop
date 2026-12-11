@@ -4,8 +4,8 @@ import { applyFilters, readFilters, activeFilterCount, dispatchDays } from './fi
 const pricing = { complexity: { standard: 1 }, materialSurcharge: {}, rounding: 1 }
 const base = { status: 'active', sizes: [{ id: 's', label: 'S', multiplier: 1 }], complexity: 'standard', materials: [], colors: [] }
 const P = [
-  { ...base, id: 'a', name: 'Lilac Frock', categoryId: 'baby', categorySlug: 'baby', basePrice: 4000, availability: 'made_to_order', makingDays: { min: 5, max: 8 }, customizable: true, ratingAvg: 4.8, ratingCount: 5, createdAt: { seconds: 3 } },
-  { ...base, id: 'b', name: 'Cat Blob', categoryId: 'toys', categorySlug: 'toys', basePrice: 900, availability: 'in_stock', stock: 4, customizable: false, ratingAvg: 3.5, ratingCount: 2, createdAt: { seconds: 2 } },
+  { ...base, id: 'a', name: 'Lilac Frock', categoryId: 'baby', categorySlug: 'baby', basePrice: 4000, availability: 'made_to_order', makingDays: { min: 5, max: 8 }, customizable: true, occasions: ['eid', 'newborn'], ratingAvg: 4.8, ratingCount: 5, createdAt: { seconds: 3 } },
+  { ...base, id: 'b', name: 'Cat Blob', categoryId: 'toys', categorySlug: 'toys', basePrice: 900, availability: 'in_stock', stock: 4, customizable: false, occasions: ['eid'], ratingAvg: 3.5, ratingCount: 2, createdAt: { seconds: 2 } },
   { ...base, id: 'c', name: 'Big Blanket', categoryId: 'home', categorySlug: 'home', basePrice: 9000, availability: 'made_to_order', makingDays: { min: 10, max: 14 }, customizable: true, ratingAvg: 0, ratingCount: 0, createdAt: { seconds: 1 } },
   { ...base, id: 'd', name: 'Sold Bear', categoryId: 'toys', categorySlug: 'toys', basePrice: 1200, availability: 'out_of_stock', customizable: false, ratingAvg: 5, ratingCount: 1, createdAt: { seconds: 4 } },
 ]
@@ -20,6 +20,11 @@ describe('marketplace filters', () => {
     expect(run('category=toys', { categoryId: 'toys' }).sort()).toEqual(['b', 'd'])
     expect(run('custom=1').sort()).toEqual(['a', 'c'])
     expect(run('q=blob')).toEqual(['b'])
+  })
+  it('filters by occasion, skipping pieces without occasions', () => {
+    expect(run('occasion=eid').sort()).toEqual(['a', 'b'])
+    expect(run('occasion=newborn')).toEqual(['a'])
+    expect(run('occasion=wedding')).toEqual([])
   })
   it('filters by price range', () => {
     expect(run('min=1000&max=5000').sort()).toEqual(['a', 'd'])
@@ -42,5 +47,6 @@ describe('marketplace filters', () => {
   })
   it('counts active filters', () => {
     expect(activeFilterCount(readFilters(new URLSearchParams('min=1&dispatch=7&custom=1&q=x')))).toBe(3)
+    expect(activeFilterCount(readFilters(new URLSearchParams('occasion=eid')))).toBe(1)
   })
 })
