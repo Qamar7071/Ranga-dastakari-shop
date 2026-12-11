@@ -20,7 +20,7 @@ export default function SetupRequired() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-cream px-6 py-16">
       <div className="max-w-xl rounded-3xl bg-white p-8 shadow-xl">
-        <p className="eyebrow">CROCHÉA · setup</p>
+        <p className="eyebrow">Rang-o-Dastakari · setup</p>
         <h1 className="display mt-3 text-4xl">Connect Firebase to continue</h1>
         <p className="mt-4 text-sm leading-relaxed text-ink-soft">
           The website needs a Firebase project for products, accounts and orders, and this copy of the site has not been given

@@ -1,4 +1,4 @@
-// CROCHÉA UI library: import shared components from 'components/ui'.
+// Rang-o-Dastakari UI library: import shared components from 'components/ui'.
 export { Button, IconButton, IconLink } from './Button'
 export { Field, Input, Textarea, Select, Checkbox, Toggle, Radio, RadioGroup } from './Field'
 export { Badge, SampleBadge } from './Badge'

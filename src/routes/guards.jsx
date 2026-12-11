@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import { ShieldAlert, Store } from 'lucide-react'
+import { ShieldAlert } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { PageLoader } from '../components/ui/Feedback'
 import { Button } from '../components/ui/Button'
@@ -32,34 +32,13 @@ export function ProtectedRoute() {
 
 /** Login and sign-up pages. A signed-in user is sent to `next`, or to the dashboard for their role. */
 export function GuestOnlyRoute() {
-  const { user, loading, profileLoaded, isAdmin, isSeller } = useAuth()
+  const { user, loading, profileLoaded, isAdmin } = useAuth()
   const location = useLocation()
   if (isSigningUp()) return <Outlet />
   if (loading || (user && !profileLoaded)) return <PageLoader />
   if (user) {
     const next = new URLSearchParams(location.search).get('next')
-    return <Navigate to={next && next.startsWith('/') && !next.startsWith('//') ? next : dashboardPath({ isAdmin, isSeller })} replace />
-  }
-  return <Outlet />
-}
-
-/** Seller dashboard: only accounts that signed up as sellers. The role comes from the profile, which the rules lock. */
-export function SellerRoute() {
-  const { user, loading, profileLoaded, isSeller } = useAuth()
-  const location = useLocation()
-  if (loading || (user && !profileLoaded)) return <PageLoader />
-  if (!user) return <Navigate to={loginRedirect(location)} replace />
-  if (!isSeller) {
-    return (
-      <NoAccess
-        icon={Store}
-        title="Sellers only"
-        actions={<><Button variant="secondary" to="/account">My dashboard</Button><Button to="/" variant="accent">Back to the marketplace</Button></>}
-      >
-        This is the dashboard for seller accounts. Your account is a buyer account, and the account type is chosen at sign-up.
-        To sell, create a separate seller account with another email address.
-      </NoAccess>
-    )
+    return <Navigate to={next && next.startsWith('/') && !next.startsWith('//') ? next : dashboardPath({ isAdmin })} replace />
   }
   return <Outlet />
 }
@@ -76,7 +55,7 @@ export function AdminRoute() {
         icon={ShieldAlert}
         title="Admins only"
         actions={<>
-          <Button variant="secondary" to="/">Back to the marketplace</Button>
+          <Button variant="secondary" to="/">Back to the shop</Button>
           <Button loading={checking} onClick={async () => { setChecking(true); await refreshClaims(); setChecking(false) }}>Refresh access</Button>
         </>}
       >

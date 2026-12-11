@@ -263,143 +263,25 @@ describe('reviews', () => {
   })
 })
 
-describe('roles', () => {
-  const profile = (role) => ({ name: 'Alice', email: ALICE.email, phone: '', address: emptyAddress, role, createdAt: serverTimestamp(), updatedAt: serverTimestamp() })
-  it('a new user can sign up as a buyer or a seller, and nothing else', async () => {
-    await assertSucceeds(setDoc(doc(alice(), 'users/alice'), profile('buyer')))
-    await assertSucceeds(setDoc(doc(bob(), 'users/bob'), { ...profile('seller'), name: 'Bob', email: BOB.email }))
-    await env.clearFirestore()
-    for (const role of ['admin', 'owner', 'Seller', '', 1]) {
-      await assertFails(setDoc(doc(alice(), 'users/alice'), profile(role)))
+describe('one shop: no seller accounts', () => {
+  const profile = (extra) => ({ name: 'Alice', email: ALICE.email, phone: '', address: emptyAddress, ...extra, createdAt: serverTimestamp(), updatedAt: serverTimestamp() })
+  it('nobody can pick a role at sign-up or add one later', async () => {
+    for (const role of ['seller', 'admin', 'owner', 'buyer']) {
+      await assertFails(setDoc(doc(alice(), 'users/alice'), profile({ role })))
     }
-  })
-  it('nobody can change their role after sign-up', async () => {
-    await seed('users/alice', { name: 'Alice', email: ALICE.email, phone: '', address: emptyAddress, role: 'buyer' })
+    await seed('users/alice', { name: 'Alice', email: ALICE.email, phone: '', address: emptyAddress })
     await assertFails(updateDoc(doc(alice(), 'users/alice'), { role: 'seller' }))
-    await assertFails(updateDoc(doc(alice(), 'users/alice'), { role: 'admin' }))
-    await assertFails(setDoc(doc(alice(), 'users/alice'), profile('seller')))
-    // an older account with no role cannot add one either
-    await seed('users/bob', { name: 'Bob', email: BOB.email, phone: '', address: emptyAddress })
-    await assertFails(updateDoc(doc(bob(), 'users/bob'), { role: 'seller' }))
   })
-})
-
-describe('artistProfiles', () => {
-  const artist = (overrides = {}) => ({ displayName: 'Alice Stitches', city: 'Lahore', bio: '', categories: ['baby-wear'], status: 'pending', createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...overrides })
-  const seller = (uid, email) => seed(`users/${uid}`, { name: uid, email, phone: '', address: emptyAddress, role: 'seller' })
-
-  it('a seller can apply once, only as pending', async () => {
-    await seller('alice', ALICE.email)
-    await assertFails(setDoc(doc(alice(), 'artistProfiles/alice'), artist({ status: 'approved' })))
-    await assertFails(setDoc(doc(alice(), 'artistProfiles/alice'), artist({ ratingAvg: 5 })))
-    await assertFails(setDoc(doc(alice(), 'artistProfiles/alice'), artist({ displayName: 'A' })))
-    await assertSucceeds(setDoc(doc(alice(), 'artistProfiles/alice'), artist()))
-    // applying again would overwrite the profile: refused
-    await assertFails(setDoc(doc(alice(), 'artistProfiles/alice'), artist()))
+  it('a signed-in customer cannot add, edit or delete products, even as their own', async () => {
+    await seed('products/live', { name: 'Live', status: 'active' })
+    await assertFails(setDoc(doc(alice(), 'products/mine'), { name: 'Mine', status: 'active', ownerId: ALICE.uid }))
+    await assertFails(deleteDoc(doc(alice(), 'products/live')))
+    await assertSucceeds(setDoc(doc(admin(), 'products/new'), { name: 'New', status: 'active' }))
+    await assertSucceeds(deleteDoc(doc(admin(), 'products/new')))
   })
-  it('a buyer, a guest or another user cannot create an artist profile', async () => {
-    await seed('users/bob', { name: 'Bob', email: BOB.email, phone: '', address: emptyAddress, role: 'buyer' })
-    await assertFails(setDoc(doc(bob(), 'artistProfiles/bob'), artist()))
-    await seller('alice', ALICE.email)
-    await assertFails(setDoc(doc(bob(), 'artistProfiles/alice'), artist()))
-    await assertFails(setDoc(doc(guest(), 'artistProfiles/alice'), artist()))
-  })
-  it('a seller can edit their details but never approve themselves', async () => {
-    await seller('alice', ALICE.email)
-    await seed('artistProfiles/alice', artist({ createdAt: Timestamp.now() }))
-    await assertSucceeds(updateDoc(doc(alice(), 'artistProfiles/alice'), { bio: 'Baby frocks and toys.', city: 'Karachi', updatedAt: serverTimestamp() }))
-    await assertFails(updateDoc(doc(alice(), 'artistProfiles/alice'), { status: 'approved' }))
-    await assertFails(updateDoc(doc(alice(), 'artistProfiles/alice'), { status: 'approved', bio: 'x' }))
-    await assertFails(updateDoc(doc(bob(), 'artistProfiles/alice'), { bio: 'Hacked' }))
-  })
-  it('only the admin can approve or suspend a seller', async () => {
-    await seed('admins/carol', { role: 'owner' })
-    await seed('artistProfiles/alice', artist({ createdAt: Timestamp.now() }))
-    await assertSucceeds(updateDoc(doc(admin(), 'artistProfiles/alice'), { status: 'approved', reviewedAt: serverTimestamp(), updatedAt: serverTimestamp() }))
-    await assertSucceeds(updateDoc(doc(carol(), 'artistProfiles/alice'), { status: 'suspended' }))
-    await assertFails(updateDoc(doc(admin(), 'artistProfiles/alice'), { status: 'banned' }))
-    await assertFails(updateDoc(doc(admin(), 'artistProfiles/alice'), { displayName: 'Renamed' }))
-  })
-  it('the public sees approved sellers only; the seller and admin see their pending profile', async () => {
-    await seed('artistProfiles/alice', artist({ createdAt: Timestamp.now() }))
-    await seed('artistProfiles/bob', artist({ displayName: 'Bob Loops', status: 'approved', createdAt: Timestamp.now() }))
-    await assertFails(getDoc(doc(guest(), 'artistProfiles/alice')))
-    await assertSucceeds(getDoc(doc(guest(), 'artistProfiles/bob')))
-    await assertSucceeds(getDocs(query(collection(guest(), 'artistProfiles'), where('status', '==', 'approved'))))
+  it('the old seller profiles collection is closed', async () => {
+    await assertFails(setDoc(doc(alice(), 'artistProfiles/alice'), { displayName: 'Alice Stitches', status: 'pending' }))
     await assertFails(getDocs(collection(guest(), 'artistProfiles')))
-    await assertSucceeds(getDoc(doc(alice(), 'artistProfiles/alice')))
-    await assertSucceeds(getDocs(collection(admin(), 'artistProfiles')))
-  })
-})
-
-describe('seller products', () => {
-  const SAM = { uid: 'sam', email: 'sam@example.com' }
-  const sam = () => env.authenticatedContext(SAM.uid, { email: SAM.email }).firestore()
-  const product = (overrides = {}) => ({
-    name: 'Mini Bunny', slug: 'mini-bunny-abc12', description: 'Soft bunny.', categoryId: 'amigurumi', categoryName: 'Amigurumi', categorySlug: 'amigurumi',
-    basePrice: 1800, compareAtPrice: null, availability: 'made_to_order', stock: null, lowStockThreshold: 2, makingDays: { min: 3, max: 6 },
-    materials: ['Cotton yarn'], complexity: 'standard', colors: [{ name: 'Cream', hex: '#F3EDE2', imageIndex: null }], includedColors: 1, maxColors: 3,
-    sizes: [{ id: 'standard', label: 'Standard', multiplier: 1 }], occasions: [], tags: [], customizable: true, personalization: { enabled: false, maxChars: 0 },
-    maxQty: 20, featured: false, status: 'active', story: { note: '', hoursToMake: null, yarn: '' }, care: { wash: '', dry: '', store: '', notes: '' }, images: [],
-    ownerId: 'sam', sellerName: 'Sam Knits', popularity: 0, ratingAvg: 0, ratingCount: 0, isDemo: false, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
-    ...overrides,
-  })
-  const shop = (status) => seed('artistProfiles/sam', { displayName: 'Sam Knits', city: '', bio: '', categories: [], status, createdAt: Timestamp.now(), updatedAt: Timestamp.now() })
-
-  it('an approved seller can list a product as their own shop', async () => {
-    await shop('approved')
-    await assertSucceeds(setDoc(doc(sam(), 'products/p1'), product()))
-  })
-  it('a pending or suspended seller, a buyer or a guest cannot list products', async () => {
-    await shop('pending')
-    await assertFails(setDoc(doc(sam(), 'products/p1'), product()))
-    await shop('suspended')
-    await assertFails(setDoc(doc(sam(), 'products/p1'), product()))
-    await assertFails(setDoc(doc(alice(), 'products/p2'), product({ ownerId: 'alice' })))
-    await assertFails(setDoc(doc(guest(), 'products/p3'), product()))
-  })
-  it('a seller cannot list for someone else, borrow a shop name, feature or rate their own product', async () => {
-    await shop('approved')
-    await assertFails(setDoc(doc(sam(), 'products/p1'), product({ ownerId: 'alice' })))
-    await assertFails(setDoc(doc(sam(), 'products/p1'), product({ sellerName: 'CROCHÉA' })))
-    await assertFails(setDoc(doc(sam(), 'products/p1'), product({ featured: true })))
-    await assertFails(setDoc(doc(sam(), 'products/p1'), product({ ratingAvg: 5, ratingCount: 40 })))
-    await assertFails(setDoc(doc(sam(), 'products/p1'), product({ basePrice: -5 })))
-    await assertFails(setDoc(doc(sam(), 'products/p1'), product({ slug: 'Bad Slug!' })))
-    await assertFails(setDoc(doc(sam(), 'products/p1'), product({ secret: 1 })))
-  })
-  it('a seller edits only their own products, and not the fields the store controls', async () => {
-    await shop('approved')
-    await seed('products/p1', product({ createdAt: Timestamp.now(), updatedAt: Timestamp.now() }))
-    await seed('products/p2', product({ ownerId: 'other', sellerName: 'Other', createdAt: Timestamp.now(), updatedAt: Timestamp.now() }))
-    await assertSucceeds(updateDoc(doc(sam(), 'products/p1'), { basePrice: 2100, status: 'draft', updatedAt: serverTimestamp() }))
-    await assertFails(updateDoc(doc(sam(), 'products/p1'), { featured: true }))
-    await assertFails(updateDoc(doc(sam(), 'products/p1'), { ratingAvg: 5 }))
-    await assertFails(updateDoc(doc(sam(), 'products/p1'), { ownerId: 'alice' }))
-    await assertFails(updateDoc(doc(sam(), 'products/p2'), { basePrice: 1 }))
-    await assertFails(deleteDoc(doc(sam(), 'products/p2')))
-    await assertSucceeds(deleteDoc(doc(sam(), 'products/p1')))
-  })
-  it('a suspended seller can no longer edit; the admin can edit any product', async () => {
-    await shop('suspended')
-    await seed('products/p1', product({ createdAt: Timestamp.now(), updatedAt: Timestamp.now() }))
-    await assertFails(updateDoc(doc(sam(), 'products/p1'), { basePrice: 2100 }))
-    await assertSucceeds(updateDoc(doc(admin(), 'products/p1'), { featured: true }))
-  })
-  it('drafts are visible to their seller and the admin only', async () => {
-    await seed('products/d1', product({ status: 'draft', createdAt: Timestamp.now() }))
-    await assertSucceeds(getDoc(doc(sam(), 'products/d1')))
-    await assertSucceeds(getDocs(query(collection(sam(), 'products'), where('ownerId', '==', 'sam'))))
-    await assertFails(getDoc(doc(alice(), 'products/d1')))
-    await assertFails(getDoc(doc(guest(), 'products/d1')))
-    await assertFails(getDocs(query(collection(alice(), 'products'), where('ownerId', '==', 'sam'))))
-    await assertSucceeds(getDoc(doc(admin(), 'products/d1')))
-  })
-  it('a seller can add a shop avatar and banner, but only as plain image links', async () => {
-    await shop('approved')
-    await assertSucceeds(updateDoc(doc(sam(), 'artistProfiles/sam'), { avatar: { url: 'https://example.com/a.webp', path: 'sellers/sam/profile/a.webp' }, story: 'I learnt from my grandmother.' }))
-    await assertFails(updateDoc(doc(sam(), 'artistProfiles/sam'), { banner: { url: 'x', path: '', admin: true } }))
-    await assertFails(updateDoc(doc(sam(), 'artistProfiles/sam'), { banner: 'not-a-map' }))
   })
 })
 

@@ -59,7 +59,7 @@ export function PricePanel({ product, draft, est, delivery }) {
             )}
             <p className="mt-4 flex gap-2 rounded-xl bg-beige/70 p-3 text-xs leading-relaxed">
               <Info className="mt-0.5 size-4 shrink-0 text-rose" aria-hidden />
-              This is an estimate. Custom orders may need a final price confirmation from the maker before work begins.
+              This is an estimate. Custom orders may need a final price confirmation from us before work begins.
             </p>
           </div>
         </>

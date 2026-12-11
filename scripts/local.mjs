@@ -134,7 +134,7 @@ site.on('exit', (code) => { if (!stopping) fail(`The website stopped (code ${cod
 const ip = PHONE ? lanAddress() : null
 say(`
 ────────────────────────────────────────────────────────────
-  CROCHÉA is running
+  Rang-o-Dastakari is running
 
   Website        http://localhost:5173
   Owner login    http://localhost:5173/admin/login${ip ? `
@@ -145,7 +145,6 @@ say(`
 
   Owner (admin)  admin@rangodastakari.test / Admin#12345
   Customer       customer@rangodastakari.test / Customer#12345
-  Seller         seller@rangodastakari.test / Seller#12345
 
   Local data viewer  http://localhost:4000
   Stop: press Ctrl+C in this terminal (your data is saved)

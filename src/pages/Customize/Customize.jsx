@@ -325,7 +325,7 @@ export default function Customize() {
                 <p className="mt-1 text-sm muted">Estimated delivery {formatRange(delivery.from, delivery.to)}</p>
               </div>
               <Notice className="mt-6" tone="warn">
-                <strong>Estimated price.</strong> Custom orders may require a final price confirmation by the maker. We will message you on WhatsApp before we start. Nothing is charged online; you pay cash on delivery.
+                <strong>Estimated price.</strong> Custom orders may need a final price confirmation from us. We will message you on WhatsApp before we start. Nothing is charged online; you pay cash on delivery.
               </Notice>
               <Checkbox className="mt-5" id="agree" label="I understand the price is an estimate and will be confirmed before work begins." checked={agree} onChange={(e) => { setAgree(e.target.checked); setErrors({}) }} error={errors.agree} />
             </section>

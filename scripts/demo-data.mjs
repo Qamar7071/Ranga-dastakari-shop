@@ -231,33 +231,6 @@ export const DEMO_PRODUCTS = [
   },
 ]
 
-// Sample shops that own the sample products, so the marketplace shows real seller pages
-// during a demo. Flagged isDemo: true, shown with a "Sample" badge, and removed together with
-// the sample products. Nobody can sign in as them: they have no account.
-export const DEMO_SELLERS = [
-  {
-    id: 'demo-seller-noor', displayName: 'Noor Stitch Studio', city: 'Lahore',
-    bio: 'Sample shop: soft baby frocks and lovey sets in milk cotton.',
-    story: 'This is a sample shop from the demo data. A real seller tells their story here: how they learnt to crochet, what they love making and how they work.',
-    categories: ['baby-wear'], banner: '/demo/lilac-bow-frock.webp',
-    products: ['demo-lilac-bow-frock', 'demo-sunflower-yellow-frock', 'demo-teal-granny-dress', 'demo-floral-skirt-frock', 'demo-blue-scallop-frock', 'demo-sunflower-lovey-set'],
-  },
-  {
-    id: 'demo-seller-little-loops', displayName: 'Little Loops', city: 'Karachi',
-    bio: 'Sample shop: amigurumi friends and name pieces made to order.',
-    story: 'This is a sample shop from the demo data. A real seller tells their story here: how they learnt to crochet, what they love making and how they work.',
-    categories: ['amigurumi', 'name-pieces', 'accessories'], banner: '/demo/amigurumi-bears.webp',
-    products: ['demo-amigurumi-bears', 'demo-trio-cats', 'demo-orange-cat-book', 'demo-cat-blobs', 'demo-name-garland', 'demo-name-sweaters', 'demo-wire-name-script', 'demo-name-keychains'],
-  },
-  {
-    id: 'demo-seller-gul', displayName: 'Gul Crochet House', city: 'Islamabad',
-    bio: 'Sample shop: forever flowers, wall hoops and cosy blankets.',
-    story: 'This is a sample shop from the demo data. A real seller tells their story here: how they learnt to crochet, what they love making and how they work.',
-    categories: ['flowers', 'home-decor'], banner: '/demo/flower-bouquet.webp',
-    products: ['demo-sunflower-pot', 'demo-flower-bouquet', 'demo-landscape-wall-art', 'demo-freeform-mandala', 'demo-fox-pixel-blanket'],
-  },
-]
-
 export const DEMO_REVIEWS = [
   { productId: 'demo-lilac-bow-frock', rating: 5, title: 'So soft', text: 'The frock is even prettier in person and the cotton is very soft.' },
   { productId: 'demo-name-garland', rating: 5, title: 'Perfect for the nursery', text: 'Colours matched our nursery exactly and the letters are neat.' },

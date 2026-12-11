@@ -2,13 +2,11 @@ import { lazy, Suspense } from 'react'
 import { PageLoader } from '../components/ui/Feedback'
 import { Routes, Route } from 'react-router-dom'
 import PublicLayout from '../components/layout/PublicLayout'
-import { ProtectedRoute, AdminRoute, GuestOnlyRoute, SellerRoute } from './guards'
+import { ProtectedRoute, AdminRoute, GuestOnlyRoute } from './guards'
 import Home from '../pages/Home/Home'
 
 const Shop = lazy(() => import('../features/marketplace/MarketplacePage'))
 const ProductDetails = lazy(() => import('../features/marketplace/ProductDetailsPage'))
-const Artists = lazy(() => import('../features/artists/ArtistsPage'))
-const Artist = lazy(() => import('../features/artists/ArtistPage'))
 const Customize = lazy(() => import('../pages/Customize/Customize'))
 const GiftFinder = lazy(() => import('../pages/GiftFinder/GiftFinder'))
 const About = lazy(() => import('../pages/About/About'))
@@ -29,13 +27,6 @@ const MyOrderDetail = lazy(() => import('../pages/CustomerDashboard/OrderDetail'
 const Wishlist = lazy(() => import('../pages/CustomerDashboard/Wishlist'))
 const Profile = lazy(() => import('../pages/CustomerDashboard/Profile'))
 
-const SellerLayout = lazy(() => import('../features/dashboards/seller/SellerLayout'))
-const SellerOverview = lazy(() => import('../features/dashboards/seller/SellerOverview'))
-const ShopProfile = lazy(() => import('../features/dashboards/seller/ShopProfile'))
-const SellerProducts = lazy(() => import('../features/dashboards/seller/SellerProducts'))
-const SellerProductEdit = lazy(() => import('../features/dashboards/seller/SellerProductEdit'))
-
-const AdminSellers = lazy(() => import('../features/dashboards/admin/Sellers'))
 const AdminLayout = lazy(() => import('../components/layout/AdminLayout'))
 const AdminOverview = lazy(() => import('../pages/AdminDashboard/Overview'))
 const AdminOrders = lazy(() => import('../pages/AdminDashboard/Orders'))
@@ -58,8 +49,6 @@ export default function AppRoutes() {
         <Route index element={<Home />} />
         <Route path="shop" element={<Shop />} />
         <Route path="product/:slug" element={<ProductDetails />} />
-        <Route path="artists" element={<Artists />} />
-        <Route path="artists/:uid" element={<Artist />} />
         <Route path="customize" element={<Customize />} />
         <Route path="customize/:slug" element={<Customize />} />
         <Route path="gifts" element={<GiftFinder />} />
@@ -93,22 +82,11 @@ export default function AppRoutes() {
         </Route>
       </Route>
 
-      <Route path="seller" element={<SellerRoute />}>
-        <Route element={<Suspense fallback={<PageLoader />}><SellerLayout /></Suspense>}>
-          <Route index element={<SellerOverview />} />
-          <Route path="products" element={<SellerProducts />} />
-          <Route path="products/new" element={<SellerProductEdit />} />
-          <Route path="products/:productId" element={<SellerProductEdit />} />
-          <Route path="profile" element={<ShopProfile />} />
-        </Route>
-      </Route>
-
       <Route path="admin/login" element={<Suspense fallback={<PageLoader />}><AdminLogin /></Suspense>} />
       <Route path="admin" element={<AdminRoute />}>
         <Route element={<Suspense fallback={<PageLoader />}><AdminLayout /></Suspense>}>
           <Route index element={<AdminOverview />} />
           <Route path="orders" element={<AdminOrders />} />
-          <Route path="sellers" element={<AdminSellers />} />
           <Route path="orders/:orderId" element={<AdminOrderDetail />} />
           <Route path="products" element={<AdminProducts />} />
           <Route path="products/new" element={<AdminProductForm />} />

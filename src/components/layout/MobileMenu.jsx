@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { NavLink, Link } from 'react-router-dom'
-import { X, Heart, User, ShoppingBag, ChevronRight, Store, ShieldCheck, LogOut } from 'lucide-react'
+import { X, Heart, User, ShoppingBag, ChevronRight, ShieldCheck, LogOut } from 'lucide-react'
 import { Logo } from '../brand/Logo'
 import { NAV_LINKS } from './SiteHeader'
 import { useAuth } from '../../context/AuthContext'
@@ -9,7 +9,7 @@ import { useCatalog } from '../../context/CatalogContext'
 import { logout } from '../../services/authService'
 
 export function MobileMenu({ open, onClose, accountTo }) {
-  const { user, isSeller, isAdmin } = useAuth()
+  const { user, isAdmin } = useAuth()
   const { categories } = useCatalog()
 
   useEffect(() => {
@@ -63,7 +63,6 @@ export function MobileMenu({ open, onClose, accountTo }) {
         </div>
         {user && (
           <div className="mt-3 space-y-2 text-sm font-medium">
-            {isSeller && <Link to="/seller" className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-4 py-3"><Store className="size-4 text-muted" />Seller dashboard</Link>}
             {isAdmin && <Link to="/admin" className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-4 py-3"><ShieldCheck className="size-4 text-muted" />Admin</Link>}
             <button type="button" onClick={() => { logout(); onClose() }} className="flex w-full items-center gap-2.5 rounded-xl px-4 py-3 text-left hover:bg-cream"><LogOut className="size-4 text-muted" />Sign out</button>
           </div>

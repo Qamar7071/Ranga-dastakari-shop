@@ -3,13 +3,11 @@ import { db } from '../firebase/config'
 
 const emptyAddress = { line1: '', city: '', province: '', postalCode: '' }
 
-// role is 'buyer' or 'seller'. It is written once here and the security rules refuse any later change.
-export async function createUserProfile(uid, { name, email, phone = '', role = 'buyer' }) {
+export async function createUserProfile(uid, { name, email, phone = '' }) {
   await setDoc(doc(db, 'users', uid), {
     name,
     email,
     phone,
-    role: role === 'seller' ? 'seller' : 'buyer',
     address: emptyAddress,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),

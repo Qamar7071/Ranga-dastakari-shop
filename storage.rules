@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// CROCHÉA Storage rules. Admin = custom claim { admin: true } or a Firestore document
+// Rang-o-Dastakari Storage rules. Admin = custom claim { admin: true } or a Firestore document
 // admins/{uid} (created only in the Firebase console), the same check as firestore.rules.
 service firebase.storage {
   match /b/{bucket}/o {
@@ -24,15 +24,6 @@ service firebase.storage {
       allow read: if true;
       allow create, update: if isAdmin() && isImageUpload();
       allow delete: if isAdmin();
-    }
-
-    // A seller's own photos: shop avatar and banner (sellers/{uid}/profile/...) and product photos
-    // (sellers/{uid}/products/{productId}/...). Public to view; only that seller uploads.
-    match /sellers/{uid}/{allPaths=**} {
-      allow read: if true;
-      allow create, update: if request.auth != null && request.auth.uid == uid && isImageUpload()
-        && firestore.get(/databases/(default)/documents/users/$(uid)).data.get('role', 'buyer') == 'seller';
-      allow delete: if (request.auth != null && request.auth.uid == uid) || isAdmin();
     }
 
     // Customer reference images for custom orders: private to that customer and the admin.

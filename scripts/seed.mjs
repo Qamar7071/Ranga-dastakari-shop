@@ -15,7 +15,7 @@ import { resolve } from 'node:path'
 import { initializeApp, cert } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { getFirestore, Timestamp, FieldValue } from 'firebase-admin/firestore'
-import { DEMO_CATEGORIES, DEMO_PRODUCTS, DEMO_REVIEWS, DEMO_SELLERS } from './demo-data.mjs'
+import { DEMO_CATEGORIES, DEMO_PRODUCTS, DEMO_REVIEWS } from './demo-data.mjs'
 import { DEFAULT_SETTINGS } from '../src/utils/constants.js'
 import { estimatePrice, shippingFor } from '../src/utils/pricing.js'
 
@@ -30,7 +30,6 @@ const DEMO_PROJECT = 'demo-rang-o-dastakari'
 export const TEST_USERS = {
   admin: { email: 'admin@rangodastakari.test', password: 'Admin#12345', name: 'Studio Owner (test)' },
   customer: { email: 'customer@rangodastakari.test', password: 'Customer#12345', name: 'Ayesha Khan (test)', phone: '03001234567' },
-  seller: { email: 'seller@rangodastakari.test', password: 'Seller#12345', name: 'Hina Malik (test)', phone: '03111234567' },
 }
 
 function init() {
@@ -84,29 +83,6 @@ async function seedCatalog() {
   return true
 }
 
-// Sample shops own the sample products. Runs every time: creates missing sample shops and gives
-// any sample product without a seller its sample shop (older local data had none).
-async function seedSellers() {
-  const sellerOf = {}
-  for (const { id, products, banner, ...shop } of DEMO_SELLERS) {
-    const ref = db.doc(`artistProfiles/${id}`)
-    if (FORCE || !(await ref.get()).exists) {
-      await ref.set({ ...shop, avatar: null, banner: { url: banner, path: '' }, status: 'approved', isDemo: true, createdAt: now(), updatedAt: now() })
-    }
-    products.forEach((pid) => { sellerOf[pid] = { ownerId: id, sellerName: shop.displayName } })
-  }
-  let linked = 0
-  for (const [pid, owner] of Object.entries(sellerOf)) {
-    const ref = db.doc(`products/${pid}`)
-    const snap = await ref.get()
-    if (snap.exists && (FORCE || !snap.data().ownerId)) {
-      await ref.update(owner)
-      linked += 1
-    }
-  }
-  console.log(`✓ ${DEMO_SELLERS.length} sample shops${linked ? ` (${linked} sample products linked to them)` : ''}`)
-}
-
 async function seedSettings() {
   for (const name of ['store', 'pricing', 'catalog']) {
     const ref = db.doc(`settings/${name}`)
@@ -140,13 +116,8 @@ async function seedEmulatorExtras() {
   }
   await setIfMissing(`users/${admin.uid}`, { name: TEST_USERS.admin.name, email: TEST_USERS.admin.email, phone: '', address: { line1: '', city: '', province: '', postalCode: '' }, createdAt: now(), updatedAt: now() })
   await setIfMissing(`users/${customer.uid}`, { name: TEST_USERS.customer.name, email: TEST_USERS.customer.email, phone: TEST_USERS.customer.phone, address, createdAt: Timestamp.fromDate(monthsAgo(7)), updatedAt: now() })
-  // A seller who has applied and is waiting for the owner to review the shop.
-  const seller = await ensureUser(auth, TEST_USERS.seller)
-  await setIfMissing(`users/${seller.uid}`, { name: TEST_USERS.seller.name, email: TEST_USERS.seller.email, phone: TEST_USERS.seller.phone, role: 'seller', address: { line1: '', city: 'Karachi', province: 'Sindh', postalCode: '' }, createdAt: now(), updatedAt: now() })
-  await setIfMissing(`artistProfiles/${seller.uid}`, { displayName: 'Hina Loops (test shop)', city: 'Karachi', bio: 'Test seller for local development.', categories: ['baby-wear', 'amigurumi'], status: 'pending', createdAt: now(), updatedAt: now() })
   console.log(`✓ test admin    ${TEST_USERS.admin.email} / ${TEST_USERS.admin.password}  (custom claim admin: true)`)
   console.log(`✓ test customer ${TEST_USERS.customer.email} / ${TEST_USERS.customer.password}`)
-  console.log(`✓ test seller   ${TEST_USERS.seller.email} / ${TEST_USERS.seller.password}  (pending review)`)
 
   await setIfMissing('coupons/WELCOME10', { type: 'percent', value: 10, minOrder: 2000, active: true, expiresAt: null, usageLimit: 0, usedCount: 0, isDemo: true, createdAt: now(), updatedAt: now() })
   console.log('✓ sample coupon WELCOME10 (10% off orders over Rs 2,000)')
@@ -261,7 +232,6 @@ async function main() {
     process.exit(1)
   }
   await seedCatalog()
-  await seedSellers()
   await seedSettings()
   if (EMULATOR) await seedEmulatorExtras()
   else console.log('Real project: no test users, orders, reviews or coupons were created.')

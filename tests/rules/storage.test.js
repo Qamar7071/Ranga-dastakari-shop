@@ -40,20 +40,6 @@ describe('storage', () => {
   it('non-image uploads are refused even for the admin', async () => {
     await assertFails(uploadBytes(ref(ctx('owner', { admin: true }), 'products/p1/x.txt'), png, { contentType: 'text/plain' }))
   })
-  it('a seller uploads only into their own folder; buyers cannot', async () => {
-    await env.withSecurityRulesDisabled(async (c) => {
-      await setDoc(doc(c.firestore(), 'users/sam'), { name: 'Sam', email: 'sam@example.com', role: 'seller' })
-      await setDoc(doc(c.firestore(), 'users/bea'), { name: 'Bea', email: 'bea@example.com', role: 'buyer' })
-    })
-    await assertSucceeds(uploadBytes(ref(ctx('sam'), 'sellers/sam/products/p9/a.png'), png, img))
-    await assertSucceeds(uploadBytes(ref(ctx('sam'), 'sellers/sam/profile/avatar.png'), png, img))
-    await assertFails(uploadBytes(ref(ctx('sam'), 'sellers/sam/profile/notes.txt'), png, { contentType: 'text/plain' }))
-    await assertFails(uploadBytes(ref(ctx('bea'), 'sellers/bea/products/p1/a.png'), png, img))
-    await assertFails(uploadBytes(ref(ctx('bea'), 'sellers/sam/products/p9/b.png'), png, img))
-    await assertSucceeds(getBytes(ref(guest(), 'sellers/sam/products/p9/a.png')))
-    await assertFails(deleteObject(ref(ctx('bea'), 'sellers/sam/products/p9/a.png')))
-    await assertSucceeds(deleteObject(ref(ctx('sam'), 'sellers/sam/products/p9/a.png')))
-  })
   it('reference images are private to their customer and the admin', async () => {
     await assertSucceeds(uploadBytes(ref(ctx('alice'), 'references/alice/o1/reference.png'), png, img))
     await assertFails(uploadBytes(ref(ctx('bob'), 'references/alice/o1/evil.png'), png, img))

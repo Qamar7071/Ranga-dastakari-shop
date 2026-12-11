@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * CROCHÉA design tokens (docs/STEP-0-CROCHEA.md, section 3).
+ * Rang-o-Dastakari design tokens (docs/STEP-0-CROCHEA.md, section 3).
  * Contrast is measured: terracotta #C2674A is for icons, large text and tints only;
  * small links and accent buttons use terracotta-dark (5:1 on ivory, white text 5.3:1).
  */
@@ -31,7 +31,7 @@
   --color-status-red-ink: #8A2E22;
 
   /*
-   * Legacy names used by pages not rebuilt yet. They point at the CROCHÉA palette
+   * Legacy names used by pages not rebuilt yet. They point at the current palette
    * and are removed as each page moves to the tokens above.
    */
   --color-beige: #F3EBDD;

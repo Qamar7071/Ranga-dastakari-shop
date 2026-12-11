@@ -66,7 +66,7 @@ export default function Inbox() {
                 <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{m.message}</p>
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-beige pt-4">
                   <Button size="sm" variant="outline" icon={Mail} href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${subjectLabel(m.subject)}`)}`}>Reply by email</Button>
-                  {m.phone && <WhatsAppButton size="sm" phone={m.phone} text={`Assalam o Alaikum ${m.name}, thank you for contacting CROCHÉA.`}>Reply on WhatsApp</WhatsAppButton>}
+                  {m.phone && <WhatsAppButton size="sm" phone={m.phone} text={`Assalam o Alaikum ${m.name}, thank you for contacting Rang-o-Dastakari.`}>Reply on WhatsApp</WhatsAppButton>}
                   {m.status === 'new' ? (
                     <Button size="sm" variant="sage" icon={Check} loading={busyId === m.id} onClick={() => run(m.id, () => setMessageStatus(m.id, 'handled'), 'Marked as handled')}>Mark handled</Button>
                   ) : (

@@ -49,7 +49,7 @@ export function OrderChat({ order, viewer }) {
       await sendOrderMessage(order, {
         text: clean,
         sender: viewer,
-        senderName: viewer === 'admin' ? store.name || 'CROCHÉA' : order.customer?.name || 'Customer',
+        senderName: viewer === 'admin' ? store.name || 'Rang-o-Dastakari' : order.customer?.name || 'Customer',
       })
     } catch (err) {
       setText(clean)

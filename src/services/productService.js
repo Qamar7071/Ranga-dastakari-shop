@@ -12,29 +12,9 @@ export async function listActiveProducts() {
   return snap.docs.map(withId)
 }
 
-/** Live list of active products, so seller edits show in the marketplace straight away. */
+/** Live list of active products, so the owner's edits show in the shop straight away. */
 export function subscribeActiveProducts(cb, onError) {
   return onSnapshot(query(productsCol(), where('status', '==', 'active')), (snap) => cb(snap.docs.map(withId)), onError)
-}
-
-/** A seller's own products in every status (drafts and archived included). */
-export function subscribeSellerProducts(uid, cb, onError) {
-  return onSnapshot(query(productsCol(), where('ownerId', '==', uid)), (snap) => cb(snap.docs.map(withId)), onError)
-}
-
-/** Publish or hide a product. A seller passes their shop name, which the rules check on every write. */
-export async function setProductStatus(id, status, sellerName) {
-  await updateDoc(doc(db, 'products', id), { status, ...(sellerName ? { sellerName } : {}), updatedAt: serverTimestamp() })
-}
-
-/** After a seller renames their shop, their products carry the new name (the rules require a match). */
-export async function syncSellerName(uid, sellerName) {
-  const snap = await getDocs(query(productsCol(), where('ownerId', '==', uid)))
-  for (let i = 0; i < snap.docs.length; i += 400) {
-    const batch = writeBatch(db)
-    snap.docs.slice(i, i + 400).forEach((d) => batch.update(d.ref, { sellerName, updatedAt: serverTimestamp() }))
-    await batch.commit()
-  }
 }
 
 export async function getProductBySlug(slug) {
@@ -84,10 +64,10 @@ export async function deleteProduct(product) {
   await Promise.all((product.images || []).map((img) => deleteFile(img.path)))
 }
 
-/** Removes every document flagged isDemo (products, reviews, coupons, sample shops). */
+/** Removes every document flagged isDemo (products, reviews, coupons). */
 export async function deleteDemoData() {
   let removed = 0
-  for (const name of ['products', 'reviews', 'coupons', 'artistProfiles']) {
+  for (const name of ['products', 'reviews', 'coupons']) {
     const snap = await getDocs(query(collection(db, name), where('isDemo', '==', true)))
     for (let i = 0; i < snap.docs.length; i += 400) {
       const batch = writeBatch(db)

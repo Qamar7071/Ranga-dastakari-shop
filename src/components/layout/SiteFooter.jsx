@@ -15,12 +15,12 @@ export function SiteFooter() {
     store.socials?.facebook && { href: store.socials.facebook, label: 'Facebook', Icon: FacebookIcon },
     store.socials?.tiktok && { href: store.socials.tiktok, label: 'TikTok', Icon: TikTokIcon },
   ].filter(Boolean)
-  const wa = waLink(store.whatsapp, 'Assalam o Alaikum! I have a question about CROCHÉA.')
+  const wa = waLink(store.whatsapp, `Assalam o Alaikum! I have a question about ${store.name || 'Rang-o-Dastakari'}.`)
 
   const cols = [
-    { title: 'Shop', links: [['Marketplace', '/shop'], ['Artists', '/artists'], ...categories.slice(0, 3).map((c) => [c.name, `/shop?category=${c.slug}`]), ['Customize a piece', '/customize']] },
+    { title: 'Shop', links: [['All products', '/shop'], ...categories.slice(0, 3).map((c) => [c.name, `/shop?category=${c.slug}`]), ['Customize a piece', '/customize']] },
     { title: 'Your account', links: [['Sign in', '/login'], ['Create an account', '/register'], ['My orders', '/account/orders'], ['Wishlist', '/account/wishlist']] },
-    { title: 'CROCHÉA', links: [['About', '/about'], ['Contact', '/contact'], ['Sell on CROCHÉA', '/register?role=seller']] },
+    { title: 'Rang-o-Dastakari', links: [['About', '/about'], ['Contact', '/contact'], ['Gift finder', '/gifts']] },
   ]
 
   return (
@@ -29,7 +29,7 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
-            Where imagination becomes handmade art. Handmade crochet, customized with you and made stitch by stitch.
+            Handmade crochet, made with love and customized with you, stitch by stitch.
           </p>
           <div className="mt-6 space-y-2.5 text-sm">
             {store.email && <a href={`mailto:${store.email}`} className="flex items-center gap-2.5 hover:text-terracotta-dark"><Mail className="size-4 text-terracotta" aria-hidden />{store.email}</a>}
@@ -62,7 +62,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-line">
         <div className="container-x flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} CROCHÉA. Imagine it. Draw it. Customize it. Crochet it.</p>
+          <p>© {new Date().getFullYear()} {store.name || 'Rang-o-Dastakari'}. Handmade with love, designed by you.</p>
           <p>
             Cash on delivery · Prices in PKR ·{' '}
             <Link to="/admin/login" className="font-medium text-chocolate hover:underline">Admin login</Link>

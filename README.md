@@ -1,18 +1,18 @@
-# CROCHÉA
+# Rang-o-Dastakari
 
-**A handmade crochet marketplace.**
-*"Imagine it. Draw it. Customize it. Crochet it."*
+**One owner's handmade crochet shop.**
+*"Handmade with love, designed by you."*
 
-Buyers shop handmade crochet or customize a piece and see an estimated price before they order.
-Crochet artists apply to sell, and the owner approves each shop. Orders follow a step-by-step
-workflow that the owner runs from an admin dashboard. Built with React, Vite, Tailwind CSS and
+Only the shop owner sells. Customers shop handmade crochet or customize a piece and see an
+estimated price before they order. Orders follow a step-by-step workflow that the owner runs from
+an admin dashboard. Built with React, Vite, Tailwind CSS and
 Firebase (Auth, Firestore, Storage), and deployable to Vercel.
 
-CROCHÉA is being rebuilt in phases (see `docs/STEP-0-CROCHEA.md`).
-- **Phase 1 (done):** the new design system, home page, header and footer, sign-up as buyer or
-  seller, and the buyer, seller and admin dashboards.
-- **Phase 2 (done):** the marketplace with filters, product pages, seller product management,
-  public artist shops and the wishlist.
+The site is being rebuilt in phases (see `docs/STEP-0-CROCHEA.md`; the plan was first written for
+a multi-seller marketplace under the working name CROCHÉA, and is now a single shop).
+- **Phase 1 (done):** the new design system, home page, header and footer, customer sign-up, and
+  the customer and owner dashboards.
+- **Phase 2 (done):** the shop with filters, product pages, live product changes and the wishlist.
 
 Some screenshots below still show the earlier design.
 
@@ -51,28 +51,23 @@ and architecture write-up is in [`docs/PHASE-1-ARCHITECTURE.md`](docs/PHASE-1-AR
 ## Features
 
 ### For customers
-- **Home**: preloader, split-text headline reveals, a marquee, a pinned "How it works" scroll
-  section, category tiles, product carousels and an occasion strip. Uses GSAP and Lenis smooth
-  scrolling, and switches all of it off when the device asks for reduced motion.
-- **Marketplace** (`/shop`):
+- **Home**: hero, collections, trending and customizable shelves, "How it works", new pieces,
+  approved reviews and a custom-order section. Gentle reveal animations switch off when the
+  device asks for reduced motion.
+- **Shop** (`/shop`):
   - Filters: category, price range, dispatch time, rating and "customizable only". On phones
     they open in a drawer.
   - Sorting, a result count, removable filter chips and "Show more" (24 at a time).
   - Filters are kept in the URL, so results can be shared.
-  - Cards show the maker, rating, a "Ready to ship" or "Made in 3–6 days" badge, and low-stock
-    and sold-out badges.
-  - Everything is live: when a seller changes a price, photo, description or availability, or
+  - Cards show the rating, a "Ready to ship" or "Made in 3–6 days" badge, and low-stock and
+    sold-out badges.
+  - Everything is live: when the owner changes a price, photo, description or availability, or
     hides a product, open pages update without a reload.
 - **Product page**:
   - Gallery with thumbnails and colour swatches that switch photos, and a size picker.
   - Live price, quantity, and an estimated arrival date.
-  - A card about the maker, linking to their shop.
   - Approved reviews.
-  - "More from this artist", related pieces and "Recently viewed".
-- **Artists** (`/artists`) and each **artist's shop** (`/artists/:id`):
-  - Shop banner, photo, city, story and what they make.
-  - A rating combined from their products' reviews.
-  - Their products, with a category filter, and their reviews.
+  - Related pieces from the same category and "Recently viewed".
 - **Customisation Studio** (the main feature), a five-step designer:
   1. Product
   2. Colours, size and material
@@ -96,18 +91,9 @@ and architecture write-up is in [`docs/PHASE-1-ARCHITECTURE.md`](docs/PHASE-1-AR
   - The final price, once the studio confirms it.
   - Cancel while the order is still "Received".
   - Reviews of delivered items.
-  - Wishlist (prices and availability are live; pieces a maker has hidden are counted, with a
+  - Wishlist (prices and availability are live; pieces the owner has hidden are counted, with a
     button to remove them) and profile.
 - **About** and **Contact** (the message goes to the admin inbox), plus a newsletter signup.
-
-### For sellers (crochet artists)
-- **Apply to sell** at sign-up. The shop starts as "waiting for review" until the owner approves it.
-- **Shop profile**: shop name, city, short description, story, profile photo, banner and the
-  categories they make. A renamed shop updates the name on all its products.
-- **My products** (approved shops only): add, edit, publish, hide and delete their own products,
-  with photos, colours, sizes, stock and making time. Published products appear in the
-  marketplace at once.
-- Orders still go to the owner for now. Seller order handling is planned for a later phase.
 
 ### For the studio owner (admin)
 - **Owner login** at `/admin/login` (also linked as "Owner login" in the footer). Works on any
@@ -134,10 +120,8 @@ and architecture write-up is in [`docs/PHASE-1-ARCHITECTURE.md`](docs/PHASE-1-AR
   transaction; cancelling puts the stock back. One click opens WhatsApp with a ready message for
   the customer.
 - **Products**: create, edit and delete; photo upload and reordering; colours linked to photos;
-  sizes with price multipliers; stock; featured; and customisable or not. A Seller column shows
-  which shop listed each product.
-- **Sellers**: review, approve or suspend shops. Products of a suspended shop leave the
-  marketplace straight away.
+  sizes with price multipliers; stock; featured; and customisable or not. Changes show in the
+  shop straight away.
 - **Categories**, **Customers** (with order history and CSV export), **Reviews** (approve or
   hide), **Coupons** (percent or fixed, minimum order, usage limit, expiry), and **Inbox**
   (contact messages plus a newsletter list with CSV export).
@@ -208,8 +192,7 @@ In VS Code you can also use **Terminal → Run Task… → Start website (this c
 | Test account | Email | Password |
 |---|---|---|
 | Owner (admin) | `admin@rangodastakari.test` | `Admin#12345` |
-| Buyer | `customer@rangodastakari.test` | `Customer#12345` |
-| Seller (waiting for review) | `seller@rangodastakari.test` | `Seller#12345` |
+| Customer | `customer@rangodastakari.test` | `Customer#12345` |
 
 These accounts exist only in the local emulator, never in your real Firebase project.
 
@@ -359,10 +342,9 @@ products in the dashboard. To start with the sample catalogue instead (it needs 
    npm run seed -- --key ./service-account.json
    ```
 
-This adds the six categories, the 19 **sample** products, the three **sample** shops that list
-them (Noor Stitch Studio, Little Loops and Gul Crochet House) and the default settings. On a real
-project the script **never** creates test users, fake orders or fake reviews. Sample products and
-shops carry a "Sample" badge so they are never mistaken for real sellers or real stock.
+This adds the six categories, the 19 **sample** products and the default settings. On a real
+project the script **never** creates test users, fake orders or fake reviews. Sample products
+carry a "Sample" badge so they are never mistaken for real stock.
 
 > **Never commit `service-account.json` or share it.** It gives full control of your Firebase
 > project. `.gitignore` already excludes it. Delete it from your computer when you are done, or
@@ -423,8 +405,8 @@ caches built files for a long time.
    multipliers are set on the product itself.
 3. **Products**: add your own pieces with your own photos. Square photos, at least 1200 px wide,
    look best.
-4. **Products → Remove demo data**: deletes every sample product, sample shop, sample review and
-   sample coupon in one go. Your own products, categories and orders are not touched. The sample photos shipped
+4. **Products → Remove demo data**: deletes every sample product, sample review and sample
+   coupon in one go. Your own products, categories and orders are not touched. The sample photos shipped
    in `public/demo/` are small placeholders cut from inspiration screenshots, so replace them
    before launch.
 5. **Coupons**: create a welcome code if you want one.
@@ -521,17 +503,11 @@ headings and tinted fills.
 - The custom claim is set only by `scripts/set-admin.mjs` on a
   trusted computer with the Admin SDK. It is **not** a field in the user's profile, so no one can
   make themselves admin from the website.
-- **Buyer or seller** is chosen once at sign-up and stored as `role` on `users/{uid}`. The rules
-  accept only `buyer` or `seller`, and refuse any later change to it, so nobody can switch roles or
-  give themselves `admin` by editing their profile.
-- **Sellers** get an `artistProfiles/{uid}` document that always starts as `pending`. A seller can
-  edit their shop name, city, description, story, photos and categories, but never the status.
-  Only the owner can approve or suspend a shop (Admin → Sellers). The public can read approved
-  shops only.
-- **Seller products**: only an approved seller can add products, and only as themselves
-  (`ownerId` must be their own id, and the seller name must match their shop). They can edit and
-  delete only their own products. They cannot set "featured", popularity, ratings or the sample
-  flag. The public can read live products only; drafts are visible to their seller and the owner.
+- **One seller: the owner.** Every account made on the website is a customer account. A profile
+  holds only name, email, phone and address, and the rules refuse any other field (such as a
+  `role`), so nobody can give themselves seller or admin rights by editing their profile.
+- **Products** can be added, edited and removed only by the owner. The public can read live
+  products only; drafts are visible to the owner.
 - **Firestore rules** (`firestore.rules`) let:
   - customers create orders only in the "Received" state, with no final price and unpaid;
   - customers cancel only their own orders, and only while the order is still "Received";
@@ -547,8 +523,8 @@ headings and tinted fills.
 - **The owner login page** (`/admin/login`) checks owner access after signing in and signs a
   customer account straight back out. The dashboard routes check it again, and the rules check it
   on every read and write, so hiding or changing the page cannot unlock anything.
-- **Storage rules** (`storage.rules`) limit uploads to images under 5 MB. Store product photos are
-  admin-only. A seller can upload only into their own folder (`sellers/{their id}/`). Customer
+- **Storage rules** (`storage.rules`) limit uploads to images under 5 MB. Product photos are
+  admin-only. Customer
   reference photos can be read only by that customer and the admin.
 - Both rule sets are covered by `npm run test:rules`.
 
@@ -561,8 +537,6 @@ headings and tinted fills.
   Stripe) plus a server to verify payments; none of that is simulated.
 - **WhatsApp is click-to-chat** (`wa.me` links with a prefilled message). A person presses Send;
   nothing is automated.
-- **Sellers do not handle orders yet.** Every order goes to the owner, who runs it from the admin
-  dashboard. Seller order handling is planned for a later phase.
 - **No live 3D preview.** The Studio shows the product photo with the chosen options listed beside
   it.
 - **Email notifications** for order updates are not sent. They need a server (for example Firebase

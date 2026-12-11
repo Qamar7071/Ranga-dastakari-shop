@@ -13,14 +13,13 @@ import { SearchOverlay } from './SearchOverlay'
 import { MobileMenu } from './MobileMenu'
 
 export const NAV_LINKS = [
-  { to: '/shop', label: 'Marketplace' },
-  { to: '/artists', label: 'Artists' },
+  { to: '/shop', label: 'Shop' },
   { to: '/customize', label: 'Customize a piece' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
 ]
 
-/** Large rounded search with a category dropdown (desktop). Submits to the marketplace. */
+/** Large rounded search with a category dropdown (desktop). Submits to the shop. */
 function HeaderSearch() {
   const { categories } = useCatalog()
   const navigate = useNavigate()
@@ -104,7 +103,7 @@ function CategoryNav() {
 export function SiteHeader() {
   const { count } = useBag()
   const { count: wishCount } = useWishlist()
-  const { user, isAdmin, isSeller } = useAuth()
+  const { user, isAdmin } = useAuth()
   const [searchOpen, setSearchOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -122,7 +121,7 @@ export function SiteHeader() {
     setSearchOpen(false)
   }, [location.pathname, location.search])
 
-  const accountTo = user ? dashboardPath({ isAdmin, isSeller }) : '/login'
+  const accountTo = user ? dashboardPath({ isAdmin }) : '/login'
 
   return (
     <>

@@ -16,17 +16,12 @@ import { priceRange } from '../../../utils/product'
 import { formatPrice } from '../../../utils/format'
 import { COMPLEXITY_OPTIONS } from '../../../utils/constants'
 import { friendlyFirebaseError } from '../../../utils/validation'
-import { BLANK_PRODUCT, toForm, list, validateProduct, toProductData, sellerSlug } from './productForm'
+import { BLANK_PRODUCT, toForm, list, validateProduct, toProductData } from './productForm'
 import { PhotosField } from './PhotosField'
 import { ColorsField, SizesField } from './OptionsFields'
 
-/**
- * Create or edit a product. Used by the owner (mode "admin") and by approved sellers
- * (mode "seller", with `seller` = { uid, shopName }). Sellers do not pick a URL slug or the
- * "featured" flag, and their photos go to their own storage folder.
- */
-export function ProductEditor({ mode, productId, seller, backTo }) {
-  const isSeller = mode === 'seller'
+/** Create or edit a product (the owner's admin area). */
+export function ProductEditor({ productId, backTo }) {
   const isNew = !productId
   const navigate = useNavigate()
   const { pricing, occasions } = useSettings()
@@ -41,24 +36,21 @@ export function ProductEditor({ mode, productId, seller, backTo }) {
   const [uploading, setUploading] = useState(0)
   const [removedPaths, setRemovedPaths] = useState([])
   const [slugTouched, setSlugTouched] = useState(!isNew)
-  const [ownerName, setOwnerName] = useState('')
 
   useEffect(() => {
     let alive = true
-    Promise.all([listCategories({ activeOnly: isSeller }), isNew ? null : getProduct(productId)])
+    Promise.all([listCategories({ activeOnly: false }), isNew ? null : getProduct(productId)])
       .then(([cats, p]) => {
         if (!alive) return
         setCategories(cats)
-        if (!isNew && (!p || (isSeller && p.ownerId !== seller.uid))) setLoadError('We could not find this product in your shop.')
-        else if (p) {
-          setForm(toForm(p))
-          setOwnerName(p.ownerId ? p.sellerName || '' : '')
-        } else if (cats[0]) setForm((f) => ({ ...f, categoryId: cats[0].id }))
+        if (!isNew && !p) setLoadError('We could not find this product.')
+        else if (p) setForm(toForm(p))
+        else if (cats[0]) setForm((f) => ({ ...f, categoryId: cats[0].id }))
       })
       .catch((err) => alive && setLoadError(friendlyFirebaseError(err)))
       .finally(() => alive && setLoading(false))
     return () => { alive = false }
-  }, [isNew, productId, isSeller, seller?.uid])
+  }, [isNew, productId])
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }))
   const setNested = (key, patch) => setForm((f) => ({ ...f, [key]: { ...f[key], ...patch } }))
@@ -68,7 +60,7 @@ export function ProductEditor({ mode, productId, seller, backTo }) {
     return priceRange(p, pricing)
   }, [form, pricing])
 
-  const photoBase = isSeller ? `sellers/${seller.uid}/products/${id}` : `products/${id}`
+  const photoBase = `products/${id}`
   const onUpload = async (files) => {
     const arr = [...files].filter((f) => f.type.startsWith('image/'))
     if (!arr.length) return
@@ -106,9 +98,9 @@ export function ProductEditor({ mode, productId, seller, backTo }) {
 
   const save = async (e) => {
     e.preventDefault()
-    const errs = validateProduct(form, { needSlug: !isSeller })
-    const slug = isSeller ? (isNew ? sellerSlug(form.name, id) : form.slug) : slugify(form.slug)
-    if (!isSeller && !errs.slug && (await isSlugTaken(slug, id))) errs.slug = 'Another product already uses this slug.'
+    const errs = validateProduct(form, { needSlug: true })
+    const slug = slugify(form.slug)
+    if (!errs.slug && (await isSlugTaken(slug, id))) errs.slug = 'Another product already uses this slug.'
     setErrors(errs)
     if (Object.keys(errs).length) {
       toast({ title: 'Please fix the highlighted fields', tone: 'error' })
@@ -118,16 +110,11 @@ export function ProductEditor({ mode, productId, seller, backTo }) {
     setSaving(true)
     const category = categories.find((c) => c.id === form.categoryId)
     const data = toProductData(form, { slug, category })
-    if (isSeller) {
-      data.sellerName = seller.shopName
-      if (isNew) data.ownerId = seller.uid
-    } else {
-      data.featured = !!form.featured
-    }
+    data.featured = !!form.featured
     try {
       await saveProduct(id, data, isNew)
       await Promise.all(removedPaths.map(deleteFile))
-      toast({ title: isNew ? 'Product created' : 'Product saved', description: data.status === 'active' ? `${data.name} is live in the marketplace.` : `${data.name} is saved as a draft.` })
+      toast({ title: isNew ? 'Product created' : 'Product saved', description: data.status === 'active' ? `${data.name} is live in the shop.` : `${data.name} is saved as a draft.` })
       navigate(backTo)
     } catch (err) {
       toast({ title: 'Could not save the product', description: friendlyFirebaseError(err), tone: 'error' })
@@ -145,24 +132,21 @@ export function ProductEditor({ mode, productId, seller, backTo }) {
   return (
     <form onSubmit={save} noValidate>
       <PageHeader
-        back={{ to: backTo, label: isSeller ? 'My products' : 'Products' }}
+        back={{ to: backTo, label: 'Products' }}
         title={isNew ? 'New product' : form.name || 'Edit product'}
         description={`Price buyers see: ${priceText} (base price × size × complexity, before customization).`}
         actions={<Button type="submit" variant="accent" icon={Save} loading={saving} disabled={uploading > 0}>{saveLabel}</Button>}
       />
       {form.isDemo && <Notice className="mb-6">This is a <strong>sample</strong> product from the demo data.</Notice>}
-      {!isSeller && ownerName && <Notice className="mb-6">Listed by the seller <strong>{ownerName}</strong>. Your changes show in their shop too.</Notice>}
 
       <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
         <div className="space-y-6">
           <Panel title="Basics">
             <div className="grid gap-5 sm:grid-cols-2">
-              <Input id="name" label="Product name" required value={form.name} error={errors.name} className={isSeller ? 'sm:col-span-2' : ''} onChange={(e) => set({ name: e.target.value, ...(slugTouched || isSeller ? {} : { slug: slugify(e.target.value) }) })} />
-              {!isSeller && (
-                <Input id="slug" label="URL slug" required value={form.slug} error={errors.slug} hint={`/product/${slugify(form.slug) || '…'}`} onChange={(e) => { setSlugTouched(true); set({ slug: e.target.value }) }} />
-              )}
+              <Input id="name" label="Product name" required value={form.name} error={errors.name} onChange={(e) => set({ name: e.target.value, ...(slugTouched ? {} : { slug: slugify(e.target.value) }) })} />
+              <Input id="slug" label="URL slug" required value={form.slug} error={errors.slug} hint={`/product/${slugify(form.slug) || '…'}`} onChange={(e) => { setSlugTouched(true); set({ slug: e.target.value }) }} />
               <Select id="categoryId" label="Category" required value={form.categoryId} error={errors.categoryId} placeholder={categories.length ? undefined : 'No categories yet'} onChange={(e) => set({ categoryId: e.target.value })} options={categories.map((c) => ({ value: c.id, label: c.name }))} />
-              <Select id="status" label="Visibility" value={form.status} onChange={(e) => set({ status: e.target.value })} options={[{ value: 'active', label: 'Live in the marketplace' }, { value: 'draft', label: 'Draft (hidden)' }]} />
+              <Select id="status" label="Visibility" value={form.status} onChange={(e) => set({ status: e.target.value })} options={[{ value: 'active', label: 'Live in the shop' }, { value: 'draft', label: 'Draft (hidden)' }]} />
               <Textarea id="description" className="sm:col-span-2" label="Description" rows={4} maxLength={3000} value={form.description} error={errors.description} onChange={(e) => set({ description: e.target.value })} />
             </div>
           </Panel>
@@ -202,7 +186,7 @@ export function ProductEditor({ mode, productId, seller, backTo }) {
               <Input id="basePrice" type="number" min="1" label="Base price (Rs)" required value={form.basePrice} error={errors.basePrice} onChange={(e) => set({ basePrice: e.target.value })} />
               <Input id="compareAtPrice" type="number" min="0" label="Compare-at price (Rs)" hint="Optional, shown crossed out" value={form.compareAtPrice} error={errors.compareAtPrice} onChange={(e) => set({ compareAtPrice: e.target.value })} />
               <Select id="complexity" label="Complexity" value={form.complexity} onChange={(e) => set({ complexity: e.target.value })} options={COMPLEXITY_OPTIONS.map((c) => ({ value: c.id, label: `${c.label} (×${pricing.complexity?.[c.id] ?? 1})` }))} />
-              <Input id="materials" label="Materials" hint={`Comma separated. Material surcharges are set by ${isSeller ? 'CROCHÉA' : 'you in Settings'}: ${Object.keys(pricing.materialSurcharge || {}).join(', ') || 'none yet'}.`} value={form.materials} onChange={(e) => set({ materials: e.target.value })} />
+              <Input id="materials" label="Materials" hint={`Comma separated. Material surcharges are set by you in Settings: ${Object.keys(pricing.materialSurcharge || {}).join(', ') || 'none yet'}.`} value={form.materials} onChange={(e) => set({ materials: e.target.value })} />
             </div>
           </Panel>
 
@@ -228,7 +212,7 @@ export function ProductEditor({ mode, productId, seller, backTo }) {
               <Toggle id="customizable" label="Buyers can customize colours and size" checked={form.customizable} onChange={(v) => set({ customizable: v })} />
               <Toggle id="personalization" label="Accepts a name or text" checked={form.personalization.enabled} onChange={(v) => setNested('personalization', { enabled: v })} />
               {form.personalization.enabled && <Input id="maxChars" type="number" min="1" max="60" label="Most characters" value={form.personalization.maxChars} error={errors.maxChars} onChange={(e) => setNested('personalization', { maxChars: e.target.value })} />}
-              {!isSeller && <Toggle id="featured" label="Featured on the home page" checked={form.featured} onChange={(v) => set({ featured: v })} />}
+              <Toggle id="featured" label="Featured on the home page" checked={form.featured} onChange={(v) => set({ featured: v })} />
             </div>
           </Panel>
 

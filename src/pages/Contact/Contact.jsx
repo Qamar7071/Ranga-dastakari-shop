@@ -77,7 +77,7 @@ export default function Contact() {
           <div className="rounded-[var(--radius-card)] bg-ink p-6 text-cream sm:p-8">
             <h2 className="display text-3xl">Fastest reply</h2>
             <p className="mt-2 text-sm text-cream/95">Chat with us on WhatsApp for order updates and quick questions.</p>
-            <WhatsAppButton className="mt-5" phone={store.whatsapp} text="Assalam o Alaikum! I have a question about CROCHÉA." />
+            <WhatsAppButton className="mt-5" phone={store.whatsapp} text={`Assalam o Alaikum! I have a question about ${store.name || 'Rang-o-Dastakari'}.`} />
           </div>
           {info.length > 0 && (
             <ul className="card-surface divide-y divide-beige p-2">

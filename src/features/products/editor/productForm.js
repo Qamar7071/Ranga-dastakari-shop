@@ -28,9 +28,6 @@ export const toForm = (p) => ({
   makingDays: { ...BLANK_PRODUCT.makingDays, ...(p.makingDays || {}) },
 })
 
-/** A seller's product URL: readable name plus part of the id, so two shops never clash. */
-export const sellerSlug = (name, id) => [slugify(name).slice(0, 60), id.slice(0, 6).toLowerCase()].filter(Boolean).join('-')
-
 export function validateProduct(f, { needSlug = true } = {}) {
   const e = {}
   if (f.name.trim().length < 2) e.name = 'Enter a product name (at least 2 characters).'
@@ -55,7 +52,7 @@ export function validateProduct(f, { needSlug = true } = {}) {
   return e
 }
 
-/** The Firestore fields both the admin and sellers write. */
+/** The Firestore fields the product editor writes. */
 export function toProductData(form, { slug, category }) {
   return {
     name: form.name.trim(),

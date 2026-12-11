@@ -6,7 +6,7 @@ import { WishlistButton } from '../../components/products/WishlistButton'
 import { useSettings } from '../../context/SettingsContext'
 import { productImage, priceRange, isLowStock } from '../../utils/product'
 
-/** "Ready to ship" or "Made in 3–6 days": how soon the piece leaves the maker. */
+/** "Ready to ship" or "Made in 3–6 days": how soon the piece is ready to send. */
 export function dispatchLabel(p) {
   if (p.availability === 'in_stock') return 'Ready to ship'
   if (p.availability !== 'made_to_order') return ''
@@ -16,14 +16,16 @@ export function dispatchLabel(p) {
 }
 
 /**
- * Marketplace product card: square image with the wishlist heart, a two-line title,
- * rating, price, seller and small badges. Only fields that exist on the product are shown.
+ * Product card in a calm, editorial style: the photo on a soft cream plinth, the name,
+ * one quiet line of facts (customizable, how soon it ships) and the price.
+ * Only fields that exist on the product are shown.
  */
 export function ProductCard({ product, className = '' }) {
   const { pricing } = useSettings()
   const range = priceRange(product, pricing)
   const second = product.images?.[1]?.url
   const soldOut = product.availability === 'out_of_stock'
+  const facts = [product.customizable && 'Customizable', dispatchLabel(product)].filter(Boolean)
 
   return (
     <article className={`group relative ${className}`}>
@@ -41,14 +43,12 @@ export function ProductCard({ product, className = '' }) {
             {soldOut ? <Badge tone="white">Sold out</Badge> : isLowStock(product) ? <Badge tone="white">Only {product.stock} left</Badge> : null}
           </div>
         </div>
-        <div className="mt-3 space-y-1 px-0.5">
-          <h3 className="line-clamp-2 text-[0.95rem] font-medium leading-snug group-hover:underline">{product.name}</h3>
-          {product.ratingCount > 0 && <div><Stars value={product.ratingAvg} size="size-3.5" count={product.ratingCount} /></div>}
-          <div><Price value={range.min} compareAt={product.compareAtPrice} from={range.max > range.min} /></div>
-          {product.sellerName && <p className="text-xs text-muted">by {product.sellerName}</p>}
-          <div className="flex flex-wrap gap-1.5 pt-1">
-            {product.customizable && <Badge tone="accent">Customizable</Badge>}
-            {dispatchLabel(product) && <Badge tone="sage">{dispatchLabel(product)}</Badge>}
+        <div className="mt-3.5 px-0.5">
+          <h3 className="display line-clamp-2 text-[1.08rem] leading-snug decoration-1 underline-offset-4 group-hover:underline">{product.name}</h3>
+          {facts.length > 0 && <p className="mt-1 text-[0.8rem] text-muted">{facts.join(' · ')}</p>}
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Price value={range.min} compareAt={product.compareAtPrice} from={range.max > range.min} />
+            {product.ratingCount > 0 && <Stars value={product.ratingAvg} size="size-3" count={product.ratingCount} />}
           </div>
         </div>
       </Link>

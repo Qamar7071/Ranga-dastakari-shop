@@ -16,7 +16,7 @@ import { SORTS, DISPATCH, RATINGS, readFilters, applyFilters, activeFilterCount 
 
 const PAGE = 24
 
-/** The marketplace: filter panel (a drawer on phones), sort, result count, grid and "show more". */
+/** The shop: filter panel (a drawer on phones), sort, result count, grid and "show more". */
 export default function MarketplacePage() {
   const [params, setParams] = useSearchParams()
   const { products, categories, loading, error, reload } = useCatalog()
@@ -26,7 +26,7 @@ export default function MarketplacePage() {
 
   const filters = useMemo(() => readFilters(params), [params])
   const category = categories.find((c) => c.slug === filters.category)
-  useDocumentTitle(category ? category.name : filters.q ? `Search: ${filters.q}` : 'Marketplace')
+  useDocumentTitle(category ? category.name : filters.q ? `Search: ${filters.q}` : 'Shop')
 
   const results = useMemo(() => applyFilters(products, filters, { pricing, categoryId: category?.id }), [products, filters, pricing, category])
   const categoryCounts = useMemo(() => {
@@ -62,19 +62,28 @@ export default function MarketplacePage() {
     filters.custom && { key: 'custom', label: 'Customizable', clear: { custom: '' } },
   ].filter(Boolean)
 
-  const title = category ? category.name : filters.q ? `Results for “${filters.q}”` : 'Marketplace'
+  const title = category ? category.name : filters.q ? `Results for “${filters.q}”` : 'Shop'
   const panel = <FilterPanel filters={filters} categories={categories} categoryCounts={categoryCounts} update={update} clear={clear} activeCount={activeCount} />
 
   return (
     <div className="container-x pb-20 pt-6">
-      <Breadcrumbs items={[{ label: 'Home', to: '/' }, ...(category ? [{ label: 'Marketplace', to: '/shop' }, { label: category.name }] : [{ label: 'Marketplace' }])]} />
+      <Breadcrumbs items={[{ label: 'Home', to: '/' }, ...(category ? [{ label: 'Shop', to: '/shop' }, { label: category.name }] : [{ label: 'Shop' }])]} />
 
       <header className="mb-6 mt-4">
         <h1 className="display text-[2.25rem] sm:text-h1">{title}</h1>
         <p className="mt-1 text-muted">
-          {category ? `Handmade ${category.name.toLowerCase()} from crochet artists.` : 'Handmade crochet from independent artists. Many pieces can be customized.'}
+          {category ? `Handmade ${category.name.toLowerCase()}, made with love.` : 'Handmade crochet, made with love. Many pieces can be customized.'}
         </p>
       </header>
+
+      {categories.length > 0 && (
+        <nav aria-label="Collections" className="scrollbar-none -mx-5 mb-8 flex gap-2.5 overflow-x-auto px-5 pb-1 md:-mx-8 md:px-8">
+          <CollectionChip label="All" active={!filters.category} onClick={() => update({ category: '' })} />
+          {categories.map((c) => (
+            <CollectionChip key={c.id} label={c.name} image={c.image} active={filters.category === c.slug} onClick={() => update({ category: c.slug })} />
+          ))}
+        </nav>
+      )}
 
       <div className="grid gap-10 lg:grid-cols-[240px_minmax(0,1fr)]">
         <aside className="hidden lg:block" aria-label="Filters">
@@ -119,7 +128,7 @@ export default function MarketplacePage() {
                 action={<Button variant="secondary" onClick={() => setParams(new URLSearchParams(), { replace: true })}>Clear all filters</Button>}
               />
             ) : (
-              <EmptyState icon={Store} title="No products yet" description="Products appear here as soon as artists list them." />
+              <EmptyState icon={Store} title="No products yet" description="Products appear here as soon as they are added." />
             )
           ) : (
             <>
@@ -144,5 +153,20 @@ export default function MarketplacePage() {
         {panel}
       </Drawer>
     </div>
+  )
+}
+
+/** A collection shortcut with a small round photo, like the chips above an image search. */
+function CollectionChip({ label, image, active, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`flex shrink-0 items-center gap-2.5 rounded-full border py-1 text-sm font-medium transition-colors ${image ? 'pl-1 pr-4' : 'px-5'} ${active ? 'border-chocolate bg-chocolate text-ivory' : 'border-line bg-white hover:border-chocolate/40'}`}
+    >
+      {image && <img src={image} alt="" loading="lazy" className="size-8 rounded-full object-cover" />}
+      <span className="whitespace-nowrap">{label}</span>
+    </button>
   )
 }

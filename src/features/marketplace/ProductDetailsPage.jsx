@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
-import { ShoppingBag, Sparkles, Truck, Banknote, MapPin, Store, MessageSquareText } from 'lucide-react'
+import { useParams } from 'react-router-dom'
+import { ShoppingBag, Sparkles, Truck, Banknote, MessageSquareText } from 'lucide-react'
 import { ColorSwatches, SizeSelector } from '../../components/products/OptionPickers'
 import { WishlistButton } from '../../components/products/WishlistButton'
 import { ReviewList, ReviewSummary } from '../../components/products/ReviewList'
@@ -23,14 +23,12 @@ import { listApprovedReviews } from '../../services/reviewService'
 import { estimatePrice, estimateDelivery } from '../../utils/pricing'
 import { defaultSizeId, colorImageIndex, isLowStock, canBuy, productImage } from '../../utils/product'
 import { formatPrice, formatRange, plural } from '../../utils/format'
-import { ArtistAvatar } from '../artists/ArtistAvatar'
-import { shopRating, productsOf } from '../artists/artistStats'
 import { ProductGallery } from './ProductGallery'
 import { Shelf } from './Shelf'
 import { dispatchLabel } from './ProductCard'
 
 /**
- * Product page. Reads from the live catalog, so a seller's change to price, photos, text
+ * Product page. Reads from the live catalog, so the owner's change to price, photos, text
  * or availability shows here at once. Hidden or removed products show a not-found state.
  */
 export default function ProductDetailsPage() {
@@ -45,8 +43,8 @@ export default function ProductDetailsPage() {
         <EmptyState
           icon={ShoppingBag}
           title="We couldn't find that piece"
-          description="It may have been sold out, hidden by its maker or removed."
-          action={<Button to="/shop">Browse the marketplace</Button>}
+          description="It may have been sold out, hidden or removed."
+          action={<Button to="/shop">Browse the shop</Button>}
         />
       </div>
     )
@@ -56,8 +54,8 @@ export default function ProductDetailsPage() {
 
 function ProductView({ product }) {
   useDocumentTitle(product.name)
-  const { pricing, store } = useSettings()
-  const { products, categories, getArtist } = useCatalog()
+  const { pricing } = useSettings()
+  const { products, categories } = useCatalog()
   const { add } = useBag()
   const { toast } = useToast()
   const { ids: recentIds, add: addRecent } = useRecentlyViewed()
@@ -69,14 +67,13 @@ function ProductView({ product }) {
 
   useEffect(() => { addRecent(product.id) }, [product.id, addRecent])
 
-  // Keep choices valid if the seller edits sizes or colours while this page is open.
+  // Keep choices valid if the owner edits sizes or colours while this page is open.
   useEffect(() => {
     if (sizeId && !product.sizes?.some((s) => s.id === sizeId)) setSizeId(defaultSizeId(product))
     if (color && !product.colors?.some((c) => c.name === color)) setColor(product.colors?.[0]?.name || '')
   }, [product, sizeId, color])
 
   const category = categories.find((c) => c.id === product.categoryId)
-  const artist = product.ownerId ? getArtist(product.ownerId) : null
   const stockMax = product.availability === 'in_stock' && typeof product.stock === 'number' ? product.stock : product.maxQty || 20
   const maxQty = Math.max(1, Math.min(product.maxQty || 20, stockMax))
   const est = estimatePrice(product, { sizeId, colors: color ? [color] : [], qty }, pricing)
@@ -90,10 +87,9 @@ function ProductView({ product }) {
   }
   const colorHasPhoto = colorImageIndex(product, color) !== null || product.colors?.[0]?.name === color
 
-  const fromArtist = useMemo(() => (artist ? productsOf(products, artist.id).filter((p) => p.id !== product.id) : []), [products, artist, product.id])
   const related = useMemo(
-    () => products.filter((p) => p.categoryId === product.categoryId && p.id !== product.id && (!artist || p.ownerId !== artist.id)).slice(0, 10),
-    [products, product, artist],
+    () => products.filter((p) => p.categoryId === product.categoryId && p.id !== product.id).slice(0, 10),
+    [products, product],
   )
   const recent = useMemo(() => recentIds.filter((id) => id !== product.id).map((id) => products.find((p) => p.id === id)).filter(Boolean), [recentIds, products, product.id])
 
@@ -121,7 +117,7 @@ function ProductView({ product }) {
       <div className="container-x pt-6">
         <Breadcrumbs
           items={[
-            { label: 'Marketplace', to: '/shop' },
+            { label: 'Shop', to: '/shop' },
             ...(category ? [{ label: category.name, to: `/shop?category=${category.slug}` }] : []),
             { label: product.name },
           ]}
@@ -141,10 +137,6 @@ function ProductView({ product }) {
             {product.customizable && <Badge tone="accent" icon={Sparkles}>Customizable</Badge>}
           </div>
           <h1 className="display mt-3 text-[2rem] leading-tight sm:text-h1">{product.name}</h1>
-          <p className="mt-2 text-sm text-muted">
-            {artist ? <>by <Link to={`/artists/${artist.id}`} className="font-semibold text-terracotta-dark hover:underline">{artist.displayName}</Link></> : `Sold by ${store.name}`}
-            {artist?.city && <> · {artist.city}</>}
-          </p>
           {product.ratingCount > 0 && (
             <a href="#reviews" className="mt-3 inline-flex items-center gap-2 text-sm hover:underline">
               <Stars value={product.ratingAvg} size="size-4" />
@@ -245,8 +237,6 @@ function ProductView({ product }) {
               { title: 'Care', open: false, content: <CareCard product={product} /> },
             ]}
           />
-
-          <SellerCard artist={artist} products={artist ? productsOf(products, artist.id) : []} storeName={store.name} />
         </div>
       </div>
 
@@ -265,51 +255,11 @@ function ProductView({ product }) {
       </section>
 
       <div className="space-y-16 pb-16">
-        {artist && fromArtist.length > 0 && (
-          <Shelf id="more-artist" title={`More from ${artist.displayName}`} products={fromArtist.slice(0, 10)} seeAllTo={`/artists/${artist.id}`} />
-        )}
         {related.length > 0 && (
-          <Shelf id="related" title="You may also like" description={category ? `More ${category.name.toLowerCase()} from other makers` : undefined} products={related} seeAllTo={category ? `/shop?category=${category.slug}` : '/shop'} />
+          <Shelf id="related" title="You may also like" description={category ? `More ${category.name.toLowerCase()}` : undefined} products={related} seeAllTo={category ? `/shop?category=${category.slug}` : '/shop'} />
         )}
         {recent.length > 0 && <Shelf id="recent" title="Recently viewed" products={recent.slice(0, 10)} />}
       </div>
     </div>
   )
 }
-
-function SellerCard({ artist, products, storeName }) {
-  if (!artist) {
-    return (
-      <div className="mt-8 flex items-center gap-4 rounded-[var(--radius-card)] bg-cream/60 p-5">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-terracotta-deep" aria-hidden><Store className="size-5" /></span>
-        <div className="text-sm">
-          <p className="font-semibold">Sold by {storeName}</p>
-          <p className="text-muted">Listed and packed by the {storeName} team.</p>
-        </div>
-      </div>
-    )
-  }
-  const rating = shopRating(products)
-  return (
-    <section aria-label="About the maker" className="mt-8 rounded-[var(--radius-card)] bg-cream/60 p-5 sm:p-6">
-      <div className="flex items-center gap-4">
-        <ArtistAvatar artist={artist} className="size-14 text-lg" />
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">The maker</p>
-          <p className="truncate text-lg font-semibold">{artist.displayName}</p>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted">
-            {artist.city && <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" aria-hidden />{artist.city}</span>}
-            <span>{plural(products.length, 'piece')}</span>
-            {rating.count > 0 && <span className="inline-flex items-center gap-1"><Stars value={rating.avg} size="size-3.5" /> {rating.avg.toFixed(1)}</span>}
-          </p>
-        </div>
-      </div>
-      {artist.bio && <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-chocolate/80">{artist.bio}</p>}
-      <div className="mt-4 flex items-center gap-3">
-        <Button to={`/artists/${artist.id}`} variant="secondary" size="sm">Visit shop</Button>
-        {artist.isDemo && <SampleBadge />}
-      </div>
-    </section>
-  )
-}
-

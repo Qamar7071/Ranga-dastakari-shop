@@ -30,7 +30,7 @@ export default function Products() {
 
   const products = useMemo(() => {
     const term = q.trim().toLowerCase()
-    return (data || []).filter((p) => !term || `${p.name} ${p.categoryName} ${p.slug} ${p.sellerName || ''}`.toLowerCase().includes(term)).sort((a, b) => a.name.localeCompare(b.name))
+    return (data || []).filter((p) => !term || `${p.name} ${p.categoryName} ${p.slug}`.toLowerCase().includes(term)).sort((a, b) => a.name.localeCompare(b.name))
   }, [data, q])
   const demoCount = (data || []).filter((p) => p.isDemo).length
 
@@ -71,7 +71,7 @@ export default function Products() {
     <div>
       <AdminHeader
         title="Products"
-        description="Every product in the marketplace: the store's own and those listed by sellers. Products marked Sample are demo data, not real inventory."
+        description="Every product in your shop. Products marked Sample are demo data, not real inventory."
         actions={
           <>
             {demoCount > 0 && <Button variant="outline" size="sm" icon={Eraser} onClick={() => setDemoConfirm(true)}>Remove demo data ({demoCount})</Button>}
@@ -93,7 +93,7 @@ export default function Products() {
                   <span className="block truncate font-semibold">{p.name}</span>
                   <span className="block text-sm">
                     <span className="font-semibold">{formatPrice(priceRange(p, pricing).min)}</span>
-                    <span className="text-muted"> · {p.ownerId ? p.sellerName : 'Store'} · {AVAILABILITY[p.availability]?.label}{p.availability === 'in_stock' && p.stock != null ? ` (${p.stock})` : ''}</span>
+                    <span className="text-muted"> · {AVAILABILITY[p.availability]?.label}{p.availability === 'in_stock' && p.stock != null ? ` (${p.stock})` : ''}</span>
                   </span>
                   <span className="flex flex-wrap gap-1.5 pt-1">
                     <Badge tone={p.status === 'active' ? 'sage' : 'muted'}>{p.status === 'active' ? 'Active' : 'Draft'}</Badge>
@@ -111,7 +111,7 @@ export default function Products() {
         )}
       </ul>
       <div className="max-md:hidden">
-      <Table head={['Product', 'Seller', 'Category', 'Price', 'Availability', 'Status', '']} empty={products.length === 0 && <EmptyState className="m-4 border-0" title="No products" description="Create your first product." action={<Button to="/admin/products/new" icon={Plus}>New product</Button>} />}>
+      <Table head={['Product', 'Category', 'Price', 'Availability', 'Status', '']} empty={products.length === 0 && <EmptyState className="m-4 border-0" title="No products" description="Create your first product." action={<Button to="/admin/products/new" icon={Plus}>New product</Button>} />}>
         {products.map((p) => (
           <tr key={p.id} className="hover:bg-cream/60">
             <td className="px-4 py-3">
@@ -123,7 +123,6 @@ export default function Products() {
                 </span>
               </Link>
             </td>
-            <td className="px-4 py-3">{p.ownerId ? p.sellerName || 'Seller' : <span className="text-muted">Store</span>}</td>
             <td className="px-4 py-3 text-muted">{p.categoryName}</td>
             <td className="px-4 py-3"><span className="font-semibold">{formatPrice(priceRange(p, pricing).min)}</span><span className="block text-xs muted">base {formatPrice(p.basePrice)}</span></td>
             <td className={`px-4 py-3 ${isLowStock(p) ? 'font-semibold text-terracotta-dark' : ''}`}>{AVAILABILITY[p.availability]?.label}{p.availability === 'in_stock' && p.stock != null ? ` (${p.stock})` : ''}</td>
@@ -139,7 +138,7 @@ export default function Products() {
       </Table>
       </div>
       <ConfirmDialog open={!!toDelete} onClose={() => setToDelete(null)} onConfirm={remove} loading={busy} title="Delete product?" message={`“${toDelete?.name}” and its uploaded images will be permanently deleted. Past orders keep their own copy of the details.`} confirmLabel="Delete" />
-      <ConfirmDialog open={demoConfirm} onClose={() => setDemoConfirm(false)} onConfirm={removeDemo} loading={busy} title="Remove all demo data?" message="This deletes every sample product, sample review, sample coupon and sample shop. Real sellers, your own products, categories and orders are not touched." confirmLabel="Remove demo data" />
+      <ConfirmDialog open={demoConfirm} onClose={() => setDemoConfirm(false)} onConfirm={removeDemo} loading={busy} title="Remove all demo data?" message="This deletes every sample product, sample review and sample coupon. Your own products, categories and orders are not touched." confirmLabel="Remove demo data" />
     </div>
   )
 }

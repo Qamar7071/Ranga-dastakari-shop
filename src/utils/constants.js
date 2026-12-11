@@ -15,8 +15,8 @@ export const DEFAULT_OCCASIONS = [
 
 export const DEFAULT_SETTINGS = {
   store: {
-    name: 'CROCHÉA',
-    tagline: 'Imagine it. Draw it. Customize it. Crochet it.',
+    name: 'Rang-o-Dastakari',
+    tagline: 'Handmade with love, designed by you.',
     whatsapp: '',
     email: '',
     phone: '',

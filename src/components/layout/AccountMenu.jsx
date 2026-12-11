@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { User, LayoutDashboard, Store, ShieldCheck, LogOut, ExternalLink } from 'lucide-react'
+import { User, LayoutDashboard, ShieldCheck, LogOut, ExternalLink } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Button, IconButton } from '../ui/Button'
 import { useAuth } from '../../context/AuthContext'
@@ -12,7 +12,7 @@ import { initials } from '../../utils/format'
  * variant "icon" (site header) or "avatar" (dashboards, with initials and a link back to the site).
  */
 export function AccountMenu({ variant = 'icon', className = '' }) {
-  const { user, isAdmin, isSeller, displayName } = useAuth()
+  const { user, isAdmin, displayName } = useAuth()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   const location = useLocation()
@@ -36,10 +36,9 @@ export function AccountMenu({ variant = 'icon', className = '' }) {
   }
 
   const items = [
-    { to: '/account', label: isSeller ? 'Buyer dashboard' : 'My dashboard', icon: LayoutDashboard },
-    isSeller && { to: '/seller', label: 'Seller dashboard', icon: Store },
+    { to: '/account', label: 'My dashboard', icon: LayoutDashboard },
     isAdmin && { to: '/admin', label: 'Admin', icon: ShieldCheck },
-    variant === 'avatar' && { to: '/', label: 'View marketplace', icon: ExternalLink },
+    variant === 'avatar' && { to: '/', label: 'View shop', icon: ExternalLink },
   ].filter(Boolean)
 
   const signOut = async () => {

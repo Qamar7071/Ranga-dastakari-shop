@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-/** A ball of yarn with a loose end: the CROCHÉA mark. */
+/** A ball of yarn with a loose end: the Rang-o-Dastakari mark. */
 export function YarnMark({ className = 'size-8', light = false }) {
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden>
@@ -17,13 +17,15 @@ export function YarnMark({ className = 'size-8', light = false }) {
   )
 }
 
-export function Logo({ light = false, className = '', compact = false }) {
+export function Logo({ light = false, className = '', compact = false, small = false }) {
+  // small: for narrow places such as the dashboard sidebar, where the full name must still fit.
+  const textSize = small ? 'text-[1.05rem]' : 'text-[0.95rem] min-[360px]:text-[1.2rem] sm:text-[1.35rem]'
   return (
-    <Link to="/" className={`group inline-flex items-center gap-2 ${className}`} aria-label="CROCHÉA home">
+    <Link to="/" className={`group inline-flex items-center gap-2 ${className}`} aria-label="Rang-o-Dastakari home">
       <YarnMark light={light} className="size-8 shrink-0 transition-transform duration-500 group-hover:rotate-[-12deg]" />
       {!compact && (
-        <span className={`font-display text-[1.45rem] font-semibold leading-none tracking-[0.04em] ${light ? 'text-ivory' : 'text-chocolate'}`}>
-          CROCH<span className={light ? 'text-[#E9B7A3]' : 'text-terracotta-dark'}>É</span>A
+        <span className={`whitespace-nowrap font-display ${textSize} font-semibold leading-none tracking-[0.01em] ${light ? 'text-ivory' : 'text-chocolate'}`}>
+          Rang<span className={light ? 'text-[#E9B7A3]' : 'text-terracotta-dark'}>-o-</span>Dastakari
         </span>
       )}
     </Link>
