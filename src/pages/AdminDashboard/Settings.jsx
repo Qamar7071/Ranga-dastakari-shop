@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Plus, Trash2, Save } from 'lucide-react'
+import { Plus, Trash2, Save, Mail } from 'lucide-react'
 import { AdminHeader, Panel } from '../../components/admin/AdminUI'
 import { Button } from '../../components/ui/Button'
 import { Input, Textarea, Select } from '../../components/ui/Field'
@@ -11,6 +11,7 @@ import { useCatalog } from '../../context/CatalogContext'
 import { useToast } from '../../context/ToastContext'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { saveSettings } from '../../services/settingsService'
+import { sendTestOrderAlert } from '../../services/orderAlertService'
 import { estimatePrice } from '../../utils/pricing'
 import { formatPrice } from '../../utils/format'
 import { normalizePhone } from '../../utils/whatsapp'
@@ -309,6 +310,49 @@ function OccasionsForm({ occasions, savedIds }) {
   )
 }
 
+const ALERT_MESSAGES = {
+  'not-configured': 'Email alerts are not set up yet. Add RESEND_API_KEY and ORDER_ALERT_EMAIL in Vercel (see the steps above), then redeploy.',
+  'email-failed': 'The email service refused the message.',
+  'not-owner': 'Only the owner account can send a test email.',
+  'signed-out': 'Please log in again and try once more.',
+  'no-server': 'The alert service was not found. It works on the live Vercel site, not on a local copy.',
+  local: 'This is the local test copy. Test emails work on the live site.',
+  network: 'Could not reach the website. Check your internet and try again.',
+}
+
+/** Owner: how new-order emails are set up, and a button that sends a real test email. */
+function OrderAlerts() {
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState(null)
+  const test = async () => {
+    setBusy(true)
+    setResult(await sendTestOrderAlert())
+    setBusy(false)
+  }
+  return (
+    <Panel title="Email me when an order arrives">
+      <div className="max-w-2xl space-y-4 text-sm">
+        <p className="text-muted">
+          Each new order is emailed to you with the customer, items, estimated total and a link to open it. Turn on notifications
+          for your email app (for example Gmail) on your phone to get an alert the moment it arrives.
+        </p>
+        <ol className="list-decimal space-y-1.5 pl-5">
+          <li>Create a free account at resend.com with the email address that should receive the alerts.</li>
+          <li>In Resend, open API Keys and create a key.</li>
+          <li>In Vercel, open your project, then Settings, Environment Variables. Add <code className="rounded bg-cream px-1">RESEND_API_KEY</code> (the key, marked Sensitive) and <code className="rounded bg-cream px-1">ORDER_ALERT_EMAIL</code> (that same email address).</li>
+          <li>Redeploy the site, then press the button below.</li>
+        </ol>
+        <Button variant="secondary" icon={Mail} loading={busy} onClick={test}>Send a test email</Button>
+        {result && (
+          result.ok
+            ? <Notice tone="success">Test email sent. Check your inbox, and the spam folder the first time (mark it “Not spam”).</Notice>
+            : <Notice tone="warn">{ALERT_MESSAGES[result.reason] || 'The test email could not be sent.'}{result.detail ? ` (${result.detail})` : ''}</Notice>
+        )}
+      </div>
+    </Panel>
+  )
+}
+
 export default function Settings() {
   useDocumentTitle('Settings')
   const { store, pricing, occasions, loading } = useSettings()
@@ -316,11 +360,12 @@ export default function Settings() {
   if (loading) return <PageLoader />
   return (
     <div>
-      <AdminHeader title="Settings" description="Store details, pricing rules and occasions. Changes go live as soon as you save." />
-      <Tabs className="mb-6" value={tab} onChange={setTab} tabs={[{ id: 'store', label: 'Store' }, { id: 'pricing', label: 'Pricing rules' }, { id: 'occasions', label: 'Occasions' }]} />
+      <AdminHeader title="Settings" description="Store details, pricing rules, occasions and order alerts. Changes go live as soon as you save." />
+      <Tabs className="mb-6" value={tab} onChange={setTab} tabs={[{ id: 'store', label: 'Store' }, { id: 'pricing', label: 'Pricing rules' }, { id: 'occasions', label: 'Occasions' }, { id: 'alerts', label: 'Order alerts' }]} />
       {tab === 'store' && <StoreForm store={store} />}
       {tab === 'pricing' && <PricingForm pricing={pricing} />}
       {tab === 'occasions' && <OccasionsForm occasions={occasions} savedIds={new Set(occasions.map((o) => o.id))} />}
+      {tab === 'alerts' && <OrderAlerts />}
     </div>
   )
 }

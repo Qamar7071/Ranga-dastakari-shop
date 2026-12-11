@@ -23,6 +23,7 @@ import { makeOrderCode } from '../../utils/slug'
 import { dataUrlToBlob } from '../../utils/imageCompress'
 import { PROVINCES } from '../../utils/constants'
 import { newOrderId, createOrder } from '../../services/orderService'
+import { notifyOwnerOfOrder } from '../../services/orderAlertService'
 import { uploadImage } from '../../services/storageService'
 import { updateUserProfile } from '../../services/userService'
 
@@ -187,6 +188,7 @@ export default function Checkout() {
         payment: { method: payment, status: 'unpaid' },
       }
       await createOrder(orderId, order)
+      notifyOwnerOfOrder(orderId) // email to the owner; never blocks or fails the order
       if (saveProfile) {
         updateUserProfile(
           user.uid,

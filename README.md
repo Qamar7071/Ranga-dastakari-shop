@@ -265,14 +265,15 @@ Windows asks whether to allow Node.js or Java on the network, choose **Private n
 npm test
 ```
 
-This runs 23 unit tests for the price estimator (including the worked example that comes to Rs
-6,730), coupons, delivery fees, WhatsApp links, the order status rules and analytics.
+This runs 49 unit tests: the price estimator (including the worked example that comes to Rs
+6,730), coupons, delivery fees, WhatsApp links, the order status rules, analytics, the shop filters,
+and the new-order email function (`tests/api`).
 
 ```bash
 npm run test:rules
 ```
 
-This runs 29 Firestore and Storage security-rule tests. It starts its own emulators, so **stop
+This runs 36 Firestore and Storage security-rule tests. It starts its own emulators, so **stop
 `npm run emulators` first**. The tests clear the emulator database, so never point them at the
 emulators that hold your dev data.
 
@@ -388,8 +389,33 @@ the dashboard.
    (for example `rang-o-dastakari.vercel.app`) and any custom domain. Password-reset emails and
    logins need this.
 
-`vercel.json` already sends every route to the app (so links like `/shop` work on refresh) and
-caches built files for a long time.
+`vercel.json` already sends every route except `/api/…` to the app (so links like `/shop` work on
+refresh) and caches built files for a long time.
+
+### Order email alerts (optional)
+
+The owner can get an email the moment an order is placed, with the customer, items, estimated total
+and a link to the order. Turn on notifications for the email app (for example Gmail) on your phone
+and it works as a phone alert.
+
+1. Create a free account at https://resend.com **with the email address that should get the alerts**.
+   Until you verify your own domain in Resend, it only delivers to that address, which is all this
+   needs.
+2. In Resend, open **API Keys → Create API key** and copy it.
+3. In Vercel, open **Settings → Environment Variables** and add:
+   - `RESEND_API_KEY`: the key (mark it **Sensitive**; never name it `VITE_…`, which would put it in
+     the website code)
+   - `ORDER_ALERT_EMAIL`: the same email address (several can be separated by commas once your
+     domain is verified)
+   - optional `ORDER_ALERT_FROM`, after verifying a domain, for example `Shop <orders@yourdomain.com>`
+4. **Redeploy**, then open **Admin → Settings → Order alerts → Send a test email**.
+
+How it is protected: after an order is placed, the browser calls the Vercel function
+`api/order-alert.js` with the customer's own Firebase sign-in token. The function reads the order
+from Firestore **with that token**, so the security rules decide: only the customer who placed it
+can read it, a fake token is refused, and only an order placed in the last 15 minutes and still
+"Order Received" is announced. The test email works only for the owner account. Code and tests:
+`api/_lib/orderAlert.js`, `tests/api/orderAlert.test.js`.
 
 ---
 
@@ -539,11 +565,11 @@ headings and tinted fills.
   nothing is automated.
 - **No live 3D preview.** The Studio shows the product photo with the chosen options listed beside
   it.
-- **Email notifications** for order updates are not sent. They need a server (for example Firebase
-  Cloud Functions with an email service). Customers see updates live on their order page.
-- **No push notifications.** New orders and messages show in the dashboard (menu badge, tab count,
-  Overview banner) while it is open; the phone does not buzz when the dashboard is closed. That
-  needs Firebase Cloud Messaging plus a Cloud Function.
+- **Customers get no emails** about order updates; they see them live on their order page. The
+  owner does get an email for each new order once **Order email alerts** are set up.
+- **No push notifications from the site itself.** New orders and messages show in the dashboard
+  (menu badge, tab count, Overview banner) while it is open; for a phone alert when it is closed,
+  use the new-order email with your email app's notifications. New chat messages are not emailed.
 - **Order messages are text only.** No photo attachments in the chat; customers attach a
   reference photo when they design the order, and anything else can go on WhatsApp.
 - **Firebase App Check** is not configured. It is recommended once the site is live (Firebase

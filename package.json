@@ -15,7 +15,7 @@
     "seed:emulator": "node scripts/seed.mjs --emulator",
     "seed": "node scripts/seed.mjs",
     "set-admin": "node scripts/set-admin.mjs",
-    "test": "vitest run src",
+    "test": "vitest run src tests/api",
     "test:rules": "firebase emulators:exec --project demo-rang-o-dastakari --only auth,firestore,storage \"vitest run --config vitest.rules.config.js\"",
     "deploy:rules": "firebase deploy --only firestore:rules,firestore:indexes,storage",
     "deploy:firestore": "firebase deploy --only firestore:rules,firestore:indexes"

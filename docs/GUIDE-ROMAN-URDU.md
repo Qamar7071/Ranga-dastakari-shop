@@ -202,6 +202,28 @@ tabdeeli shop par **foran** nazar aati hai, page reload kiye baghair.
 **Settings → Store**: WhatsApp number (har WhatsApp button isi par jaata hai), email, phone, pata,
 delivery fee, free delivery ki had, aur upar wali announcement line.
 
+### Naye order par email alert (phone par notification)
+Har naye order par owner ko email aati hai: customer ka naam, phone, cheezein, andaazan qeemat aur
+order kholne ka link. Phone par Gmail app ki notifications ON hon to order aate hi phone bajta hai.
+Yeh sirf **live website** (Vercel) par chalta hai, local copy par nahi.
+
+1. **https://resend.com** par free account banayein, **usi email se jis par alert chahiye**
+   (misal aap ka Gmail).
+2. Resend mein **API Keys → Create API key** → key copy karein. Yeh key kisi ko na dein, chat mein
+   bhi na bhejein.
+3. **Vercel → aap ka project → Settings → Environment Variables** mein do nayi lines:
+   - `RESEND_API_KEY` = woh key (**Sensitive** chunein)
+   - `ORDER_ALERT_EMAIL` = wahi email jis se Resend account banaya
+   **Save** karein.
+4. **Deployments → sab se upar wale deploy par ⋯ → Redeploy**.
+5. Website par **Admin → Settings → Order alerts → Send a test email** dabayein. Email pehli
+   dafa spam mein ja sakti hai: wahan **"Not spam"** dabayein.
+6. Phone par Gmail app mein notifications ON rakhein.
+
+Mehfooz kaise hai: email sirf asli, abhi abhi diye gaye order par jaati hai. Website order ko
+customer ke apne login se Firebase mein check karti hai, is liye koi bahar wala naqli order ka
+alert nahi bhej sakta. Test email sirf owner account se jaati hai.
+
 ---
 
 ## 6. Website live karna (har device, har jagah se)
