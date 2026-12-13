@@ -74,7 +74,7 @@ export default function Products() {
         description="Every product in your shop. Products marked Sample are demo data, not real inventory."
         actions={
           <>
-            {demoCount > 0 && <Button variant="outline" size="sm" icon={Eraser} onClick={() => setDemoConfirm(true)}>Remove demo data ({demoCount})</Button>}
+            {demoCount > 0 && <Button variant="secondary" size="sm" icon={Eraser} onClick={() => setDemoConfirm(true)}>Remove demo data ({demoCount})</Button>}
             <Button to="/admin/products/new" icon={Plus} size="sm">New product</Button>
           </>
         }
@@ -97,13 +97,13 @@ export default function Products() {
                   </span>
                   <span className="flex flex-wrap gap-1.5 pt-1">
                     <Badge tone={p.status === 'active' ? 'sage' : 'muted'}>{p.status === 'active' ? 'Active' : 'Draft'}</Badge>
-                    {p.isDemo && <SampleBadge className="!bg-beige" />}
-                    {isLowStock(p) && <Badge tone="rose">Low stock</Badge>}
+                    {p.isDemo && <SampleBadge className="!bg-cream" />}
+                    {isLowStock(p) && <Badge tone="accent">Low stock</Badge>}
                   </span>
                 </span>
               </Link>
               <div className="flex shrink-0 flex-col gap-1">
-                <Link to={`/admin/products/${p.id}`} className="rounded-full p-2.5 hover:bg-beige" aria-label={`Edit ${p.name}`}><Pencil className="size-4" /></Link>
+                <Link to={`/admin/products/${p.id}`} className="rounded-full p-2.5 hover:bg-cream" aria-label={`Edit ${p.name}`}><Pencil className="size-4" /></Link>
                 <button type="button" onClick={() => setToDelete(p)} className="rounded-full p-2.5 text-danger hover:bg-[#F6DCD6]" aria-label={`Delete ${p.name}`}><Trash2 className="size-4" /></button>
               </div>
             </li>
@@ -119,7 +119,7 @@ export default function Products() {
                 <img src={productImage(p)} alt="" className="size-12 rounded-xl object-cover" />
                 <span className="min-w-0">
                   <span className="block font-semibold hover:underline">{p.name}</span>
-                  <span className="flex gap-1.5 pt-0.5">{p.isDemo && <SampleBadge className="!bg-beige" />}{p.featured && <Badge tone="rose">Featured</Badge>}{p.customizable && <Badge>Custom</Badge>}</span>
+                  <span className="flex gap-1.5 pt-0.5">{p.isDemo && <SampleBadge className="!bg-cream" />}{p.featured && <Badge tone="accent">Featured</Badge>}{p.customizable && <Badge>Custom</Badge>}</span>
                 </span>
               </Link>
             </td>
@@ -129,7 +129,7 @@ export default function Products() {
             <td className="px-4 py-3"><Badge tone={p.status === 'active' ? 'green' : 'muted'}>{p.status === 'active' ? 'Live' : 'Draft'}</Badge></td>
             <td className="px-4 py-3">
               <div className="flex justify-end gap-1">
-                <Link to={`/admin/products/${p.id}`} className="rounded-full p-2 hover:bg-beige" aria-label={`Edit ${p.name}`}><Pencil className="size-4" /></Link>
+                <Link to={`/admin/products/${p.id}`} className="rounded-full p-2 hover:bg-cream" aria-label={`Edit ${p.name}`}><Pencil className="size-4" /></Link>
                 <button type="button" onClick={() => setToDelete(p)} className="rounded-full p-2 text-danger hover:bg-[#F6DCD6]" aria-label={`Delete ${p.name}`}><Trash2 className="size-4" /></button>
               </div>
             </td>
@@ -138,7 +138,7 @@ export default function Products() {
       </Table>
       </div>
       <ConfirmDialog open={!!toDelete} onClose={() => setToDelete(null)} onConfirm={remove} loading={busy} title="Delete product?" message={`“${toDelete?.name}” and its uploaded images will be permanently deleted. Past orders keep their own copy of the details.`} confirmLabel="Delete" />
-      <ConfirmDialog open={demoConfirm} onClose={() => setDemoConfirm(false)} onConfirm={removeDemo} loading={busy} title="Remove all demo data?" message="This deletes every sample product, sample review and sample coupon. Your own products, categories and orders are not touched." confirmLabel="Remove demo data" />
+      <ConfirmDialog open={demoConfirm} onClose={() => setDemoConfirm(false)} onConfirm={removeDemo} loading={busy} title="Remove all demo data?" message="This deletes every sample product, sample review and sample coupon, and takes the sample photos off the sample categories. Your own products, categories and orders are not touched." confirmLabel="Remove demo data" />
     </div>
   )
 }

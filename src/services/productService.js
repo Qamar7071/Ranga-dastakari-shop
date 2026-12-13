@@ -64,7 +64,11 @@ export async function deleteProduct(product) {
   await Promise.all((product.images || []).map((img) => deleteFile(img.path)))
 }
 
-/** Removes every document flagged isDemo (products, reviews, coupons). */
+/**
+ * Removes every document flagged isDemo (products, reviews, coupons). Sample categories stay,
+ * because the owner's products may use them, but lose their sample photo: the shop then shows a
+ * photo of one of the owner's own products in that category instead.
+ */
 export async function deleteDemoData() {
   let removed = 0
   for (const name of ['products', 'reviews', 'coupons']) {
@@ -76,5 +80,9 @@ export async function deleteDemoData() {
     }
     removed += snap.size
   }
+  const cats = await getDocs(query(collection(db, 'categories'), where('isDemo', '==', true)))
+  const batch = writeBatch(db)
+  cats.docs.filter((d) => String(d.data().image || '').startsWith('/demo/')).forEach((d) => batch.update(d.ref, { image: '' }))
+  await batch.commit()
   return removed
 }

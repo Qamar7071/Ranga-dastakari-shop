@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/Button'
 import { Input, Toggle } from '../../components/ui/Field'
 import { Modal, ConfirmDialog } from '../../components/ui/Modal'
 import { Badge } from '../../components/ui/Badge'
+import { YarnMark } from '../../components/brand/Logo'
 import { ImageUploader } from '../../components/ui/ImageUploader'
 import { PageLoader, ErrorState, EmptyState } from '../../components/ui/Feedback'
 import { useAsync } from '../../hooks/useAsync'
@@ -121,7 +122,9 @@ export default function Categories() {
           <tr key={c.id} className="hover:bg-cream/60">
             <td className="px-4 py-3">
               <div className="flex items-center gap-3">
-                <img src={c.image || '/demo/cat-blobs.webp'} alt="" className="size-12 rounded-xl object-cover" />
+                {c.image
+                  ? <img src={c.image} alt="" className="size-12 rounded-xl object-cover" />
+                  : <span className="flex size-12 items-center justify-center rounded-xl bg-cream"><YarnMark className="size-6 opacity-60" /></span>}
                 <span className="font-semibold">{c.name}</span>
                 {c.isDemo && <Badge tone="muted">Sample</Badge>}
               </div>
@@ -132,7 +135,7 @@ export default function Categories() {
             <td className="px-4 py-3"><Badge tone={c.active ? 'sage' : 'muted'}>{c.active ? 'Visible' : 'Hidden'}</Badge></td>
             <td className="px-4 py-3">
               <div className="flex justify-end gap-1">
-                <button type="button" onClick={() => setEditing({ ...blank, ...c })} className="rounded-full p-2 hover:bg-beige" aria-label={`Edit ${c.name}`}><Pencil className="size-4" /></button>
+                <button type="button" onClick={() => setEditing({ ...blank, ...c })} className="rounded-full p-2 hover:bg-cream" aria-label={`Edit ${c.name}`}><Pencil className="size-4" /></button>
                 <button type="button"
                   onClick={() => (counts[c.id] ? toast({ title: 'Category in use', description: `Move or delete its ${counts[c.id]} product(s) first.`, tone: 'error' }) : setToDelete(c))}
                   className="rounded-full p-2 text-danger hover:bg-[#F6DCD6]"

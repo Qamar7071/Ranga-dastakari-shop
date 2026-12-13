@@ -127,7 +127,7 @@ export default function Coupons() {
               <td className="px-4 py-3"><Badge tone={st.tone}>{st.label}</Badge></td>
               <td className="px-4 py-3">
                 <div className="flex justify-end gap-1">
-                  <button type="button" onClick={() => setEditing(c)} className="rounded-full p-2 hover:bg-beige" aria-label={`Edit ${c.code}`}><Pencil className="size-4" /></button>
+                  <button type="button" onClick={() => setEditing(c)} className="rounded-full p-2 hover:bg-cream" aria-label={`Edit ${c.code}`}><Pencil className="size-4" /></button>
                   <button type="button" onClick={() => setToDelete(c)} className="rounded-full p-2 text-danger hover:bg-[#F6DCD6]" aria-label={`Delete ${c.code}`}><Trash2 className="size-4" /></button>
                 </div>
               </td>

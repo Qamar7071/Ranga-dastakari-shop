@@ -64,7 +64,7 @@ export function OrderChat({ order, viewer }) {
   return (
     <section className="card-surface p-5 sm:p-6" aria-labelledby={`chat-${order.id}`}>
       <div className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-beige text-ink"><MessageCircle className="size-5" aria-hidden /></span>
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-cream text-chocolate"><MessageCircle className="size-5" aria-hidden /></span>
         <div className="min-w-0">
           <h2 id={`chat-${order.id}`} className="font-semibold">Messages</h2>
           <p className="text-sm muted">
@@ -93,7 +93,7 @@ export function OrderChat({ order, viewer }) {
             const mine = m.sender === viewer
             return (
               <li key={m.id} className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
-                <div className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${mine ? 'rounded-br-md bg-ink text-cream' : 'rounded-bl-md bg-white text-ink shadow-sm'}`}>
+                <div className={`max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${mine ? 'rounded-br-md bg-chocolate text-cream' : 'rounded-bl-md bg-white text-chocolate shadow-sm'}`}>
                   {m.text}
                 </div>
                 <p className="mt-1 px-1 text-[0.72rem] muted">

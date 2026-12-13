@@ -331,5 +331,7 @@ nahi chalta, parhne mein mushkil hota hai, is liye text ke liye usi rang ka gehr
 - **3D preview nahi hai.** Studio product ki asli photo dikhata hai, saath chune hue options likhe hote
   hain.
 - **Sample products** par "Sample" likha hota hai. Yeh asli stock nahi hai; launch se pehle
-  "Remove demo data" se hata dein aur apni photos daalein.
+  "Remove demo data" se hata dein aur apni photos daalein. About, login aur Home ki photos bhi aap ke
+  products se aati hain, is liye demo data hatne ke baad website par sirf aap ki apni photos hongi.
+  Photos kam az kam 1200 px chaudi hon to tez (sharp) dikhti hain.
 - **Apna kaam mehfooz rakhein:** project ko GitHub par rakhein ya zip ki copy sambhaal kar rakhein.

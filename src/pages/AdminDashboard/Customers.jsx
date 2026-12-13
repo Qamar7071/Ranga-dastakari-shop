@@ -44,14 +44,14 @@ export default function Customers() {
 
   return (
     <div>
-      <AdminHeader title="Customers" description="Everyone with an account. Spent counts confirmed and delivered orders." actions={<Button size="sm" variant="outline" icon={Download} onClick={download} disabled={!rows.length}>Export CSV</Button>} />
+      <AdminHeader title="Customers" description="Everyone with an account. Spent counts confirmed and delivered orders." actions={<Button size="sm" variant="secondary" icon={Download} onClick={download} disabled={!rows.length}>Export CSV</Button>} />
       <SearchInput value={q} onChange={setQ} placeholder="Search name, email, phone or city" className="mb-5 max-w-sm" />
       <Table head={['Customer', 'Phone', 'City', 'Orders', 'Spent', 'Last order']} empty={!rows.length && <EmptyState className="m-4 border-0" title="No customers found" />}>
         {rows.map((u) => (
           <tr key={u.id} className="hover:bg-cream/60">
             <td className="px-4 py-3">
               <Link to={`/admin/customers/${u.id}`} className="flex items-center gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-beige text-sm font-bold">{initials(u.name || u.email)}</span>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-cream text-sm font-bold">{initials(u.name || u.email)}</span>
                 <span className="min-w-0">
                   <span className="block font-semibold hover:underline">{u.name || 'No name'}</span>
                   <span className="block truncate text-xs muted">{u.email}</span>

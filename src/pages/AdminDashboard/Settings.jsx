@@ -174,7 +174,7 @@ function TestCalculator({ rules }) {
             <Input id="t-qty" type="number" min="1" label="Quantity" value={sel.qty} onChange={(e) => setSel({ ...sel, qty: e.target.value })} />
           </div>
           {product.personalization?.enabled && <Input id="t-text" label="Name / text" maxLength={product.personalization.maxChars} value={sel.text} onChange={(e) => setSel({ ...sel, text: e.target.value })} />}
-          <div className="rounded-2xl bg-cream p-4"><PriceBreakdown est={est} /><p className="mt-3 flex justify-between border-t border-beige pt-3 font-semibold"><span>Estimated total</span><span>{formatPrice(est.total)}</span></p></div>
+          <div className="rounded-2xl bg-cream p-4"><PriceBreakdown est={est} /><p className="mt-3 flex justify-between border-t border-cream pt-3 font-semibold"><span>Estimated total</span><span>{formatPrice(est.total)}</span></p></div>
         </>
       )}
     </div>

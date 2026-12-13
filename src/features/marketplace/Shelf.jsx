@@ -28,7 +28,7 @@ export function Shelf({ id, title, description, products, loading, seeAllTo, emp
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {seeAllTo && (
-            <Link to={seeAllTo} className="mr-1 inline-flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-terracotta-dark hover:underline">
+            <Link to={seeAllTo} className="-my-2 mr-1 inline-flex items-center gap-1 whitespace-nowrap py-2 text-sm font-semibold text-terracotta-dark hover:underline">
               See all <ArrowRight className="size-4" aria-hidden />
             </Link>
           )}
@@ -43,7 +43,7 @@ export function Shelf({ id, title, description, products, loading, seeAllTo, emp
       {!loading && !products?.length ? (
         <EmptyState icon={icon} title={emptyTitle} description={emptyText} />
       ) : (
-        <div ref={track} onScroll={update} className="scrollbar-none -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 sm:gap-5 md:-mx-8 md:scroll-px-8 md:px-8">
+        <div ref={track} onScroll={update} className="scrollbar-none -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 sm:gap-5 md:-mx-8 md:scroll-px-8 md:px-8 lg:-mx-2 lg:scroll-px-2 lg:px-2">
           {loading
             ? Array.from({ length: 5 }).map((_, i) => (
                 <div key={i} className={card}>

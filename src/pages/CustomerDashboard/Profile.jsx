@@ -88,7 +88,7 @@ export default function Profile() {
           <Input label="New password" type="password" autoComplete="new-password" {...pw.bind('next')} />
           <Input label="Confirm new password" type="password" autoComplete="new-password" {...pw.bind('confirm')} />
         </div>
-        <Button type="submit" variant="outline" icon={KeyRound} loading={pw.submitting}>Update password</Button>
+        <Button type="submit" variant="secondary" icon={KeyRound} loading={pw.submitting}>Update password</Button>
       </form>
     </div>
   )

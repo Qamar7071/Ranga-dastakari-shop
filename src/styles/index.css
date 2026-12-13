@@ -14,6 +14,7 @@
   --color-terracotta-dark: #A8523A;/* accent: links, CTA buttons, small text */
   --color-terracotta-deep: #8F4430;/* hover on terracotta-dark */
   --color-terracotta-tint: #F6E3D9;/* soft accent fill */
+  --color-terracotta-light: #E9B7A3;/* accent text on chocolate (7:1) */
   --color-sage: #8FA68A;           /* fill only, with chocolate text */
   --color-sage-tint: #E3EADF;
   --color-line: #E6DCCB;           /* borders */
@@ -29,24 +30,6 @@
   --color-status-blue-ink: #24476A;
   --color-status-red: #F3DAD5;
   --color-status-red-ink: #8A2E22;
-
-  /*
-   * Legacy names used by pages not rebuilt yet. They point at the current palette
-   * and are removed as each page moves to the tokens above.
-   */
-  --color-beige: #F3EBDD;
-  --color-beige-dark: #E6DCCB;
-  --color-ink: #3B2A20;
-  --color-ink-dark: #2A1D16;
-  --color-ink-soft: #716156;
-  --color-rose: #A8523A;
-  --color-rose-dark: #8F4430;
-  --color-rose-soft: #C2674A;
-  --color-lilac: #E9C6B4;
-  --color-lilac-light: #FBEFE8;
-  --color-blush: #F6E3D9;
-  --color-petal: #FAEEE7;
-  --color-sage-light: #E3EADF;
 
   --font-serif: "Fraunces Variable", "Fraunces", Georgia, serif;
   --font-display: "Fraunces Variable", "Fraunces", Georgia, serif;
@@ -81,6 +64,8 @@
   html { -webkit-tap-highlight-color: transparent; }
   body { font-family: var(--font-sans); background: var(--color-ivory); color: var(--color-chocolate); font-size: 1rem; line-height: 1.6; }
   h1, h2, h3, h4 { text-wrap: balance; }
+  p, li, dd { text-wrap: pretty; }
+  table { font-variant-numeric: tabular-nums; }
   ::selection { background: var(--color-terracotta-tint); color: var(--color-chocolate); }
   :focus-visible { outline: 2px solid var(--color-terracotta-dark); outline-offset: 3px; border-radius: 6px; }
   img { max-width: 100%; display: block; }

@@ -22,9 +22,9 @@ export default function ForgotPassword() {
     setSent(true)
   })
   return (
-    <AuthShell title="Reset" accent="password" subtitle="Enter your email and we will send you a link to choose a new password." image="/demo/name-garland.webp">
+    <AuthShell title="Reset" accent="password" subtitle="Enter your email and we will send you a link to choose a new password." offset={6}>
       {sent ? (
-        <div className="rounded-2xl bg-sage-light p-5" role="status">
+        <div className="rounded-2xl bg-sage-tint p-5" role="status">
           <CheckCircle2 className="size-6" />
           <p className="mt-2 font-semibold">Check your inbox</p>
           <p className="mt-1 text-sm">If an account exists for that email, a reset link is on its way.</p>
@@ -35,7 +35,7 @@ export default function ForgotPassword() {
           <Button type="submit" size="lg" className="w-full" icon={Mail} loading={form.submitting}>Send reset link</Button>
         </form>
       )}
-      <p className="mt-6 text-center text-sm muted"><Link to="/login" className="font-semibold text-rose hover:underline">Back to log in</Link></p>
+      <p className="mt-6 text-center text-sm muted"><Link to="/login" className="font-semibold text-terracotta-dark hover:underline">Back to log in</Link></p>
     </AuthShell>
   )
 }

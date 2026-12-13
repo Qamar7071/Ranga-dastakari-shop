@@ -25,7 +25,7 @@ export function Logo({ light = false, className = '', compact = false, small = f
       <YarnMark light={light} className="size-8 shrink-0 transition-transform duration-500 group-hover:rotate-[-12deg]" />
       {!compact && (
         <span className={`whitespace-nowrap font-display ${textSize} font-semibold leading-none tracking-[0.01em] ${light ? 'text-ivory' : 'text-chocolate'}`}>
-          Rang<span className={light ? 'text-[#E9B7A3]' : 'text-terracotta-dark'}>-o-</span>Dastakari
+          Rang<span className={light ? 'text-terracotta-light' : 'text-terracotta-dark'}>-o-</span>Dastakari
         </span>
       )}
     </Link>

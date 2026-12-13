@@ -22,12 +22,12 @@ export default function Overview() {
   ]
   return (
     <div>
-      <h1 className="display text-4xl sm:text-5xl">Assalam o Alaikum, <span className="accent text-rose">{displayName.split(' ')[0]}</span></h1>
+      <h1 className="display text-4xl sm:text-5xl">Assalam o Alaikum, <span className="accent text-terracotta-dark">{displayName.split(' ')[0]}</span></h1>
       <p className="mt-2 muted">Here is what is happening with your handmade pieces.</p>
       <div className="mt-8 grid grid-cols-3 gap-3">
         {stats.map(({ label, value, icon: Icon, to }) => (
           <Link key={label} to={to} className="card-surface p-4 transition-shadow hover:shadow-lg sm:p-5">
-            <Icon className="size-5 text-rose" aria-hidden />
+            <Icon className="size-5 text-terracotta-dark" aria-hidden />
             <p className="display mt-3 text-4xl">{loading ? '–' : value}</p>
             <p className="text-xs muted sm:text-sm">{label}</p>
           </Link>
@@ -39,7 +39,7 @@ export default function Overview() {
       ) : loading ? (
         <div className="grid gap-4 md:grid-cols-2"><Skeleton className="h-48" /><Skeleton className="h-48" /></div>
       ) : active.length === 0 ? (
-        <EmptyState title="No active orders" description="When you place an order, you can follow every step here." action={<div className="flex gap-3"><Button to="/shop">Shop now</Button><Button to="/customize" variant="outline">Design your own</Button></div>} />
+        <EmptyState title="No active orders" description="When you place an order, you can follow every step here." action={<div className="flex gap-3"><Button to="/shop">Shop now</Button><Button to="/customize" variant="secondary">Design your own</Button></div>} />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {active.map((o) => <OrderCard key={o.id} order={o} to={`/account/orders/${o.id}`} />)}

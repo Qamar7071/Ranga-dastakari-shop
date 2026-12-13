@@ -43,7 +43,7 @@ export default function Register() {
       title="Create"
       accent="account"
       subtitle="It takes a minute. You will be able to track every order from your dashboard."
-      image="/demo/lilac-bow-frock.webp"
+      offset={3}
     >
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         <Input label="Full name" autoComplete="name" required {...form.bind('name')} />

@@ -55,17 +55,17 @@ export default function Inbox() {
         ) : (
           <div className="space-y-4">
             {list.map((m) => (
-              <article key={m.id} className={`card-surface p-5 ${m.status === 'new' ? 'ring-2 ring-rose-soft/40' : ''}`}>
+              <article key={m.id} className={`card-surface p-5 ${m.status === 'new' ? 'ring-2 ring-terracotta/40' : ''}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-semibold">{m.name} <span className="font-normal muted">· {m.email}{m.phone ? ` · ${m.phone}` : ''}</span></p>
                     <p className="text-xs muted">{formatDateTime(m.createdAt)} · {subjectLabel(m.subject)}</p>
                   </div>
-                  <Badge tone={m.status === 'new' ? 'rose' : 'muted'}>{m.status === 'new' ? 'New' : 'Handled'}</Badge>
+                  <Badge tone={m.status === 'new' ? 'accent' : 'muted'}>{m.status === 'new' ? 'New' : 'Handled'}</Badge>
                 </div>
                 <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{m.message}</p>
-                <div className="mt-4 flex flex-wrap gap-2 border-t border-beige pt-4">
-                  <Button size="sm" variant="outline" icon={Mail} href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${subjectLabel(m.subject)}`)}`}>Reply by email</Button>
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-cream pt-4">
+                  <Button size="sm" variant="secondary" icon={Mail} href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${subjectLabel(m.subject)}`)}`}>Reply by email</Button>
                   {m.phone && <WhatsAppButton size="sm" phone={m.phone} text={`Assalam o Alaikum ${m.name}, thank you for contacting Rang-o-Dastakari.`}>Reply on WhatsApp</WhatsAppButton>}
                   {m.status === 'new' ? (
                     <Button size="sm" variant="sage" icon={Check} loading={busyId === m.id} onClick={() => run(m.id, () => setMessageStatus(m.id, 'handled'), 'Marked as handled')}>Mark handled</Button>
@@ -81,7 +81,7 @@ export default function Inbox() {
       ) : (
         <>
           <div className="mb-4 flex justify-end">
-            <Button size="sm" variant="outline" icon={Download} disabled={!subs.length} onClick={() => exportCsv('newsletter.csv', [['Email', 'Joined'], ...subs.map((s) => [s.email, formatDate(s.createdAt)])])}>Export CSV</Button>
+            <Button size="sm" variant="secondary" icon={Download} disabled={!subs.length} onClick={() => exportCsv('newsletter.csv', [['Email', 'Joined'], ...subs.map((s) => [s.email, formatDate(s.createdAt)])])}>Export CSV</Button>
           </div>
           <Table head={['Email', 'Joined']} empty={!subs.length && <EmptyState className="m-4 border-0" title="No subscribers yet" />}>
             {subs.map((s) => (

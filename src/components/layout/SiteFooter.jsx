@@ -51,9 +51,9 @@ export function SiteFooter() {
           {cols.map((c) => (
             <div key={c.title}>
               <h2 className="text-sm font-semibold">{c.title}</h2>
-              <ul className="mt-4 space-y-2.5 text-sm text-muted">
+              <ul className="mt-3 space-y-0.5 text-sm text-muted">
                 {c.links.map(([label, to]) => (
-                  <li key={label}><Link to={to} className="hover:text-chocolate hover:underline">{label}</Link></li>
+                  <li key={label}><Link to={to} className="inline-flex min-h-8 items-center hover:text-chocolate hover:underline">{label}</Link></li>
                 ))}
               </ul>
             </div>
@@ -65,7 +65,7 @@ export function SiteFooter() {
           <p>© {new Date().getFullYear()} {store.name || 'Rang-o-Dastakari'}. Handmade with love, designed by you.</p>
           <p>
             Cash on delivery · Prices in PKR ·{' '}
-            <Link to="/admin/login" className="font-medium text-chocolate hover:underline">Admin login</Link>
+            <Link to="/admin/login" className="-my-2 inline-block py-2 font-medium text-chocolate hover:underline">Admin login</Link>
           </p>
         </div>
       </div>

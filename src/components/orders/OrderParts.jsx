@@ -10,7 +10,7 @@ import { hasUnreadChat } from '../../utils/chat'
 /** Small "new message" pill for order lists. */
 export function UnreadChatBadge({ label = 'New message', className = '' }) {
   return (
-    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full bg-rose px-2 py-0.5 text-[0.7rem] font-semibold text-white ${className}`}>
+    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full bg-terracotta-dark px-2 py-0.5 text-[0.7rem] font-semibold text-white ${className}`}>
       <MessageCircle className="size-3" aria-hidden />
       {label}
     </span>
@@ -39,13 +39,13 @@ export function OrderCard({ order, to }) {
           ))}
         </div>
         <p className="min-w-0 flex-1 truncate text-sm">{order.items.map((i) => i.name).join(', ')}</p>
-        <ChevronRight className="size-5 text-ink-soft transition-transform group-hover:translate-x-1" />
+        <ChevronRight className="size-5 text-muted transition-transform group-hover:translate-x-1" />
       </div>
       <div className="mt-4">
         <MiniTimeline status={order.status} />
         <div className="mt-2 flex justify-between text-xs muted">
           <span>{statusLabel(order.status)}</span>
-          <span className="font-semibold text-ink">
+          <span className="font-semibold text-chocolate">
             {order.pricing?.finalPrice != null ? formatPrice(order.pricing.finalPrice) : `Est. ${formatPrice(order.pricing?.estimatedTotal)}`}
           </span>
         </div>
@@ -71,7 +71,7 @@ export function CustomizationDetails({ c, item }) {
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         {rows.map(({ icon: Icon, label, value }) => (
           <div key={label} className="flex gap-2">
-            <Icon className="mt-0.5 size-4 shrink-0 text-rose" aria-hidden />
+            <Icon className="mt-0.5 size-4 shrink-0 text-terracotta-dark" aria-hidden />
             <div className="min-w-0">
               <dt className="inline font-semibold">{label}: </dt>
               <dd className="inline break-words muted">{value}</dd>
@@ -80,7 +80,7 @@ export function CustomizationDetails({ c, item }) {
         ))}
       </dl>
       {c?.referenceImage?.url && (
-        <a href={c.referenceImage.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-3 rounded-2xl bg-beige/60 p-2 pr-4 text-sm font-semibold hover:bg-beige">
+        <a href={c.referenceImage.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-3 rounded-2xl bg-cream/60 p-2 pr-4 text-sm font-semibold hover:bg-cream">
           <img src={c.referenceImage.url} alt="Customer reference" className="size-14 rounded-xl object-cover" />
           <span className="flex items-center gap-1.5"><ImageIcon className="size-4" /> View reference image</span>
         </a>
@@ -91,7 +91,7 @@ export function CustomizationDetails({ c, item }) {
 
 export function OrderItems({ order }) {
   return (
-    <ul className="divide-y divide-beige">
+    <ul className="divide-y divide-cream">
       {order.items.map((item, i) => (
         <li key={i} className="flex gap-4 py-4 first:pt-0 last:pb-0">
           <img src={item.image} alt="" className="size-20 shrink-0 rounded-2xl object-cover" />
@@ -116,8 +116,8 @@ export function OrderPriceSummary({ order }) {
       <div className="flex justify-between"><dt className="muted">Items</dt><dd>{formatPrice(p.subtotal)}</dd></div>
       {p.discount > 0 && <div className="flex justify-between"><dt className="muted">Discount {p.couponCode && `(${p.couponCode})`}</dt><dd>−{formatPrice(p.discount)}</dd></div>}
       <div className="flex justify-between"><dt className="muted">Delivery</dt><dd>{p.shippingFee ? formatPrice(p.shippingFee) : 'Free'}</dd></div>
-      <div className="flex justify-between border-t border-beige pt-2"><dt className="font-semibold">Estimated total</dt><dd className="font-semibold">{formatPrice(p.estimatedTotal)}</dd></div>
-      <div className="flex justify-between rounded-xl bg-beige/60 px-3 py-2">
+      <div className="flex justify-between border-t border-cream pt-2"><dt className="font-semibold">Estimated total</dt><dd className="font-semibold">{formatPrice(p.estimatedTotal)}</dd></div>
+      <div className="flex justify-between rounded-xl bg-cream/60 px-3 py-2">
         <dt className="font-semibold">Confirmed final price</dt>
         <dd className="font-semibold">{p.finalPrice != null ? formatPrice(p.finalPrice) : <span className="font-normal muted">Awaiting confirmation</span>}</dd>
       </div>

@@ -255,10 +255,10 @@ export default function Checkout() {
             <p className="mt-1 text-sm muted">No online payment is taken. Choose how you would like to pay.</p>
             <div className="mt-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-labelledby="payment-title">
               {PAYMENT.map(({ id, icon: Icon, title, text }) => (
-                <label key={id} className={`flex cursor-pointer gap-3 rounded-2xl border-2 p-4 transition-colors ${payment === id ? 'border-ink bg-beige/40' : 'border-beige hover:border-beige-dark'}`}>
-                  <input type="radio" name="payment" value={id} checked={payment === id} onChange={() => setPayment(id)} className="mt-1 size-4 accent-ink" />
+                <label key={id} className={`flex cursor-pointer gap-3 rounded-2xl border-2 p-4 transition-colors ${payment === id ? 'border-chocolate bg-cream/40' : 'border-cream hover:border-line'}`}>
+                  <input type="radio" name="payment" value={id} checked={payment === id} onChange={() => setPayment(id)} className="mt-1 size-4 accent-chocolate" />
                   <span>
-                    <span className="flex items-center gap-2 font-semibold"><Icon className="size-4 text-rose" />{title}</span>
+                    <span className="flex items-center gap-2 font-semibold"><Icon className="size-4 text-terracotta-dark" />{title}</span>
                     <span className="mt-1 block text-sm muted">{text}</span>
                   </span>
                 </label>
@@ -284,8 +284,8 @@ export default function Checkout() {
               ))}
             </ul>
             {mode === 'custom' && (
-              <p className="flex items-center gap-2 rounded-xl bg-beige/60 px-3 py-2 text-xs">
-                <Sparkles className="size-4 text-rose" /> {ref ? 'Reference image will be attached.' : 'No reference image.'} <Link to="/customize" className="ml-auto font-semibold underline">Edit design</Link>
+              <p className="flex items-center gap-2 rounded-xl bg-cream/60 px-3 py-2 text-xs">
+                <Sparkles className="size-4 text-terracotta-dark" /> {ref ? 'Reference image will be attached.' : 'No reference image.'} <Link to="/customize" className="ml-auto font-semibold underline">Edit design</Link>
               </p>
             )}
             {mode === 'bag' ? (
@@ -293,15 +293,15 @@ export default function Checkout() {
             ) : (
               <CouponField code={customCoupon} setCode={setCustomCoupon} state={coupon} />
             )}
-            <dl className="space-y-2 border-t border-beige pt-4 text-sm">
+            <dl className="space-y-2 border-t border-cream pt-4 text-sm">
               <div className="flex justify-between"><dt className="muted">Subtotal</dt><dd>{formatPrice(subtotal)}</dd></div>
               {discount > 0 && <div className="flex justify-between text-[#3E4630]"><dt>Discount</dt><dd>−{formatPrice(discount)}</dd></div>}
               <div className="flex justify-between"><dt className="muted">Delivery</dt><dd>{shipping ? formatPrice(shipping) : 'Free'}</dd></div>
-              <div className="flex justify-between border-t border-beige pt-3 text-base font-semibold"><dt>Estimated total</dt><dd>{formatPrice(total)}</dd></div>
+              <div className="flex justify-between border-t border-cream pt-3 text-base font-semibold"><dt>Estimated total</dt><dd>{formatPrice(total)}</dd></div>
             </dl>
-            {delivery && <p className="text-sm muted">Estimated delivery: <span className="font-semibold text-ink">{formatRange(delivery.from, delivery.to)}</span></p>}
+            {delivery && <p className="text-sm muted">Estimated delivery: <span className="font-semibold text-chocolate">{formatRange(delivery.from, delivery.to)}</span></p>}
             {mode === 'custom' && <p className="rounded-xl bg-[#F7E7C8] p-3 text-xs text-[#6A4A12]">Custom orders may require final price confirmation by the shop before work begins.</p>}
-            <Button type="submit" size="lg" className="w-full" icon={Lock} loading={!!stage || form.submitting} disabled={built.problems.length > 0}>
+            <Button type="submit" variant="accent" size="lg" className="w-full" icon={Lock} loading={!!stage || form.submitting} disabled={built.problems.length > 0}>
               {stage || 'Place order'}
             </Button>
             <p className="text-center text-xs muted">By placing this order you agree to be contacted on WhatsApp or phone about it.</p>

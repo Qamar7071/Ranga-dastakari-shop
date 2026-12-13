@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { HandHeart, Leaf, ShieldCheck, Palette, Mail, MessageCircle } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { SectionHeading } from '../../components/ui/SectionHeading'
@@ -6,12 +7,15 @@ import { WhatsAppButton } from '../../components/orders/WhatsAppButton'
 import { useSettings } from '../../context/SettingsContext'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { useReveal } from '../../hooks/useMotion'
+import { useShopPhotos } from '../../hooks/useShopPhotos'
+import { SampleBadge } from '../../components/ui/Badge'
+import { StitchPattern } from '../../components/brand/StitchPattern'
 
 const PROCESS = [
-  { img: '/demo/freeform-mandala-process.webp', title: 'Choosing the yarn', text: 'We match soft, durable yarn to your colours and the way the piece will be used.' },
-  { img: '/demo/blue-scallop-frock.webp', title: 'Planning the pattern', text: 'Sizes, stitches and details are planned around your order, not a factory template.' },
-  { img: '/demo/sunflower-pot.webp', title: 'Stitch by stitch', text: 'Each piece is crocheted by hand. A frock takes days; wall art can take weeks.' },
-  { img: '/demo/name-sweaters.webp', title: 'Finishing & checking', text: 'Ends woven in, shape set, quality checked twice, then wrapped with a care card.' },
+  { title: 'Choosing the yarn', text: 'We match soft, durable yarn to your colours and the way the piece will be used.' },
+  { title: 'Planning the pattern', text: 'Sizes, stitches and details are planned around your order, not a factory template.' },
+  { title: 'Stitch by stitch', text: 'Each piece is crocheted by hand. A frock takes days; wall art can take weeks.' },
+  { title: 'Finishing & checking', text: 'Ends woven in, shape set, quality checked twice, then wrapped with a care card.' },
 ]
 
 const VALUES = [
@@ -24,27 +28,41 @@ const VALUES = [
 export default function About() {
   useDocumentTitle('About us')
   const { store } = useSettings()
+  const { photos } = useShopPhotos()
   const scope = useRef(null)
-  useReveal(scope, [])
+  // Run again once the photos arrive, so the photo row is revealed too.
+  useReveal(scope, [photos.length > 0])
   return (
     <div ref={scope}>
       <section className="container-x grid items-end gap-10 pt-12 lg:grid-cols-2 lg:pt-16">
         <div>
           <p className="eyebrow mb-4">About us</p>
           <h1 className="display text-6xl sm:text-8xl" data-reveal="lines">
-            Colour & <span className="accent text-rose">handcraft</span>
+            Colour & <span className="accent text-terracotta-dark">handcraft</span>
           </h1>
         </div>
         <p className="max-w-xl text-lg leading-relaxed muted" data-reveal="fade">
-          <span lang="ur" className="font-serif text-ink">رنگ و دستکاری</span>, Rang-o-Dastakari, means “colour and handcraft”. It is a small crochet studio making
+          <bdi lang="ur" dir="rtl" className="text-chocolate">رنگ و دستکاری</bdi>, Rang-o-Dastakari, means “colour and handcraft”. It is a small crochet studio making
           baby wear, toys, name pieces, flowers and wall art. Every piece is made by hand, for one person, with care.
         </p>
       </section>
 
+      {/* A staggered row of the shop's own pieces (live from the catalogue). */}
       <div className="container-x mt-14">
-        <div data-reveal="clip" className="aspect-[16/9] overflow-hidden rounded-[2rem] bg-beige sm:aspect-[21/9]">
-          <img src="/demo/landscape-wall-art.webp" alt="Crochet landscape wall art" className="h-full w-full object-cover" />
-        </div>
+        {photos.length > 0 ? (
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-5" data-reveal="stagger">
+            {photos.slice(0, 4).map((p, i) => (
+              <li key={p.url} className={i % 2 ? 'sm:mt-12' : ''}>
+                <Link to={`/product/${p.slug}`} className="group relative block aspect-[3/4] overflow-hidden rounded-[var(--radius-card)] bg-cream">
+                  <img src={p.url} alt={p.alt} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-expo)] group-hover:scale-[1.04]" />
+                  {p.isDemo && <SampleBadge className="absolute left-2.5 top-2.5" />}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="relative h-56 overflow-hidden rounded-[2rem] bg-chocolate sm:h-72"><StitchPattern className="text-ivory/10" /></div>
+        )}
       </div>
 
       <section className="container-x mt-24 grid gap-10 lg:grid-cols-[1fr_1.2fr]" aria-labelledby="story-title">
@@ -56,15 +74,14 @@ export default function About() {
         </div>
       </section>
 
-      <section className="mt-24 bg-beige py-20" aria-labelledby="process-title">
+      <section className="mt-24 bg-cream py-20" aria-labelledby="process-title">
         <div className="container-x">
           <SectionHeading eyebrow="Creative process" title="How a piece" id="process-title" accent="comes to life" className="mb-12" />
-          <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" data-reveal="stagger">
+          <ol className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4" data-reveal="stagger">
             {PROCESS.map((p, i) => (
-              <li key={p.title}>
-                <div className="aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-cream"><img src={p.img} alt="" className="h-full w-full object-cover" loading="lazy" /></div>
-                <p className="display mt-5 text-5xl text-rose-soft">0{i + 1}</p>
-                <h3 className="display mt-1 text-2xl">{p.title}</h3>
+              <li key={p.title} className="border-t border-chocolate/15 py-7">
+                <p className="display text-[2.5rem] leading-none text-terracotta-dark" aria-hidden>0{i + 1}</p>
+                <h3 className="display mt-4 text-h3">{p.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed muted">{p.text}</p>
               </li>
             ))}
@@ -77,7 +94,7 @@ export default function About() {
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4" data-reveal="stagger">
           {VALUES.map(({ icon: Icon, title, text }) => (
             <li key={title} className="card-surface p-6">
-              <Icon className="size-7 text-rose" aria-hidden />
+              <Icon className="size-7 text-terracotta-dark" aria-hidden />
               <h3 className="display mt-5 text-2xl">{title}</h3>
               <p className="mt-2 text-sm leading-relaxed muted">{text}</p>
             </li>
@@ -86,7 +103,7 @@ export default function About() {
       </section>
 
       <section className="container-x mt-24" aria-labelledby="contact-strip">
-        <div className="flex flex-col gap-6 rounded-[2rem] bg-ink p-8 text-cream sm:p-12 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-6 rounded-[2rem] bg-chocolate p-8 text-cream sm:p-12 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 id="contact-strip" className="display text-4xl sm:text-5xl">Have an idea? Let's make it.</h2>
             <p className="mt-2 text-cream/95">Tell us what you have in mind. We usually reply within a day.</p>

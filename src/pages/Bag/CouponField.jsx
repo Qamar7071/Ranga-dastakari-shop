@@ -34,7 +34,7 @@ export function CouponField({ code, setCode, state }) {
   if (code) {
     return (
       <div>
-        <div className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-sm ${state.error || state.needsLogin ? 'bg-[#F6DCD6]' : 'bg-sage-light'}`}>
+        <div className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-sm ${state.error || state.needsLogin ? 'bg-[#F6DCD6]' : 'bg-sage-tint'}`}>
           <span className="flex items-center gap-2 font-semibold"><TicketPercent className="size-4" />{code}</span>
           <button type="button" onClick={() => setCode('')} className="rounded-full p-1 hover:bg-white/60" aria-label="Remove coupon"><X className="size-4" /></button>
         </div>
@@ -67,7 +67,7 @@ export function CouponField({ code, setCode, state }) {
         placeholder="Coupon code"
         className="input-base !py-2.5 uppercase"
       />
-      <button type="button" onClick={apply} className="shrink-0 rounded-xl border border-ink px-4 text-sm font-semibold hover:bg-ink hover:text-cream">Apply</button>
+      <button type="button" onClick={apply} className="shrink-0 rounded-xl border border-chocolate px-4 text-sm font-semibold hover:bg-chocolate hover:text-cream">Apply</button>
     </div>
   )
 }

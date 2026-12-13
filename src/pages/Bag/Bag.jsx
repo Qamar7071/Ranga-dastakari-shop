@@ -31,10 +31,10 @@ export default function Bag() {
     <div className="container-x pt-10 sm:pt-14">
       <h1 className="display text-5xl sm:text-7xl">Your bag</h1>
       {lines.length === 0 ? (
-        <EmptyState className="mt-10" title="Your bag is empty" description="Find something handmade you love, or design your own piece in the Studio." action={<div className="flex flex-wrap justify-center gap-3"><Button to="/shop" icon={ShoppingBag}>Start shopping</Button><Button to="/customize" variant="outline">Design your own</Button></div>} />
+        <EmptyState className="mt-10" title="Your bag is empty" description="Find something handmade you love, or design your own piece in the Studio." action={<div className="flex flex-wrap justify-center gap-3"><Button to="/shop" icon={ShoppingBag}>Start shopping</Button><Button to="/customize" variant="secondary">Design your own</Button></div>} />
       ) : (
         <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px]">
-          <ul className="divide-y divide-beige-dark border-y border-beige-dark">
+          <ul className="divide-y divide-line border-y border-line">
             {lines.map((l) => (
               <li key={l.key} className="flex gap-4 py-6 sm:gap-6">
                 <Link to={`/product/${l.slug}`} className="image-bed size-28 shrink-0 sm:size-36"><img src={l.image} alt="" className="h-full w-full object-cover" /></Link>
@@ -50,7 +50,7 @@ export default function Bag() {
                   {l.problem && <p className="mt-2 flex items-center gap-1.5 text-sm text-danger"><AlertCircle className="size-4" />{l.problem}</p>}
                   <div className="mt-auto flex items-center justify-between pt-4">
                     <QuantityStepper size="sm" value={l.qty} onChange={(q) => bag.updateQty(l.key, q)} max={l.maxQty || 20} label={`Quantity for ${l.name}`} />
-                    <button type="button" onClick={() => bag.remove(l.key)} className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold muted hover:bg-beige hover:text-danger" aria-label={`Remove ${l.name}`}>
+                    <button type="button" onClick={() => bag.remove(l.key)} className="flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold muted hover:bg-cream hover:text-danger" aria-label={`Remove ${l.name}`}>
                       <Trash2 className="size-4" /> Remove
                     </button>
                   </div>
@@ -67,9 +67,9 @@ export default function Bag() {
                 {coupon.discount > 0 && <div className="flex justify-between text-[#3E4630]"><dt>Coupon ({bag.couponCode})</dt><dd>−{formatPrice(coupon.discount)}</dd></div>}
                 <div className="flex justify-between"><dt className="muted">Delivery</dt><dd>{shipping ? formatPrice(shipping) : 'Free'}</dd></div>
                 {shipping > 0 && store.freeShippingOver > 0 && <p className="text-xs muted">Free delivery on orders over {formatPrice(store.freeShippingOver)}.</p>}
-                <div className="flex justify-between border-t border-beige pt-3 text-base font-semibold"><dt>Estimated total</dt><dd>{formatPrice(afterDiscount + shipping)}</dd></div>
+                <div className="flex justify-between border-t border-cream pt-3 text-base font-semibold"><dt>Estimated total</dt><dd>{formatPrice(afterDiscount + shipping)}</dd></div>
               </dl>
-              <Button to={blocked ? undefined : '/checkout'} disabled={blocked} size="lg" className="w-full" iconRight={ArrowRight}>Checkout</Button>
+              <Button to={blocked ? undefined : '/checkout'} disabled={blocked} variant="accent" size="lg" className="w-full" iconRight={ArrowRight}>Checkout</Button>
               <p className="text-center text-xs muted">Pay cash on delivery. Nothing is charged online.</p>
             </div>
           </aside>

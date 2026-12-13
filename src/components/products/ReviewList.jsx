@@ -19,7 +19,7 @@ export function ReviewCard({ review, showProduct = false }) {
     <figure className="flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-white p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <Stars value={review.rating} />
-        {review.isDemo && <SampleBadge />}
+        {review.isDemo && <SampleBadge onSurface />}
       </div>
       {review.title && <p className="mt-4 font-semibold">{review.title}</p>}
       <blockquote className="mt-2 flex-1 text-sm leading-relaxed text-chocolate/80">“{review.text}”</blockquote>

@@ -432,9 +432,11 @@ can read it, a fake token is refused, and only an order placed in the last 15 mi
 3. **Products**: add your own pieces with your own photos. Square photos, at least 1200 px wide,
    look best.
 4. **Products → Remove demo data**: deletes every sample product, sample review and sample
-   coupon in one go. Your own products, categories and orders are not touched. The sample photos shipped
-   in `public/demo/` are small placeholders cut from inspiration screenshots, so replace them
-   before launch.
+   coupon in one go, and takes the sample photos off the sample categories. Your own products,
+   categories and orders are not touched. The sample photos in `public/demo/` are small placeholders
+   cut from inspiration screenshots. No page uses them on its own: the About page, the sign-in
+   pages, the collection tiles and the custom-order band all take their photos from your products,
+   so once the demo data is gone the site shows only your own pictures.
 5. **Coupons**: create a welcome code if you want one.
 
 ### Daily work

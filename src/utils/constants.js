@@ -65,7 +65,7 @@ export const COMPLEXITY_OPTIONS = [
 
 export const AVAILABILITY = {
   in_stock: { label: 'In stock', tone: 'sage' },
-  made_to_order: { label: 'Made to order', tone: 'beige' },
+  made_to_order: { label: 'Made to order', tone: 'neutral' },
   out_of_stock: { label: 'Out of stock', tone: 'muted' },
 }
 
@@ -80,16 +80,6 @@ export const PROVINCES = [
 ]
 
 export const CONTACT_SUBJECTS = ['Custom order question', 'Order status', 'Bulk / event order', 'Collaboration', 'Other']
-
-// Placeholder hero artwork (cropped from reference screenshots). Replace with
-// your own photography before launch: put files in /public and update paths.
-export const HERO_IMAGES = [
-  { src: '/demo/sunflower-pot.webp', alt: 'Crochet sunflower in a small pot' },
-  { src: '/demo/name-sweaters.webp', alt: 'Cream sweaters with crocheted names' },
-  { src: '/demo/lilac-bow-frock.webp', alt: 'Lilac crochet baby frock on a hanger' },
-  { src: '/demo/flower-bouquet.webp', alt: 'Crochet flower bouquet with pink ribbon' },
-  { src: '/demo/name-garland.webp', alt: 'Pastel crochet name garland' },
-]
 
 export const STORAGE_KEYS = {
   bag: 'rod_bag_v1',

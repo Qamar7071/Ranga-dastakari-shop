@@ -31,9 +31,9 @@ export default function CustomerDetail() {
         <div className="space-y-6">
           <Panel title="Contact">
             <ul className="space-y-3 text-sm">
-              <li className="flex items-center gap-3"><Mail className="size-4 text-rose" aria-hidden /><a href={`mailto:${user.email}`} className="link-underline break-all">{user.email}</a></li>
-              <li className="flex items-center gap-3"><Phone className="size-4 text-rose" aria-hidden />{user.phone || 'Not given'}</li>
-              <li className="flex items-start gap-3"><MapPin className="mt-0.5 size-4 shrink-0 text-rose" aria-hidden />{address || 'No saved address'}</li>
+              <li className="flex items-center gap-3"><Mail className="size-4 text-terracotta-dark" aria-hidden /><a href={`mailto:${user.email}`} className="link-underline break-all">{user.email}</a></li>
+              <li className="flex items-center gap-3"><Phone className="size-4 text-terracotta-dark" aria-hidden />{user.phone || 'Not given'}</li>
+              <li className="flex items-start gap-3"><MapPin className="mt-0.5 size-4 shrink-0 text-terracotta-dark" aria-hidden />{address || 'No saved address'}</li>
             </ul>
             {user.phone && <WhatsAppButton phone={user.phone} text={`Assalam o Alaikum ${user.name || ''},`} className="mt-5 w-full">Message on WhatsApp</WhatsAppButton>}
           </Panel>

@@ -82,7 +82,7 @@ function CategoryNav() {
   return (
     <nav aria-label="Categories" className="border-b border-line bg-ivory">
       <div className="container-x flex items-center justify-between gap-6">
-        <ul className="scrollbar-none -mx-5 -mb-px flex min-w-0 gap-6 overflow-x-auto px-5 md:mx-0 md:px-0">
+        <ul className="scrollbar-none -mx-5 -mb-px flex min-w-0 gap-6 overflow-x-auto px-5 max-md:[mask-image:linear-gradient(to_right,black_85%,transparent)] md:mx-0 md:px-0">
           <li className="shrink-0"><Link to="/shop" className={link(active === 'all')}>All</Link></li>
           {categories.map((c) => (
             <li key={c.id} className="shrink-0"><Link to={`/shop?category=${c.slug}`} className={link(active === c.slug)}>{c.name}</Link></li>

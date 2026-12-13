@@ -13,11 +13,11 @@ import { themeColor } from '../../utils/theme'
 // Chart tokens: one hue per chart (single series), recessive axes and grid.
 // Chart colours come from src/styles/index.css, so they change with the site palette.
 const C = {
-  bar: themeColor('rose', '#985079'),
-  line: themeColor('rose', '#985079'),
-  grid: themeColor('beige', '#F2EDE5'),
-  axis: themeColor('ink-soft', '#6B5862'),
-  cursor: themeColor('cream', '#FAF7F2'),
+  bar: themeColor('terracotta-dark', '#A8523A'),
+  line: themeColor('terracotta-dark', '#A8523A'),
+  grid: themeColor('cream', '#F3EBDD'),
+  axis: themeColor('muted', '#716156'),
+  cursor: themeColor('cream', '#F3EBDD'),
 }
 const compact = (n) => (n >= 1000 ? `${Math.round(n / 100) / 10}k` : String(n))
 const axisProps = { tick: { fill: C.axis, fontSize: 12 }, tickLine: false, axisLine: false }
@@ -25,7 +25,7 @@ const axisProps = { tick: { fill: C.axis, fontSize: 12 }, tickLine: false, axisL
 function ChartTooltip({ active, payload, label, format }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="rounded-xl bg-ink px-3 py-2 text-sm text-cream shadow-lg">
+    <div className="rounded-xl bg-chocolate px-3 py-2 text-sm text-cream shadow-lg">
       <p className="text-xs opacity-75">{label}</p>
       <p className="font-semibold">{format(payload[0].value)}</p>
     </div>
@@ -35,12 +35,12 @@ function ChartTooltip({ active, payload, label, format }) {
 function DataTable({ caption, head, rows }) {
   return (
     <details className="mt-4 text-sm">
-      <summary className="cursor-pointer font-semibold text-rose">Show as table</summary>
+      <summary className="cursor-pointer font-semibold text-terracotta-dark">Show as table</summary>
       <div className="mt-3 overflow-x-auto">
         <table className="w-full text-left">
           <caption className="sr-only">{caption}</caption>
-          <thead className="text-xs uppercase tracking-wider text-ink-soft"><tr>{head.map((h) => <th key={h} scope="col" className="py-2 pr-4 font-semibold">{h}</th>)}</tr></thead>
-          <tbody className="divide-y divide-beige">{rows.map((r) => <tr key={r[0]}>{r.map((c, i) => <td key={i} className="py-2 pr-4">{c}</td>)}</tr>)}</tbody>
+          <thead className="text-xs uppercase tracking-wider text-muted"><tr>{head.map((h) => <th key={h} scope="col" className="py-2 pr-4 font-semibold">{h}</th>)}</tr></thead>
+          <tbody className="divide-y divide-cream">{rows.map((r) => <tr key={r[0]}>{r.map((c, i) => <td key={i} className="py-2 pr-4">{c}</td>)}</tr>)}</tbody>
         </table>
       </div>
     </details>
@@ -100,7 +100,7 @@ export default function Analytics() {
         actions={<Tabs value={range} onChange={setRange} tabs={[{ id: '6', label: 'Last 6 months' }, { id: '12', label: 'Last 12 months' }]} />}
       />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Revenue" value={formatPrice(revenue)} tone="ink" hint={`${salesCount} confirmed orders`} />
+        <StatCard label="Revenue" value={formatPrice(revenue)} tone="dark" hint={`${salesCount} confirmed orders`} />
         <StatCard label="Orders placed" value={inRange.length} hint={`${custom} custom · ${inRange.length - custom} ready-made`} />
         <StatCard label="Average order" value={formatPrice(aov)} hint="Confirmed orders only" />
         <StatCard label="Rejected or cancelled" value={inRange.length ? `${Math.round((closedBad / inRange.length) * 100)}%` : '0%'} hint={`${closedBad} of ${inRange.length} orders`} />

@@ -19,7 +19,6 @@ import { formatPrice, formatRange } from '../../utils/format'
 import { compressImage, blobToDataUrl } from '../../utils/imageCompress'
 import { readJSON, writeJSON } from '../../utils/localStore'
 import { STORAGE_KEYS } from '../../utils/constants'
-import { scrollToTop } from '../../utils/scroll'
 
 const STEPS = ['Product', 'Colours & size', 'Quantity & occasion', 'Personalise', 'Review']
 const EMPTY = { productId: '', sizeId: '', colors: [], material: '', qty: 1, occasion: '', text: '', instructions: '', step: 0, maxReached: 0 }
@@ -176,7 +175,7 @@ export default function Customize() {
     <div className="container-x pb-28 pt-10 lg:pb-16">
       <header className="mb-8 max-w-3xl">
         <p className="eyebrow mb-3">Customisation Studio</p>
-        <h1 className="display text-5xl sm:text-7xl">Design it <span className="accent text-rose">your way</span></h1>
+        <h1 className="display text-5xl sm:text-7xl">Design it <span className="accent text-terracotta-dark">your way</span></h1>
         <p className="mt-4 text-lg muted">Five quick steps. Your estimated price updates as you choose.</p>
       </header>
 
@@ -190,7 +189,7 @@ export default function Customize() {
               <h2 id="step-product" className="display text-3xl">1. Choose a piece</h2>
               <div className="scrollbar-none mt-5 flex gap-2 overflow-x-auto">
                 {[{ id: '', name: 'All' }, ...categories.filter((c) => customizable.some((p) => p.categoryId === c.id))].map((c) => (
-                  <button type="button" key={c.id || 'all'} onClick={() => setCat(c.id)} aria-pressed={cat === c.id} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${cat === c.id ? 'bg-ink text-cream' : 'bg-white hover:bg-beige'}`}>{c.name}</button>
+                  <button type="button" key={c.id || 'all'} onClick={() => setCat(c.id)} aria-pressed={cat === c.id} className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold ${cat === c.id ? 'bg-chocolate text-cream' : 'bg-white hover:bg-cream'}`}>{c.name}</button>
                 ))}
               </div>
               {customizable.length === 0 ? (
@@ -200,8 +199,8 @@ export default function Customize() {
                   {pickerList.map((p) => {
                     const on = draft.productId === p.id
                     return (
-                      <button key={p.id} type="button" role="radio" aria-checked={on} onClick={() => selectProduct(p)} className={`group overflow-hidden rounded-[var(--radius-card)] border-2 bg-white text-left transition-colors ${on ? 'border-ink' : 'border-transparent hover:border-beige-dark'}`}>
-                        <div className="aspect-square overflow-hidden bg-beige"><img src={productImage(p)} alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" /></div>
+                      <button key={p.id} type="button" role="radio" aria-checked={on} onClick={() => selectProduct(p)} className={`group overflow-hidden rounded-[var(--radius-card)] border-2 bg-white text-left transition-colors ${on ? 'border-chocolate' : 'border-transparent hover:border-line'}`}>
+                        <div className="aspect-square overflow-hidden bg-cream"><img src={productImage(p)} alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" /></div>
                         <div className="p-3">
                           <p className="text-sm font-semibold leading-snug">{p.name}</p>
                           <p className="text-xs muted">From {formatPrice(priceRange(p, pricing).min)}</p>
@@ -296,7 +295,7 @@ export default function Customize() {
           {draft.step === 4 && product && (
             <section aria-labelledby="step-review">
               <h2 id="step-review" className="display text-3xl">5. Review your design</h2>
-              <dl className="mt-6 divide-y divide-beige rounded-[var(--radius-card)] bg-white">
+              <dl className="mt-6 divide-y divide-cream rounded-[var(--radius-card)] bg-white">
                 {[
                   ['Piece', product.name, 0],
                   ['Colours', draft.colors.join(', '), 1],
@@ -314,14 +313,14 @@ export default function Customize() {
                       <dt className="text-sm muted">{k}</dt>
                       <dd className="flex min-w-0 items-start gap-3 text-right text-sm font-semibold">
                         <span className="break-words">{v}</span>
-                        <button type="button" onClick={() => goTo(step)} className="shrink-0 rounded-full p-1 text-rose hover:bg-beige" aria-label={`Edit ${k.toLowerCase()}`}><Pencil className="size-3.5" /></button>
+                        <button type="button" onClick={() => goTo(step)} className="shrink-0 rounded-full p-1 text-terracotta-dark hover:bg-cream" aria-label={`Edit ${k.toLowerCase()}`}><Pencil className="size-3.5" /></button>
                       </dd>
                     </div>
                   ))}
               </dl>
               <div className="mt-6 rounded-[var(--radius-card)] bg-white p-5 lg:hidden">
                 <PriceBreakdown est={est} />
-                <p className="mt-3 flex justify-between border-t border-beige pt-3 font-semibold"><span>Estimated total</span><span>{formatPrice(est.total)}</span></p>
+                <p className="mt-3 flex justify-between border-t border-cream pt-3 font-semibold"><span>Estimated total</span><span>{formatPrice(est.total)}</span></p>
                 <p className="mt-1 text-sm muted">Estimated delivery {formatRange(delivery.from, delivery.to)}</p>
               </div>
               <Notice className="mt-6" tone="warn">
@@ -331,7 +330,7 @@ export default function Customize() {
             </section>
           )}
 
-          <div className="mt-10 flex items-center justify-between gap-3 border-t border-beige-dark pt-6">
+          <div className="mt-10 flex items-center justify-between gap-3 border-t border-line pt-6">
             <Button variant="ghost" icon={ArrowLeft} onClick={() => goTo(Math.max(0, draft.step - 1))} disabled={draft.step === 0}>Back</Button>
             {draft.step < STEPS.length - 1 ? (
               <Button iconRight={ArrowRight} onClick={next} aria-label={`Next: ${STEPS[draft.step + 1]}`}><span className="sm:hidden">Next</span><span className="max-sm:hidden">Next: {STEPS[draft.step + 1]}</span></Button>
@@ -347,7 +346,7 @@ export default function Customize() {
       </div>
 
       {product && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-beige-dark bg-cream/95 px-5 py-3 backdrop-blur lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-cream/95 px-5 py-3 backdrop-blur lg:hidden">
           <button type="button" onClick={() => setSheetOpen(true)} className="flex w-full items-center justify-between" aria-label="Show price breakdown">
             <span className="text-left">
               <span className="block text-xs muted">Estimated total</span>

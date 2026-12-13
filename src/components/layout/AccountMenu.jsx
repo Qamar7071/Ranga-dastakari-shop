@@ -58,7 +58,7 @@ export function AccountMenu({ variant = 'icon', className = '' }) {
           className="flex items-center gap-2.5 rounded-full border border-line bg-white py-1 pl-1 pr-3 text-sm font-medium transition-colors hover:border-chocolate/30"
         >
           <span className="flex size-8 items-center justify-center rounded-full bg-terracotta-tint text-xs font-bold text-terracotta-deep" aria-hidden>{initials(displayName)}</span>
-          <span className="max-w-32 truncate max-sm:hidden">{displayName}</span>
+          <span className="max-w-44 truncate max-sm:hidden">{displayName}</span>
         </button>
       ) : (
         <IconButton label="Account menu" icon={User} aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((o) => !o)} />

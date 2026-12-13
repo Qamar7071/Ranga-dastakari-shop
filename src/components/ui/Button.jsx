@@ -9,7 +9,6 @@ import { Loader2 } from 'lucide-react'
  * ghost     text only, cream on hover
  * light / outlineLight  for dark backgrounds
  * danger, sage          special cases
- * (outline and dark are older names for secondary and primary)
  */
 const VARIANTS = {
   primary: 'bg-chocolate text-ivory hover:bg-chocolate-dark shadow-soft',
@@ -21,8 +20,6 @@ const VARIANTS = {
   danger: 'bg-danger text-white hover:bg-[#8a2f23]',
   sage: 'bg-sage text-chocolate hover:bg-[#82997d]',
 }
-VARIANTS.outline = VARIANTS.secondary
-VARIANTS.dark = VARIANTS.primary
 
 const SIZES = {
   sm: 'h-9 px-4 text-sm',

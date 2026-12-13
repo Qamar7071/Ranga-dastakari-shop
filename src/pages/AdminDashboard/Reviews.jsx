@@ -71,7 +71,7 @@ export default function Reviews() {
                 </div>
                 <div className="flex shrink-0 gap-1.5">
                   {r.isDemo && <Badge tone="muted">Sample</Badge>}
-                  <Badge tone={r.approved ? 'sage' : 'rose'}>{r.approved ? 'Live' : 'Pending'}</Badge>
+                  <Badge tone={r.approved ? 'sage' : 'accent'}>{r.approved ? 'Live' : 'Pending'}</Badge>
                 </div>
               </div>
               <p className="mt-2 flex-1 text-sm leading-relaxed">{r.text}</p>
@@ -79,9 +79,9 @@ export default function Reviews() {
                 {r.userName} · {formatDate(r.createdAt)} · <Link to={`/product/${catalog.getById(r.productId)?.slug || ''}`} className="underline">{r.productName}</Link>
                 {r.orderId && <> · <Link to={`/admin/orders/${r.orderId}`} className="underline">order</Link></>}
               </p>
-              <div className="mt-4 flex flex-wrap gap-2 border-t border-beige pt-4">
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-cream pt-4">
                 {r.approved ? (
-                  <Button size="sm" variant="outline" icon={EyeOff} loading={busyId === r.id} onClick={() => act(r, hideReview, 'Review hidden')}>Hide</Button>
+                  <Button size="sm" variant="secondary" icon={EyeOff} loading={busyId === r.id} onClick={() => act(r, hideReview, 'Review hidden')}>Hide</Button>
                 ) : (
                   <Button size="sm" variant="sage" icon={Check} loading={busyId === r.id} onClick={() => act(r, approveReview, 'Review approved')}>Approve</Button>
                 )}

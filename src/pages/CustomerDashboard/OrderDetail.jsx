@@ -62,7 +62,7 @@ function OrderView({ order }) {
 
   return (
     <div>
-      <Link to="/account/orders" className="inline-flex items-center gap-1.5 text-sm font-semibold muted hover:text-ink"><ArrowLeft className="size-4" /> My orders</Link>
+      <Link to="/account/orders" className="inline-flex items-center gap-1.5 text-sm font-semibold muted hover:text-chocolate"><ArrowLeft className="size-4" /> My orders</Link>
       <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="display text-4xl sm:text-5xl">{order.orderCode}</h1>
@@ -75,8 +75,8 @@ function OrderView({ order }) {
         <section className="card-surface p-6" aria-labelledby="progress-title">
           <h2 id="progress-title" className="mb-6 font-semibold">Order progress</h2>
           <StatusTimeline order={order} />
-          {order.delivery?.trackingNo && <p className="mt-6 rounded-xl bg-beige/60 px-4 py-3 text-sm">Courier tracking no: <strong>{order.delivery.trackingNo}</strong></p>}
-          <div className="mt-6 flex flex-wrap gap-3 border-t border-beige pt-6">
+          {order.delivery?.trackingNo && <p className="mt-6 rounded-xl bg-cream/60 px-4 py-3 text-sm">Courier tracking no: <strong>{order.delivery.trackingNo}</strong></p>}
+          <div className="mt-6 flex flex-wrap gap-3 border-t border-cream pt-6">
             <WhatsAppButton size="sm" phone={store.whatsapp} text={`Assalam o Alaikum! I have a question about my order ${order.orderCode}.`}>Ask about this order</WhatsAppButton>
             {canCancel && <Button size="sm" variant="ghost" icon={XCircle} className="text-danger" onClick={() => setConfirmCancel(true)}>Cancel order</Button>}
           </div>
@@ -88,7 +88,7 @@ function OrderView({ order }) {
             <h2 id="items-title" className="mb-5 font-semibold">Items</h2>
             <OrderItems order={order} />
             {delivered && (
-              <div className="mt-6 space-y-2 border-t border-beige pt-5">
+              <div className="mt-6 space-y-2 border-t border-cream pt-5">
                 <p className="text-sm font-semibold">Share your experience</p>
                 {order.items.map((item) => (
                   <div key={item.productId} className="flex items-center justify-between gap-3 text-sm">
@@ -96,7 +96,7 @@ function OrderView({ order }) {
                     {reviewed.has(item.productId) ? (
                       <span className="flex items-center gap-1 text-[#3E4630]"><CheckCircle2 className="size-4" /> Reviewed</span>
                     ) : (
-                      <Button size="sm" variant="outline" icon={Star} onClick={() => setReviewItem(item)}>Write a review</Button>
+                      <Button size="sm" variant="secondary" icon={Star} onClick={() => setReviewItem(item)}>Write a review</Button>
                     )}
                   </div>
                 ))}

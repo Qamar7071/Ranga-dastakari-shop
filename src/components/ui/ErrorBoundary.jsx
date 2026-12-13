@@ -20,8 +20,8 @@ export class ErrorBoundary extends Component {
         <h1 className="display text-5xl sm:text-6xl">A stitch slipped</h1>
         <p className="mt-4 max-w-md muted">This page hit an unexpected problem. Reloading usually fixes it. If it keeps happening, please contact us.</p>
         <div className="mt-8 flex gap-3">
-          <button type="button" onClick={() => window.location.reload()} className="rounded-full bg-ink px-6 py-3 font-semibold text-cream">Reload page</button>
-          <a href="/" className="rounded-full border border-ink px-6 py-3 font-semibold">Go home</a>
+          <button type="button" onClick={() => window.location.reload()} className="rounded-full bg-chocolate px-6 py-3 font-semibold text-cream">Reload page</button>
+          <a href="/" className="rounded-full border border-chocolate px-6 py-3 font-semibold">Go home</a>
         </div>
       </div>
     )

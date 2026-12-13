@@ -46,7 +46,7 @@ export default function Orders() {
 
   return (
     <div>
-      <AdminHeader title="Orders" description="Open an order to accept it, set the final price and move it through each stage." actions={<Button variant="outline" size="sm" onClick={download}>Export CSV</Button>} />
+      <AdminHeader title="Orders" description="Open an order to accept it, set the final price and move it through each stage." actions={<Button variant="secondary" size="sm" onClick={download}>Export CSV</Button>} />
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <Tabs value={filter.id} onChange={(id) => setParams(id === 'all' ? {} : { status: id }, { replace: true })} tabs={FILTERS.map((f) => ({ id: f.id, label: f.label, count: orders.filter(f.test).length }))} />
         <SearchInput value={q} onChange={setQ} placeholder="Search code, name, phone" className="lg:max-w-xs" />

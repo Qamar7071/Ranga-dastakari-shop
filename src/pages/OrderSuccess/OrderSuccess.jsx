@@ -25,11 +25,11 @@ export default function OrderSuccess() {
         <p className="eyebrow mt-5">Order received</p>
         <h1 className="display mt-2 text-5xl sm:text-7xl">Thank you, {order.customer.name.split(' ')[0]}!</h1>
         <p className="mx-auto mt-4 max-w-xl text-lg muted">
-          Your order <strong className="text-ink">{order.orderCode}</strong> has been placed. We will review it and confirm the final price with you on WhatsApp.
+          Your order <strong className="text-chocolate">{order.orderCode}</strong> has been placed. We will review it and confirm the final price with you on WhatsApp.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <WhatsAppButton phone={store.whatsapp} text={orderConfirmationText(order, store.name)} size="lg">Confirm on WhatsApp</WhatsAppButton>
-          <Button to={`/account/orders/${order.id}`} variant="outline" size="lg" iconRight={ArrowRight}>Track this order</Button>
+          <Button to={`/account/orders/${order.id}`} variant="secondary" size="lg" iconRight={ArrowRight}>Track this order</Button>
         </div>
         <p className="mt-3 text-xs muted">The WhatsApp button opens a pre-written message. Press send to share your order details with us.</p>
       </div>

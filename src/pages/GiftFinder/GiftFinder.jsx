@@ -46,12 +46,12 @@ export default function GiftFinder() {
       <header className="max-w-3xl">
         <p className="eyebrow mb-3">Gift Finder</p>
         <h1 className="display text-5xl sm:text-7xl" data-reveal="lines">
-          Find the <span className="accent text-rose">perfect</span> handmade gift
+          Find the <span className="accent text-terracotta-dark">perfect</span> handmade gift
         </h1>
         <p className="mt-4 text-lg muted">Choose the occasion and we will show the pieces that fit. Everything can be wrapped as a gift.</p>
       </header>
 
-      <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" role="list" aria-label="Occasions">
+      <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4" role="list" aria-label="Occasions">
         {occasions.map((o) => {
           const Icon = ICONS[o.id] || Sparkles
           const on = o.id === occasionId
@@ -61,10 +61,10 @@ export default function GiftFinder() {
               role="listitem"
               aria-pressed={on}
               onClick={() => navigate(on ? '/gifts' : `/gifts/${o.id}`, { replace: true })}
-              className={`group flex flex-col items-start gap-6 rounded-[var(--radius-card)] p-5 text-left transition-all duration-500 ${on ? 'bg-ink text-cream' : 'bg-white hover:-translate-y-1 hover:shadow-lg'}`}
+              className={`group flex flex-col items-start gap-3 rounded-[var(--radius-card)] border p-4 text-left transition-all duration-300 max-sm:last:odd:col-span-2 sm:flex-row sm:items-center sm:gap-4 sm:p-5 ${on ? 'border-chocolate bg-chocolate text-cream' : 'border-line bg-white hover:-translate-y-0.5 hover:shadow-lift'}`}
             >
-              <span className={`flex size-12 items-center justify-center rounded-full transition-colors ${on ? 'bg-rose-soft text-white' : 'bg-beige text-rose group-hover:bg-rose-soft group-hover:text-white'}`}><Icon className="size-5" aria-hidden /></span>
-              <span className="display text-2xl">{o.label}</span>
+              <span className={`flex size-10 shrink-0 items-center justify-center rounded-full transition-colors sm:size-12 ${on ? 'bg-terracotta text-white' : 'bg-cream text-terracotta-dark group-hover:bg-terracotta group-hover:text-white'}`}><Icon className="size-5" aria-hidden /></span>
+              <span className="display min-w-0 text-lg leading-tight sm:text-h3">{o.label}</span>
             </button>
           )
         })}
@@ -75,14 +75,14 @@ export default function GiftFinder() {
           <EmptyState icon={Gift} title="Pick an occasion to begin" description="We will suggest handmade pieces that suit it, from little tokens to heirlooms." />
         ) : (
           <>
-            <div className="mb-8 flex flex-col gap-5 rounded-[var(--radius-card)] bg-beige p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mb-8 flex flex-col gap-5 rounded-[var(--radius-card)] bg-cream p-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="display text-4xl">{occasion.label}</h2>
                 <p className="mt-1 max-w-xl muted">{occasion.blurb}</p>
               </div>
               <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Budget">
                 {BUDGETS.map((b) => (
-                  <button type="button" key={b.id} role="radio" aria-checked={budget === b.id} onClick={() => setBudget(b.id)} className={`rounded-full px-4 py-2 text-sm font-semibold ${budget === b.id ? 'bg-ink text-cream' : 'bg-white hover:bg-cream'}`}>
+                  <button type="button" key={b.id} role="radio" aria-checked={budget === b.id} onClick={() => setBudget(b.id)} className={`rounded-full px-4 py-2 text-sm font-semibold ${budget === b.id ? 'bg-chocolate text-cream' : 'bg-white hover:bg-cream'}`}>
                     {b.label}
                   </button>
                 ))}
@@ -93,7 +93,7 @@ export default function GiftFinder() {
             ) : (
               <ProductGrid products={results} loading={loading} skeletons={4} />
             )}
-            <div className="mt-14 flex flex-col items-start gap-4 rounded-[var(--radius-card)] border border-dashed border-beige-dark p-6 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-14 flex flex-col items-start gap-4 rounded-[var(--radius-card)] border border-dashed border-line p-6 sm:flex-row sm:items-center sm:justify-between">
               <p className="font-semibold">Can't find it? We will make it from scratch for your {occasion.label.toLowerCase()}.</p>
               <Button to={`/customize?occasion=${occasion.id}`} icon={Sparkles}>Design it yourself</Button>
             </div>

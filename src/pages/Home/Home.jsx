@@ -16,6 +16,8 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { listLatestApproved } from '../../services/reviewService'
 import { HeroPhotos } from './HeroPhotos'
 import { StitchPattern } from '../../components/brand/StitchPattern'
+import { SampleBadge } from '../../components/ui/Badge'
+import { useShopPhotos } from '../../hooks/useShopPhotos'
 
 
 const FACTS = [
@@ -32,7 +34,8 @@ const STEPS = [
   { title: 'Track your order', text: 'Follow each stage from your dashboard and pay cash when it arrives.' },
 ]
 
-const textLink = 'inline-flex items-center gap-1 whitespace-nowrap text-sm font-semibold text-terracotta-dark hover:underline'
+// py-2/-my-2 gives the link a finger-sized tap area without moving the layout.
+const textLink = '-my-2 inline-flex items-center gap-1 whitespace-nowrap py-2 text-sm font-semibold text-terracotta-dark hover:underline'
 
 export default function Home() {
   useDocumentTitle('')
@@ -47,10 +50,21 @@ export default function Home() {
     const rest = withPhoto.filter((p) => !p.featured).sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
     return [...withPhoto.filter((p) => p.featured), ...rest].slice(0, 3)
   }, [products])
+  // The custom-order band shows one of the shop's own photos that the hero is not already using.
+  const { photos } = useShopPhotos()
+  const bandPhoto = useMemo(() => {
+    const inHero = new Set(heroPicks.map((p) => p.images[0].url))
+    return photos.find((p) => !inHero.has(p.url)) || photos[0]
+  }, [photos, heroPicks])
   const newest = useMemo(
     () => [...products].sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)).slice(0, 12),
     [products],
   )
+  const photoByCategory = useMemo(() => {
+    const m = {}
+    products.forEach((p) => { if (!m[p.categoryId] && p.images?.[0]?.url) m[p.categoryId] = p.images[0].url })
+    return m
+  }, [products])
   const countByCategory = useMemo(() => {
     const m = {}
     products.forEach((p) => { m[p.categoryId] = (m[p.categoryId] || 0) + 1 })
@@ -69,7 +83,7 @@ export default function Home() {
           <p className="mt-5 max-w-lg text-lg text-muted">
             Shop handmade crochet, or customize a piece with your colours, size and name and see an estimated price before you order.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button to="/shop" variant="accent" size="lg" iconRight={ArrowRight}>Shop now</Button>
             <Button to="/customize" variant="secondary" size="lg" icon={Sparkles}>Customize a piece</Button>
           </div>
@@ -97,7 +111,7 @@ export default function Home() {
                 ? Array.from({ length: 6 }).map((_, i) => <div key={i}><Skeleton className="aspect-[4/5] rounded-[var(--radius-card)]" /><Skeleton className="mt-3 h-4 w-2/3" /></div>)
                 : categories.slice(0, 6).map((c, i) => (
                     <Reveal key={c.id} delay={i * 0.05}>
-                      <CollectionTile category={c} count={countByCategory[c.id] || 0} />
+                      <CollectionTile category={c} count={countByCategory[c.id] || 0} fallbackImage={photoByCategory[c.id]} />
                     </Reveal>
                   ))}
             </div>
@@ -128,9 +142,9 @@ export default function Home() {
           <Reveal className="relative overflow-hidden rounded-[1.5rem] bg-chocolate px-7 py-16 text-ivory sm:px-14 sm:py-24">
             <StitchPattern className="text-ivory/[0.07]" />
             <div className="relative mx-auto max-w-3xl text-center">
-              <p className="eyebrow !text-[#E9B7A3]">Made slowly, by hand</p>
+              <p className="eyebrow text-terracotta-light">Made slowly, by hand</p>
               <h2 id="craft-title" className="display mt-5 text-[1.9rem] leading-[1.15] sm:text-[2.9rem]">
-                Every piece begins as a single loop of yarn, and grows <span className="accent text-[#E9B7A3]">one stitch at a time.</span>
+                Every piece begins as a single loop of yarn, and grows <span className="accent text-terracotta-light">one stitch at a time.</span>
               </h2>
               <p className="mx-auto mt-6 max-w-xl text-ivory/80">
                 Nothing here comes off a machine. Each order is crocheted by hand, so no two pieces are ever exactly alike.
@@ -213,11 +227,14 @@ export default function Home() {
             <Reveal>
               <SectionHeading eyebrow="Reviews" title="What buyers say" id="reviews-title" size="md" className="mb-8" />
             </Reveal>
-            <div className="grid gap-4 md:grid-cols-3">
+            {/* A swipeable row on phones, three columns from tablets up. */}
+            <ul className="scrollbar-none -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pb-0">
               {reviews.data.slice(0, 3).map((r, i) => (
-                <Reveal key={r.id} delay={i * 0.06}><ReviewCard review={r} showProduct /></Reveal>
+                <Reveal as="li" key={r.id} delay={i * 0.06} className="w-[85%] shrink-0 snap-start md:w-auto">
+                  <ReviewCard review={r} showProduct />
+                </Reveal>
               ))}
-            </div>
+            </ul>
           </section>
         )}
 
@@ -225,7 +242,7 @@ export default function Home() {
         <section className="container-x" aria-labelledby="custom-title">
           <Reveal className="grid items-center overflow-hidden rounded-[1.5rem] bg-chocolate text-ivory lg:grid-cols-[1.1fr_1fr]">
             <div className="p-8 sm:p-12">
-              <p className="eyebrow !text-[#E9B7A3]">Made for you</p>
+              <p className="eyebrow text-terracotta-light">Made for you</p>
               <h2 id="custom-title" className="display mt-3 text-[2rem] sm:text-h1">Have something special in mind?</h2>
               <p className="mt-4 max-w-md text-ivory/85">
                 Choose the colours, size and name you want. Every piece is made by hand, and we confirm the price with you before we start.
@@ -235,8 +252,15 @@ export default function Home() {
                 <Button to="/contact" variant="outlineLight" icon={Mail}>Ask us</Button>
               </div>
             </div>
-            <div className="h-full min-h-[260px]">
-              <img src="/demo/freeform-mandala-process.webp" alt="Freeform crochet mandala with yarn, hook and scissors" className="h-full w-full object-cover" loading="lazy" />
+            <div className="relative aspect-[4/3] min-h-[260px] bg-chocolate-dark lg:aspect-auto lg:h-full">
+              {bandPhoto ? (
+                <>
+                  <img src={bandPhoto.url} alt={bandPhoto.alt} className="h-full w-full object-cover" loading="lazy" />
+                  {bandPhoto.isDemo && <SampleBadge className="absolute left-3 top-3" />}
+                </>
+              ) : (
+                <StitchPattern className="text-ivory/10" />
+              )}
             </div>
           </Reveal>
         </section>

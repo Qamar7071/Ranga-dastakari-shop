@@ -14,10 +14,6 @@ const TONES = {
   green: 'bg-status-green text-status-green-ink',
   blue: 'bg-status-blue text-status-blue-ink',
 }
-// Older tone names used by pages not rebuilt yet.
-TONES.beige = TONES.neutral
-TONES.rose = TONES.accent
-TONES.ink = TONES.dark
 
 export function Badge({ tone = 'neutral', children, className = '', icon: Icon }) {
   return (
@@ -28,10 +24,10 @@ export function Badge({ tone = 'neutral', children, className = '', icon: Icon }
   )
 }
 
-/** Marks demo inventory so it is never mistaken for real stock. */
-export function SampleBadge({ className = '' }) {
+/** Marks demo inventory so it is never mistaken for real stock. White on photos; `onSurface` on cards. */
+export function SampleBadge({ className = '', onSurface = false }) {
   return (
-    <Badge tone="white" className={className}>
+    <Badge tone={onSurface ? 'neutral' : 'white'} className={className}>
       Sample
     </Badge>
   )

@@ -18,7 +18,7 @@ export function CareCard({ product, orderCode, printable = false }) {
     { icon: Sparkles, label: 'Good to know', text: care.notes },
   ]
   return (
-    <div className="relative overflow-hidden rounded-[var(--radius-card)] border border-beige-dark bg-cream p-6 sm:p-8">
+    <div className="relative overflow-hidden rounded-[var(--radius-card)] border border-line bg-cream p-6 sm:p-8">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="eyebrow">Digital care card</p>
@@ -30,7 +30,7 @@ export function CareCard({ product, orderCode, printable = false }) {
       <dl className="mt-6 grid gap-5 sm:grid-cols-2">
         {rows.map(({ icon: Icon, label, text }) => (
           <div key={label} className="flex gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-beige text-rose"><Icon className="size-4" aria-hidden /></span>
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-cream text-terracotta-dark"><Icon className="size-4" aria-hidden /></span>
             <div>
               <dt className="text-sm font-semibold">{label}</dt>
               <dd className="mt-0.5 text-sm muted">{text}</dd>
@@ -38,9 +38,9 @@ export function CareCard({ product, orderCode, printable = false }) {
           </div>
         ))}
       </dl>
-      {product?.materials?.length > 0 && <p className="mt-6 border-t border-beige-dark pt-4 text-xs muted">Materials: {product.materials.join(', ')}</p>}
+      {product?.materials?.length > 0 && <p className="mt-6 border-t border-line pt-4 text-xs muted">Materials: {product.materials.join(', ')}</p>}
       {printable && (
-        <button type="button" onClick={() => window.print()} className="no-print mt-5 inline-flex items-center gap-2 text-sm font-semibold text-rose">
+        <button type="button" onClick={() => window.print()} className="no-print mt-5 inline-flex items-center gap-2 text-sm font-semibold text-terracotta-dark">
           <Printer className="size-4" /> Print care card
         </button>
       )}

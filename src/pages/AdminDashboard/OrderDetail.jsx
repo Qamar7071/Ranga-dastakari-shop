@@ -121,7 +121,7 @@ function OrderAdminView({ order }) {
           {order.status === 'received' && (
             <Panel title="Review this order">
               <div className="grid gap-6 lg:grid-cols-2">
-                <div className="space-y-4 rounded-2xl bg-sage-light/50 p-4">
+                <div className="space-y-4 rounded-2xl bg-sage-tint/50 p-4">
                   <p className="flex items-center gap-2 font-semibold"><CheckCircle2 className="size-5" /> Accept</p>
                   <Input id="finalPrice" label="Final price (Rs)" type="number" min="0" value={finalPrice} onChange={(e) => setFinalPrice(e.target.value)} error={errors.finalPrice} hint={`Customer’s estimate: ${formatPrice(order.pricing.estimatedTotal)} (incl. delivery)`} />
                   <Input id="priceNote" label="Note to customer" placeholder="Optional, e.g. ‘Includes gift wrapping’" value={priceNote} onChange={(e) => setPriceNote(e.target.value)} />
@@ -138,7 +138,7 @@ function OrderAdminView({ order }) {
 
           {forward.length > 0 && order.status !== 'received' && (
             <Panel title="Update status">
-              <p className="mb-4 text-sm muted">Current status: <strong className="text-ink">{statusLabel(order.status)}</strong>. Customers see each change on their timeline straight away.</p>
+              <p className="mb-4 text-sm muted">Current status: <strong className="text-chocolate">{statusLabel(order.status)}</strong>. Customers see each change on their timeline straight away.</p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input id="status-note" label="Note for the timeline" placeholder="Optional" value={note} onChange={(e) => setNote(e.target.value)} />
                 {forward.includes('dispatched') && <Input id="tracking" label="Courier tracking number" placeholder="Optional" value={tracking} onChange={(e) => setTracking(e.target.value)} />}
@@ -180,13 +180,13 @@ function OrderAdminView({ order }) {
           </Panel>
           <Panel title="Payment">
             <p className="text-sm">{order.payment.method === 'cod' ? 'Cash on Delivery' : 'Confirm on WhatsApp'} · <strong>{order.payment.status === 'paid' ? 'Paid' : 'Unpaid'}</strong></p>
-            <Button className="mt-3" size="sm" variant="outline" loading={busy === 'pay'} onClick={() => run('pay', () => setPaymentStatus(order, order.payment.status === 'paid' ? 'unpaid' : 'paid'), 'Payment status updated')}>
+            <Button className="mt-3" size="sm" variant="secondary" loading={busy === 'pay'} onClick={() => run('pay', () => setPaymentStatus(order, order.payment.status === 'paid' ? 'unpaid' : 'paid'), 'Payment status updated')}>
               Mark as {order.payment.status === 'paid' ? 'unpaid' : 'paid'}
             </Button>
           </Panel>
           <Panel title="Private note">
             <Textarea id="admin-note" rows={3} placeholder="Only admins can see this" value={adminNote} onChange={(e) => setAdminNote(e.target.value)} />
-            <Button className="mt-3" size="sm" variant="outline" icon={Save} loading={busy === 'note'} onClick={() => run('note', () => saveAdminNote(order, adminNote.trim()), 'Note saved')}>Save note</Button>
+            <Button className="mt-3" size="sm" variant="secondary" icon={Save} loading={busy === 'note'} onClick={() => run('note', () => saveAdminNote(order, adminNote.trim()), 'Note saved')}>Save note</Button>
           </Panel>
           {canCancel && (
             <Button variant="ghost" icon={Ban} className="w-full text-danger" onClick={() => setConfirmCancel(true)}>Cancel this order</Button>

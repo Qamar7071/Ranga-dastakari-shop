@@ -14,7 +14,7 @@ export function WhatsAppButton({ phone, text, children = 'Chat on WhatsApp', cla
   const h = size === 'lg' ? 'h-14 px-8' : size === 'sm' ? 'h-9 px-4 text-sm' : 'h-11 px-6'
   if (!href) {
     return (
-      <span className={`inline-flex ${h} items-center justify-center gap-2 rounded-full bg-[#ECE9E1] font-semibold text-ink-soft ${className}`} title="The shop has not added a WhatsApp number yet">
+      <span className={`inline-flex ${h} items-center justify-center gap-2 rounded-full bg-[#ECE9E1] font-semibold text-muted ${className}`} title="The shop has not added a WhatsApp number yet">
         <WhatsAppIcon className="size-5" /> WhatsApp not set up yet
       </span>
     )

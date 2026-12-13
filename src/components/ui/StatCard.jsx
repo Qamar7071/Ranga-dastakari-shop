@@ -8,9 +8,9 @@ export function StatCard({ label, value, hint, icon: Icon, tone = 'white', to })
     dark: 'bg-chocolate text-ivory',
     sage: 'bg-sage-tint',
   }
-  tones.rose = tones.accent
-  tones.ink = tones.dark
   const soft = tone === 'white' || tone === 'sage'
+  // "Rs 38,260": a small currency label keeps the figure on one line in narrow cards.
+  const money = typeof value === 'string' && value.match(/^Rs\s?(.+)$/)
   const body = (
     <div className={`h-full rounded-[var(--radius-card)] p-5 shadow-soft ${tones[tone] || tones.white}`}>
       <div className="flex items-center justify-between gap-3">
@@ -21,7 +21,9 @@ export function StatCard({ label, value, hint, icon: Icon, tone = 'white', to })
           </span>
         )}
       </div>
-      <p className="display mt-3 text-h1">{value}</p>
+      <p className="display mt-3 text-[2rem] leading-tight tabular-nums [overflow-wrap:anywhere] xl:text-h1">
+        {money ? <><span className="mr-1.5 font-sans text-base font-semibold opacity-80">Rs</span>{money[1]}</> : value}
+      </p>
       {hint && <p className={`mt-1 text-xs ${soft ? 'text-muted' : 'opacity-90'}`}>{hint}</p>}
     </div>
   )

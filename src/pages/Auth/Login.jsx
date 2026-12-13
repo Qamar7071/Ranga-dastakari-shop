@@ -27,10 +27,10 @@ export default function Login() {
   })
 
   return (
-    <AuthShell title="Welcome" accent="back" subtitle="Log in to track your orders, manage your shop or check out.">
+    <AuthShell title="Welcome" accent="back" subtitle="Log in to check out, track your orders and keep a wishlist.">
       <form onSubmit={onSubmit} noValidate className="space-y-5">
         <Input label="Email" type="email" autoComplete="email" required {...form.bind('email')} />
-        <Input label="Password" type="password" autoComplete="current-password" required {...form.bind('password')} aside={<Link to="/forgot-password" className="text-xs font-semibold text-terracotta-dark hover:underline">Forgot password?</Link>} />
+        <Input label="Password" type="password" autoComplete="current-password" required {...form.bind('password')} aside={<Link to="/forgot-password" className="-my-1.5 inline-block py-1.5 text-xs font-semibold text-terracotta-dark hover:underline">Forgot password?</Link>} />
         <Button type="submit" variant="accent" size="lg" className="w-full" icon={LogIn} loading={form.submitting}>Log in</Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted">
