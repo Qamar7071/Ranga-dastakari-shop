@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { productImage } from '../../utils/product'
+import { ChevronLeft, ChevronRight, Palette } from 'lucide-react'
+import { productImage, isColourPreview } from '../../utils/product'
 
 /** Product photos: a large square image with previous/next buttons and a row of thumbnails. */
 export function ProductGallery({ product, active = 0, onChange }) {
@@ -17,6 +17,11 @@ export function ProductGallery({ product, active = 0, onChange }) {
         onKeyDown={(e) => { if (!many) return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1) }}
       >
         <img key={current.url} src={current.url} alt={current.alt || product.name} className="h-full w-full animate-fade-up object-cover" />
+        {isColourPreview(current) && (
+          <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-chocolate shadow-soft">
+            <Palette className="size-3.5 text-terracotta-dark" aria-hidden /> Colour preview · digitally recoloured
+          </span>
+        )}
         {many && (
           <>
             <button type="button" onClick={() => go(-1)} className={`${arrow} left-3`} aria-label="Previous photo"><ChevronLeft className="size-5" /></button>
@@ -33,12 +38,17 @@ export function ProductGallery({ product, active = 0, onChange }) {
             <button
               type="button"
               key={img.url + n}
-              aria-label={`Show photo ${n + 1}`}
+              aria-label={`Show photo ${n + 1}${isColourPreview(img) ? ' (colour preview)' : ''}`}
               aria-current={n === i ? 'true' : undefined}
               onClick={() => onChange(n)}
-              className={`image-bed size-16 shrink-0 overflow-hidden rounded-xl ring-2 ring-offset-2 ring-offset-ivory transition sm:size-20 ${n === i ? 'ring-chocolate' : 'ring-transparent hover:ring-line'}`}
+              className={`image-bed relative size-16 shrink-0 overflow-hidden rounded-xl ring-2 ring-offset-2 ring-offset-ivory transition sm:size-20 ${n === i ? 'ring-chocolate' : 'ring-transparent hover:ring-line'}`}
             >
               <img src={img.url} alt="" loading="lazy" className="h-full w-full object-cover" />
+              {isColourPreview(img) && (
+                <span className="absolute bottom-1 right-1 flex size-5 items-center justify-center rounded-full bg-white/95 text-terracotta-dark" aria-hidden>
+                  <Palette className="size-3" />
+                </span>
+              )}
             </button>
           ))}
         </div>

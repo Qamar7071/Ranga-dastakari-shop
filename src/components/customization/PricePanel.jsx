@@ -1,6 +1,6 @@
-import { Info, CalendarClock } from 'lucide-react'
+import { Info, CalendarClock, Palette } from 'lucide-react'
 import { formatPrice, formatRange } from '../../utils/format'
-import { productImage, colorImageIndex } from '../../utils/product'
+import { productImage, colorImageIndex, isColourPreview } from '../../utils/product'
 
 export function PriceBreakdown({ est }) {
   if (!est) return null
@@ -28,12 +28,18 @@ export function PricePanel({ product, draft, est, delivery }) {
   const idx = product ? colorImageIndex(product, draft.colors?.[0]) : null
   const img = product ? productImage(product, idx ?? 0) : null
   const photoMatches = product && (idx !== null)
+  const preview = photoMatches && isColourPreview(product.images?.[idx])
   return (
     <div className="card-surface overflow-hidden">
       {product ? (
         <>
           <div className="relative aspect-[4/3] bg-cream">
             <img key={img} src={img} alt={product.name} className="h-full w-full animate-fade-up object-cover" />
+            {preview && (
+              <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-chocolate">
+                <Palette className="size-3.5 text-terracotta-dark" aria-hidden /> Colour preview
+              </span>
+            )}
             {draft.colors?.length > 0 && (
               <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-white/90 px-2 py-1.5 backdrop-blur">
                 {draft.colors.map((name) => {
@@ -48,6 +54,9 @@ export function PricePanel({ product, draft, est, delivery }) {
             <p className="font-semibold">{product.name}</p>
             {!photoMatches && draft.colors?.length > 0 && (
               <p className="mt-1 text-xs muted">Photo shows the original colours. Yours will be made in {draft.colors.join(' & ')}.</p>
+            )}
+            {preview && (
+              <p className="mt-1 text-xs muted">The photo was recoloured on a computer to preview {draft.colors[0]}. Real yarn can look a little different.</p>
             )}
             <div className="mt-4"><PriceBreakdown est={est} /></div>
             <div className="mt-4 flex items-end justify-between border-t border-cream pt-4">

@@ -25,6 +25,9 @@ export const isLowStock = (p) =>
 
 export const canBuy = (p) => p && p.availability !== 'out_of_stock'
 
+/** A photo recoloured on a computer to preview another yarn colour (not a photo of a real piece). */
+export const isColourPreview = (img) => img?.preview === true
+
 export function colorImageIndex(product, colorName) {
   const c = product?.colors?.find((x) => x.name === colorName)
   return Number.isInteger(c?.imageIndex) && product.images?.[c.imageIndex] ? c.imageIndex : null

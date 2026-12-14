@@ -4,7 +4,7 @@ import { Price } from '../../components/ui/Price'
 import { Stars } from '../../components/ui/RatingStars'
 import { WishlistButton } from '../../components/products/WishlistButton'
 import { useSettings } from '../../context/SettingsContext'
-import { productImage, priceRange, isLowStock } from '../../utils/product'
+import { productImage, priceRange, isLowStock, isColourPreview } from '../../utils/product'
 
 /** "Ready to ship" or "Made in 3–6 days": how soon the piece is ready to send. */
 export function dispatchLabel(p) {
@@ -23,7 +23,7 @@ export function dispatchLabel(p) {
 export function ProductCard({ product, className = '' }) {
   const { pricing } = useSettings()
   const range = priceRange(product, pricing)
-  const second = product.images?.[1]?.url
+  const second = product.images?.slice(1).find((img) => !isColourPreview(img))?.url
   const soldOut = product.availability === 'out_of_stock'
   const facts = [product.customizable && 'Customizable', dispatchLabel(product)].filter(Boolean)
 

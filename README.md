@@ -348,6 +348,14 @@ Add sample products**. It adds the six categories and the 19 **sample** products
 colours) in one click, from the browser. They carry a "Sample" badge, and **Remove demo data**
 takes them away again.
 
+On 13 of the sample products, picking a colour switches the photo. The first photo is the real one.
+The others are the same photo recoloured on a computer (`public/demo/<name>-<colour>.webp`). They are
+marked `preview: true`, and the site labels them **"Colour preview · digitally recoloured"**. The
+other 6 products have one photo, with the note "The photos show the original colours". If you added
+the sample products before this change, press **Remove demo data** and then **Add sample products**
+again to get the new photos. For your own products, link a colour to a real photo in the product
+editor ("Shown in photo …").
+
 Or, from your computer:
 1. In **Project settings → Service accounts**, click **Generate new private key** and save the file
    in the project folder as `service-account.json`.

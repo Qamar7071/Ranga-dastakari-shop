@@ -216,6 +216,12 @@ Is liye **Advance received** sirf apni app mein paisay dekh kar dabayein. Custom
 5. **Sir ko dikhane ke liye** sample products: **Products → Add sample products**. Ek click mein
    6 categories aur 19 sample products aa jaate hain, har product mein 5 rang. Har ek par "Sample"
    likha hota hai.
+   13 products par rang chunne se photo bhi badalti hai. Pehli photo asli hai. Baqi usi photo ko
+   computer par recolour kiya gaya hai, aur un par saaf likha hota hai **"Colour preview · digitally
+   recoloured"**. Agar sample products is update se pehle add kiye the, to pehle **Remove demo data**
+   dabayein, phir dobara **Add sample products**, taake nayi photos aa jaayein.
+   Apne asli products mein har rang ki asli photo laga kar product edit mein rang ke saamne
+   "Shown in photo …" chunein.
 6. Launch se pehle sample products hatane hon to: **Products → Remove demo data**. Aap ke apne
    products aur orders ko kuch nahi hota.
 

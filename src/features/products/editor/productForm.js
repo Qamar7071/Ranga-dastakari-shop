@@ -81,6 +81,6 @@ export function toProductData(form, { slug, category }) {
     status: form.status,
     story: { note: form.story.note.trim(), hoursToMake: form.story.hoursToMake ? Number(form.story.hoursToMake) : null, yarn: form.story.yarn.trim() },
     care: Object.fromEntries(Object.entries(form.care).map(([k, v]) => [k, (v || '').trim()])),
-    images: form.images.map(({ url, path, alt }) => ({ url, path: path || '', alt: alt || form.name.trim() })),
+    images: form.images.map(({ url, path, alt, preview }) => ({ url, path: path || '', alt: alt || form.name.trim(), ...(preview ? { preview: true } : {}) })),
   }
 }

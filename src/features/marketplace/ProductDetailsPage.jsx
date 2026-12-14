@@ -21,7 +21,7 @@ import { useRecentlyViewed } from '../../hooks/useRecentlyViewed'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { listApprovedReviews } from '../../services/reviewService'
 import { estimatePrice, estimateDelivery } from '../../utils/pricing'
-import { defaultSizeId, colorImageIndex, isLowStock, canBuy, productImage } from '../../utils/product'
+import { defaultSizeId, colorImageIndex, isColourPreview, isLowStock, canBuy, productImage } from '../../utils/product'
 import { formatPrice, formatRange, plural } from '../../utils/format'
 import { checkoutPlans, advanceVia } from '../../utils/payment'
 import { ProductGallery } from './ProductGallery'
@@ -98,7 +98,9 @@ function ProductView({ product }) {
     const idx = colorImageIndex(product, name)
     if (idx !== null) setActive(idx)
   }
-  const colorHasPhoto = colorImageIndex(product, color) !== null || product.colors?.[0]?.name === color
+  const colorIdx = colorImageIndex(product, color)
+  const colorHasPhoto = colorIdx !== null || product.colors?.[0]?.name === color
+  const colorIsPreview = colorIdx !== null && isColourPreview(product.images?.[colorIdx])
 
   const related = useMemo(
     () => products.filter((p) => p.categoryId === product.categoryId && p.id !== product.id).slice(0, 10),
@@ -168,6 +170,7 @@ function ProductView({ product }) {
               <div>
                 <ColorSwatches colors={product.colors} value={color} onChange={chooseColor} />
                 {!colorHasPhoto && <p className="mt-2 text-xs text-muted">The photos show the original colours. Yours will be made in {color}.</p>}
+                {colorIsPreview && <p className="mt-2 text-xs text-muted">The {color} photo is a colour preview: the real photo, recoloured on a computer. Real yarn can look a little different.</p>}
               </div>
             )}
             <SizeSelector sizes={product.sizes} value={sizeId} onChange={setSizeId} priceFor={(s) => formatPrice(estimatePrice(product, { sizeId: s.id, colors: [], qty: 1 }, pricing).unitPrice)} />

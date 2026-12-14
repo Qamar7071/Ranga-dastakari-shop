@@ -15,7 +15,7 @@ export function ColorsField({ colors, images, onChange, error }) {
             <input value={c.name} placeholder="Colour name" onChange={(e) => update(i, { name: e.target.value })} className="input-base" aria-label={`Colour ${i + 1} name`} />
             <select value={Number.isInteger(c.imageIndex) ? c.imageIndex : ''} onChange={(e) => update(i, { imageIndex: e.target.value === '' ? null : Number(e.target.value) })} className="input-base col-span-2 col-start-2 row-start-2 sm:col-span-1 sm:col-start-auto sm:row-start-auto" aria-label={`Photo for colour ${i + 1}`}>
               <option value="">No photo of this colour</option>
-              {images.map((_, k) => <option key={k} value={k}>Shown in photo {k + 1}</option>)}
+              {images.map((img, k) => <option key={k} value={k}>Shown in photo {k + 1}{img.preview ? ' (colour preview)' : ''}</option>)}
             </select>
             <button type="button" onClick={() => onChange(colors.filter((_, k) => k !== i))} className="rounded-full p-2 text-danger hover:bg-status-red" aria-label={`Remove colour ${i + 1}`}><Trash2 className="size-4" /></button>
           </div>

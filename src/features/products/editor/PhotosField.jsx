@@ -11,7 +11,10 @@ export function PhotosField({ images, uploading, onUpload, onMove, onRemove, err
         {images.map((img, i) => (
           <div key={img.url} className="group relative aspect-square overflow-hidden rounded-xl bg-cream">
             <img src={img.url} alt={img.alt || `Photo ${i + 1}`} className="h-full w-full object-cover" />
-            {i === 0 && <span className="absolute left-1.5 top-1.5 rounded-full bg-chocolate px-2 py-0.5 text-[0.65rem] font-bold text-ivory">Main</span>}
+            <div className="absolute left-1.5 top-1.5 flex flex-col items-start gap-1">
+              {i === 0 && <span className="rounded-full bg-chocolate px-2 py-0.5 text-[0.65rem] font-bold text-ivory">Main</span>}
+              {img.preview && <span className="rounded-full bg-white/95 px-2 py-0.5 text-[0.65rem] font-bold text-chocolate">Colour preview</span>}
+            </div>
             <div className="absolute inset-x-1 bottom-1 flex justify-between gap-1 sm:opacity-0 sm:transition-opacity sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
               <button type="button" onClick={() => onMove(i, -1)} disabled={i === 0} className="rounded-full bg-white/95 p-1.5 disabled:opacity-40" aria-label={`Move photo ${i + 1} earlier`}><ArrowLeft className="size-3.5" /></button>
               <button type="button" onClick={() => onRemove(i)} className="rounded-full bg-white/95 p-1.5 text-danger" aria-label={`Remove photo ${i + 1}`}><Trash2 className="size-3.5" /></button>
