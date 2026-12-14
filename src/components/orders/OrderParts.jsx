@@ -79,7 +79,12 @@ export function CustomizationDetails({ c, item }) {
           </div>
         ))}
       </dl>
-      {c?.referenceImage?.url && (
+      {c?.referenceImage?.url?.startsWith('data:') ? (
+        <figure className="mt-2 max-w-xs">
+          <img src={c.referenceImage.url} alt="Customer reference" className="w-full rounded-2xl bg-cream/60 object-contain" />
+          <figcaption className="mt-1 flex items-center gap-1.5 text-xs font-semibold"><ImageIcon className="size-3.5" aria-hidden /> Reference image from the customer</figcaption>
+        </figure>
+      ) : c?.referenceImage?.url && (
         <a href={c.referenceImage.url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-3 rounded-2xl bg-cream/60 p-2 pr-4 text-sm font-semibold hover:bg-cream">
           <img src={c.referenceImage.url} alt="Customer reference" className="size-14 rounded-xl object-cover" />
           <span className="flex items-center gap-1.5"><ImageIcon className="size-4" /> View reference image</span>

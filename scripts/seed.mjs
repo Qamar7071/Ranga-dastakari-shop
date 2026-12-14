@@ -84,7 +84,7 @@ async function seedCatalog() {
 }
 
 async function seedSettings() {
-  for (const name of ['store', 'pricing', 'catalog']) {
+  for (const name of ['store', 'pricing', 'catalog', 'payments']) {
     const ref = db.doc(`settings/${name}`)
     if ((await ref.get()).exists && !FORCE) continue
     await ref.set({ ...DEFAULT_SETTINGS[name], updatedAt: now() })
@@ -118,6 +118,15 @@ async function seedEmulatorExtras() {
   await setIfMissing(`users/${customer.uid}`, { name: TEST_USERS.customer.name, email: TEST_USERS.customer.email, phone: TEST_USERS.customer.phone, address, createdAt: Timestamp.fromDate(monthsAgo(7)), updatedAt: now() })
   console.log(`✓ test admin    ${TEST_USERS.admin.email} / ${TEST_USERS.admin.password}  (custom claim admin: true)`)
   console.log(`✓ test customer ${TEST_USERS.customer.email} / ${TEST_USERS.customer.password}`)
+
+  // Test account details so the advance-payment flow can be tried locally (emulator only).
+  await db.doc('settings/payments').set({
+    ...DEFAULT_SETTINGS.payments,
+    easypaisa: { title: 'Studio Owner (test)', number: '03001234567' },
+    bank: { bankName: 'Test Bank', title: 'Studio Owner (test)', account: 'PK00 TEST 0000 0000 0000 0000' },
+    updatedAt: now(),
+  }, { merge: true })
+  console.log('✓ test payment accounts (Easypaisa and bank, emulator only)')
 
   await setIfMissing('coupons/WELCOME10', { type: 'percent', value: 10, minOrder: 2000, active: true, expiresAt: null, usageLimit: 0, usedCount: 0, isDemo: true, createdAt: now(), updatedAt: now() })
   console.log('✓ sample coupon WELCOME10 (10% off orders over Rs 2,000)')
@@ -193,7 +202,10 @@ async function seedSampleOrders(customer, address) {
         province: address.province, postalCode: address.postalCode, notes: '',
         estimatedFrom: at(8), estimatedTo: at(12), trackingNo: ['dispatched', 'delivered'].includes(status) ? `TCS-SAMPLE-${1000 + i}` : '',
       },
-      payment: { method: i % 3 === 0 ? 'whatsapp' : 'cod', status: status === 'delivered' ? 'paid' : 'unpaid' },
+      // Every other sample order uses the 50% advance plan, the rest cash on delivery.
+      payment: i % 2 === 0
+        ? { plan: 'advance', method: i % 4 === 0 ? 'easypaisa' : 'bank', advancePercent: 50, status: status === 'delivered' ? 'paid' : confirmed && status !== 'confirmed' ? 'advance_paid' : 'unpaid' }
+        : { plan: 'cod', method: 'cod', advancePercent: 0, status: status === 'delivered' ? 'paid' : 'unpaid' },
       status,
       statusHistory: history,
       rejectionReason: status === 'rejected' ? history[1].note : '',

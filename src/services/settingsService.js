@@ -1,7 +1,7 @@
 import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore'
 import { db } from '../firebase/config'
 
-export const SETTINGS_DOCS = ['store', 'pricing', 'catalog']
+export const SETTINGS_DOCS = ['store', 'pricing', 'catalog', 'payments']
 
 export function subscribeSettings(cb, onError) {
   const unsubs = SETTINGS_DOCS.map((name) =>

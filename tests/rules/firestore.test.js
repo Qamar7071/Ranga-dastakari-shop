@@ -180,6 +180,65 @@ describe('orders', () => {
     await assertSucceeds(updateDoc(doc(admin(), 'orders/o1'), { status: 'confirmed', 'pricing.finalPrice': 2600 }))
     await assertFails(deleteDoc(doc(alice(), 'orders/o1')))
     await assertFails(deleteDoc(doc(admin(), 'orders/o1')))
+  })})
+
+describe('order payments (advance by Easypaisa or bank)', () => {
+  const advance = (pct = 50, method = 'easypaisa') => ({ plan: 'advance', method, advancePercent: pct, status: 'unpaid' })
+  const confirmedAdvanceOrder = (payment = advance()) => ({
+    ...newOrder(), createdAt: Timestamp.now(), status: 'confirmed', payment,
+    pricing: { ...newOrder().pricing, finalPrice: 2600, priceConfirmedAt: Timestamp.now() },
+  })
+  const report = (tid = 'TX12345678', method = 'easypaisa') => ({
+    'payment.status': 'advance_submitted', 'payment.advanceTid': tid, 'payment.advanceMethod': method,
+    'payment.advanceSubmittedAt': serverTimestamp(), updatedAt: serverTimestamp(),
+  })
+
+  it('a customer can choose the advance plan, only at the share the owner set', async () => {
+    await assertSucceeds(setDoc(doc(alice(), 'orders/o1'), newOrder(ALICE.uid, ALICE.email, { payment: advance(50, 'bank') })))
+    await assertSucceeds(setDoc(doc(alice(), 'orders/o2'), newOrder(ALICE.uid, ALICE.email, { payment: { plan: 'cod', method: 'cod', advancePercent: 0, status: 'unpaid' } })))
+    await assertFails(setDoc(doc(alice(), 'orders/o3'), newOrder(ALICE.uid, ALICE.email, { payment: advance(10) })))
+    await seed('settings/payments', { advancePercent: 30, allowCod: true })
+    await assertSucceeds(setDoc(doc(alice(), 'orders/o4'), newOrder(ALICE.uid, ALICE.email, { payment: advance(30) })))
+    await assertFails(setDoc(doc(alice(), 'orders/o5'), newOrder(ALICE.uid, ALICE.email, { payment: advance(50) })))
+  })
+  it('a new order cannot claim to be paid, or mix plans and methods', async () => {
+    await assertFails(setDoc(doc(alice(), 'orders/o1'), newOrder(ALICE.uid, ALICE.email, { payment: { ...advance(), status: 'advance_paid' } })))
+    await assertFails(setDoc(doc(alice(), 'orders/o2'), newOrder(ALICE.uid, ALICE.email, { payment: { ...advance(), method: 'cod' } })))
+    await assertFails(setDoc(doc(alice(), 'orders/o3'), newOrder(ALICE.uid, ALICE.email, { payment: { plan: 'cod', method: 'easypaisa', advancePercent: 0, status: 'unpaid' } })))
+    await assertFails(setDoc(doc(alice(), 'orders/o4'), newOrder(ALICE.uid, ALICE.email, { payment: { ...advance(), advanceTid: 'TX1234' } })))
+  })
+  it('after the price is confirmed, the customer can report the transaction ID and correct it', async () => {
+    await seed('orders/o1', confirmedAdvanceOrder())
+    await assertSucceeds(updateDoc(doc(alice(), 'orders/o1'), report()))
+    await assertSucceeds(updateDoc(doc(alice(), 'orders/o1'), report('BANK-99887766', 'bank')))
+    await assertFails(updateDoc(doc(bob(), 'orders/o1'), report()))
+  })
+  it('the customer cannot report before confirmation, mark it received, or touch anything else', async () => {
+    await seed('orders/o1', { ...newOrder(), createdAt: Timestamp.now(), payment: advance() })
+    await assertFails(updateDoc(doc(alice(), 'orders/o1'), report()))
+    await seed('orders/o2', confirmedAdvanceOrder())
+    await assertFails(updateDoc(doc(alice(), 'orders/o2'), { ...report(), 'payment.status': 'advance_paid' }))
+    await assertFails(updateDoc(doc(alice(), 'orders/o2'), { ...report(), 'payment.advancePercent': 1 }))
+    await assertFails(updateDoc(doc(alice(), 'orders/o2'), { ...report(), 'pricing.finalPrice': 1 }))
+    await assertFails(updateDoc(doc(alice(), 'orders/o2'), report('x')))
+    await assertFails(updateDoc(doc(alice(), 'orders/o2'), report('TX1234', 'cod')))
+    await seed('orders/o3', confirmedAdvanceOrder({ ...advance(), status: 'advance_paid' }))
+    await assertFails(updateDoc(doc(alice(), 'orders/o3'), report()))
+    await seed('orders/o4', confirmedAdvanceOrder({ plan: 'cod', method: 'cod', advancePercent: 0, status: 'unpaid' }))
+    await assertFails(updateDoc(doc(alice(), 'orders/o4'), report()))
+    await seed('orders/o5', { ...confirmedAdvanceOrder(), status: 'cancelled' })
+    await assertFails(updateDoc(doc(alice(), 'orders/o5'), report()))
+  })
+  it('only the owner marks the advance or the full amount as received', async () => {
+    await seed('orders/o1', confirmedAdvanceOrder())
+    await assertFails(updateDoc(doc(alice(), 'orders/o1'), { 'payment.status': 'paid', updatedAt: serverTimestamp() }))
+    await assertSucceeds(updateDoc(doc(admin(), 'orders/o1'), { 'payment.status': 'advance_paid', updatedAt: serverTimestamp() }))
+  })
+  it('only the owner can save the payment account details', async () => {
+    const details = { advancePercent: 50, allowCod: true, easypaisa: { title: 'Owner', number: '03001234567' }, bank: { bankName: '', title: '', account: '' } }
+    await assertFails(setDoc(doc(alice(), 'settings/payments'), details))
+    await assertSucceeds(setDoc(doc(admin(), 'settings/payments'), details))
+    await assertSucceeds(getDoc(doc(guest(), 'settings/payments')))
   })
 })
 

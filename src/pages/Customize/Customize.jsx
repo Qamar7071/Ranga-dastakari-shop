@@ -12,6 +12,7 @@ import { Modal } from '../../components/ui/Modal'
 import { PageLoader, EmptyState, Notice } from '../../components/ui/Feedback'
 import { useCatalog } from '../../context/CatalogContext'
 import { useSettings } from '../../context/SettingsContext'
+import { shopPaymentSentence } from '../../utils/payment'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { estimatePrice, estimateDelivery } from '../../utils/pricing'
 import { defaultSizeId, productImage, priceRange } from '../../utils/product'
@@ -56,7 +57,7 @@ export default function Customize() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const { products, loading, getBySlug, getById, categories } = useCatalog()
-  const { pricing, occasions } = useSettings()
+  const { pricing, occasions, payments } = useSettings()
   const [draft, setDraft] = useState(loadStudioDraft)
   const [ref, setRef] = useState(loadStudioRef)
   const [refBusy, setRefBusy] = useState(false)
@@ -324,7 +325,7 @@ export default function Customize() {
                 <p className="mt-1 text-sm muted">Estimated delivery {formatRange(delivery.from, delivery.to)}</p>
               </div>
               <Notice className="mt-6" tone="warn">
-                <strong>Estimated price.</strong> Custom orders may need a final price confirmation from us. We will message you on WhatsApp before we start. Nothing is charged online; you pay cash on delivery.
+                <strong>Estimated price.</strong> Custom orders may need a final price confirmation from us. We will message you on WhatsApp before we start. {shopPaymentSentence(payments)}
               </Notice>
               <Checkbox className="mt-5" id="agree" label="I understand the price is an estimate and will be confirmed before work begins." checked={agree} onChange={(e) => { setAgree(e.target.checked); setErrors({}) }} error={errors.agree} />
             </section>

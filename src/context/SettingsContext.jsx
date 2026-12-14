@@ -41,10 +41,12 @@ export function SettingsProvider({ children }) {
       ? { ...merge(DEFAULT_SETTINGS.pricing, stored.pricing), materialSurcharge: stored.pricing.materialSurcharge || {} }
       : DEFAULT_SETTINGS.pricing
     const catalog = merge(DEFAULT_SETTINGS.catalog, stored.catalog)
+    const payments = merge(DEFAULT_SETTINGS.payments, stored.payments)
     return {
       store,
       pricing,
       catalog,
+      payments,
       occasions: catalog.occasions?.length ? catalog.occasions : DEFAULT_SETTINGS.catalog.occasions,
       loading: !(loaded.store && loaded.pricing && loaded.catalog),
       raw: stored,

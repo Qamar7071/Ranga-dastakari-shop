@@ -23,6 +23,7 @@ import { listApprovedReviews } from '../../services/reviewService'
 import { estimatePrice, estimateDelivery } from '../../utils/pricing'
 import { defaultSizeId, colorImageIndex, isLowStock, canBuy, productImage } from '../../utils/product'
 import { formatPrice, formatRange, plural } from '../../utils/format'
+import { checkoutPlans, advanceVia } from '../../utils/payment'
 import { ProductGallery } from './ProductGallery'
 import { Shelf } from './Shelf'
 import { dispatchLabel } from './ProductCard'
@@ -54,7 +55,9 @@ export default function ProductDetailsPage() {
 
 function ProductView({ product }) {
   useDocumentTitle(product.name)
-  const { pricing } = useSettings()
+  const { pricing, payments } = useSettings()
+  const plans = checkoutPlans(payments)
+  const payVia = advanceVia(payments)
   const { products, categories } = useCatalog()
   const { add } = useBag()
   const { toast } = useToast()
@@ -184,9 +187,12 @@ function ProductView({ product }) {
             <WishlistButton productId={product.id} productName={product.name} withLabel />
           </div>
           {product.customizable && buyable && (
-            <Button to={`/customize/${product.slug}`} variant="secondary" size="lg" icon={Sparkles} className="mt-3 w-full">
-              Customize this piece
-            </Button>
+            <>
+              <Button to={`/customize/${product.slug}`} variant="secondary" size="lg" icon={Sparkles} className="mt-3 w-full">
+                Customize this piece
+              </Button>
+              <p className="mt-2 text-center text-sm muted">Pick your own colours, add a name, or send us a photo of how you want it.</p>
+            </>
           )}
 
           <ul className="mt-7 divide-y divide-line rounded-[var(--radius-card)] border border-line bg-white text-sm">
@@ -203,8 +209,20 @@ function ProductView({ product }) {
             <li className="flex gap-3 p-4">
               <Banknote className="mt-0.5 size-5 shrink-0 text-terracotta" aria-hidden />
               <span>
-                <span className="block font-semibold">Pay on delivery</span>
-                <span className="text-muted">No online payment. Pay cash when it arrives, or agree a bank transfer on WhatsApp.</span>
+                {plans[0] === 'advance' ? (
+                  <>
+                    <span className="block font-semibold">{payments.advancePercent}% advance, rest on delivery</span>
+                    <span className="text-muted">
+                      After we confirm the price, send the advance by {payVia} and pay the rest when it arrives.
+                      {plans.includes('cod') ? ' Full cash on delivery is also available.' : ''}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="block font-semibold">Pay on delivery</span>
+                    <span className="text-muted">Pay in cash when your order arrives. Nothing is charged on the website.</span>
+                  </>
+                )}
               </span>
             </li>
           </ul>

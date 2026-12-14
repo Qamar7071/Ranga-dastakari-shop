@@ -67,6 +67,9 @@ describe('order alert helpers', () => {
     expect(email.html).not.toContain('<b>Khan</b>')
     expect(email.html).toContain('&lt;b&gt;Khan&lt;/b&gt;')
     expect(email.replyTo).toBe('ayesha@example.com')
+    expect(email.text).toContain('Cash on delivery')
+    const advance = buildOrderEmail({ ...order, payment: { plan: 'advance', method: 'easypaisa', advancePercent: 50, status: 'unpaid' } }, { orderId: 'o1', siteUrl: 'https://shop.example' })
+    expect(advance.text).toContain('50% advance by Easypaisa, rest on delivery')
   })
 })
 

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Plus, Trash2, Save, Mail } from 'lucide-react'
 import { AdminHeader, Panel } from '../../components/admin/AdminUI'
 import { Button } from '../../components/ui/Button'
-import { Input, Textarea, Select } from '../../components/ui/Field'
+import { Input, Textarea, Select, Toggle } from '../../components/ui/Field'
 import { Tabs } from '../../components/ui/Tabs'
 import { PageLoader, Notice } from '../../components/ui/Feedback'
 import { PriceBreakdown } from '../../components/customization/PricePanel'
@@ -16,6 +16,7 @@ import { estimatePrice } from '../../utils/pricing'
 import { formatPrice } from '../../utils/format'
 import { normalizePhone } from '../../utils/whatsapp'
 import { slugify } from '../../utils/slug'
+import { advanceMethods } from '../../utils/payment'
 import { EMAIL_RE, PHONE_RE, friendlyFirebaseError } from '../../utils/validation'
 import { COMPLEXITY_OPTIONS } from '../../utils/constants'
 
@@ -320,6 +321,71 @@ const ALERT_MESSAGES = {
   network: 'Could not reach the website. Check your internet and try again.',
 }
 
+// ---------------- Payments ----------------
+/**
+ * How customers pay. There is no payment gateway: customers pay into these accounts from their own
+ * Easypaisa or banking app and type the transaction ID; the owner checks it before confirming.
+ */
+function PaymentsForm({ payments }) {
+  const { saving, save } = useSaver()
+  const [f, setF] = useState(() => ({ ...payments, easypaisa: { ...payments.easypaisa }, bank: { ...payments.bank } }))
+  const [errors, setErrors] = useState({})
+  const set = (patch) => setF((x) => ({ ...x, ...patch }))
+  const methods = advanceMethods(f)
+
+  const submit = async (e) => {
+    e.preventDefault()
+    const errs = {}
+    const pct = n(f.advancePercent)
+    if (!Number.isInteger(pct) || pct < 0 || pct > 100) errs.advancePercent = 'Enter a whole number from 0 to 100.'
+    if (f.easypaisa.number && !PHONE_RE.test(f.easypaisa.number.replace(/[\s-]/g, ''))) errs.easypaisa = 'Enter the Easypaisa mobile number, e.g. 03001234567.'
+    if (f.easypaisa.number && !f.easypaisa.title.trim()) errs.easypaisaTitle = 'Add the account title customers will see in their app.'
+    if (f.bank.account && (!f.bank.bankName.trim() || !f.bank.title.trim())) errs.bank = 'Add the bank name and account title too.'
+    setErrors(errs)
+    if (Object.keys(errs).length) return
+    await save('payments', {
+      advancePercent: pct,
+      allowCod: !!f.allowCod,
+      easypaisa: { title: f.easypaisa.title.trim(), number: f.easypaisa.number.replace(/[\s-]/g, '') },
+      bank: { bankName: f.bank.bankName.trim(), title: f.bank.title.trim(), account: f.bank.account.trim() },
+    }, 'Payment settings saved')
+  }
+
+  return (
+    <form onSubmit={submit} noValidate className="space-y-6">
+      <Notice tone="info">
+        No payment gateway is connected, so the website never takes money itself. Customers pay into the accounts below from their own
+        Easypaisa or banking app and type the transaction ID on their order page. Check it in your app before you mark the advance as received.
+      </Notice>
+      <Panel title="Advance payment">
+        <div className="grid max-w-2xl gap-5 sm:grid-cols-2">
+          <Input id="p-pct" type="number" min="0" max="100" step="1" label="Advance (% of the confirmed price)" hint="Customers pay this before you start, and the rest on delivery. 0 = no advance." value={f.advancePercent} error={errors.advancePercent} onChange={(e) => set({ advancePercent: e.target.value })} />
+          <div className="sm:pt-6">
+            <Toggle id="p-cod" label="Also allow full cash on delivery" description="Customers can choose to pay everything when it arrives." checked={f.allowCod} onChange={(v) => set({ allowCod: v })} />
+          </div>
+        </div>
+        {n(f.advancePercent) > 0 && methods.length === 0 && (
+          <p className="mt-4 text-sm text-status-amber-ink">Add an Easypaisa number or a bank account below, otherwise customers only see cash on delivery.</p>
+        )}
+      </Panel>
+      <Panel title="Easypaisa">
+        <div className="grid max-w-2xl gap-5 sm:grid-cols-2">
+          <Input id="p-ep-title" label="Account title" placeholder="As shown in Easypaisa" value={f.easypaisa.title} error={errors.easypaisaTitle} onChange={(e) => set({ easypaisa: { ...f.easypaisa, title: e.target.value } })} />
+          <Input id="p-ep-number" label="Easypaisa number" inputMode="tel" placeholder="03001234567" value={f.easypaisa.number} error={errors.easypaisa} onChange={(e) => set({ easypaisa: { ...f.easypaisa, number: e.target.value } })} />
+        </div>
+      </Panel>
+      <Panel title="Bank transfer">
+        <div className="grid max-w-2xl gap-5 sm:grid-cols-2">
+          <Input id="p-bank" label="Bank name" placeholder="e.g. Meezan Bank" value={f.bank.bankName} error={errors.bank} onChange={(e) => set({ bank: { ...f.bank, bankName: e.target.value } })} />
+          <Input id="p-bank-title" label="Account title" value={f.bank.title} onChange={(e) => set({ bank: { ...f.bank, title: e.target.value } })} />
+          <Input id="p-bank-acc" className="sm:col-span-2" label="Account number or IBAN" placeholder="PK36 MEZN 0000 0000 0000 0000" value={f.bank.account} onChange={(e) => set({ bank: { ...f.bank, account: e.target.value } })} />
+        </div>
+      </Panel>
+      <div className="flex justify-end"><Button type="submit" icon={Save} loading={saving}>Save payment settings</Button></div>
+    </form>
+  )
+}
+
 /** Owner: how new-order emails are set up, and a button that sends a real test email. */
 function OrderAlerts() {
   const [busy, setBusy] = useState(false)
@@ -355,14 +421,15 @@ function OrderAlerts() {
 
 export default function Settings() {
   useDocumentTitle('Settings')
-  const { store, pricing, occasions, loading } = useSettings()
+  const { store, pricing, occasions, payments, loading } = useSettings()
   const [tab, setTab] = useState('store')
   if (loading) return <PageLoader />
   return (
     <div>
-      <AdminHeader title="Settings" description="Store details, pricing rules, occasions and order alerts. Changes go live as soon as you save." />
-      <Tabs className="mb-6" value={tab} onChange={setTab} tabs={[{ id: 'store', label: 'Store' }, { id: 'pricing', label: 'Pricing rules' }, { id: 'occasions', label: 'Occasions' }, { id: 'alerts', label: 'Order alerts' }]} />
+      <AdminHeader title="Settings" description="Store details, payments, pricing rules, occasions and order alerts. Changes go live as soon as you save." />
+      <Tabs className="mb-6" value={tab} onChange={setTab} tabs={[{ id: 'store', label: 'Store' }, { id: 'payments', label: 'Payments' }, { id: 'pricing', label: 'Pricing rules' }, { id: 'occasions', label: 'Occasions' }, { id: 'alerts', label: 'Order alerts' }]} />
       {tab === 'store' && <StoreForm store={store} />}
+      {tab === 'payments' && <PaymentsForm payments={payments} />}
       {tab === 'pricing' && <PricingForm pricing={pricing} />}
       {tab === 'occasions' && <OccasionsForm occasions={occasions} savedIds={new Set(occasions.map((o) => o.id))} />}
       {tab === 'alerts' && <OrderAlerts />}

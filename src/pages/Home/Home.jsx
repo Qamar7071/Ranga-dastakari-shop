@@ -18,10 +18,12 @@ import { HeroPhotos } from './HeroPhotos'
 import { StitchPattern } from '../../components/brand/StitchPattern'
 import { SampleBadge } from '../../components/ui/Badge'
 import { useShopPhotos } from '../../hooks/useShopPhotos'
+import { useSettings } from '../../context/SettingsContext'
+import { shopPaymentShort } from '../../utils/payment'
 
 
 const FACTS = [
-  { icon: Truck, text: 'Cash on delivery' },
+  { icon: Truck, text: 'Cash on delivery', payment: true },
   { icon: BadgeCheck, text: 'Estimated price before you order' },
   { icon: PackageSearch, text: 'Track every step' },
 ]
@@ -31,7 +33,7 @@ const STEPS = [
   { title: 'Choose a piece', text: 'Browse the shop and start from something you love.' },
   { title: 'Customize it', text: 'Pick colours, size and a name. The estimated price updates as you go.' },
   { title: 'Confirm the price', text: 'We confirm the final price and timing with you before work starts.' },
-  { title: 'Track your order', text: 'Follow each stage from your dashboard and pay cash when it arrives.' },
+  { title: 'Track your order', text: 'Follow each stage from your dashboard and pay what is left when it arrives.' },
 ]
 
 // py-2/-my-2 gives the link a finger-sized tap area without moving the layout.
@@ -41,6 +43,7 @@ export default function Home() {
   useDocumentTitle('')
   const { products, categories, loading, error, reload } = useCatalog()
   const reviews = useAsync(() => listLatestApproved(6), [])
+  const { payments } = useSettings()
 
   const trending = useMemo(() => [...products].sort((a, b) => (b.popularity || 0) - (a.popularity || 0)).slice(0, 12), [products])
   const hasGiftIdeas = useMemo(() => products.some((p) => p.occasions?.length), [products])
@@ -88,8 +91,8 @@ export default function Home() {
             <Button to="/customize" variant="secondary" size="lg" icon={Sparkles}>Customize a piece</Button>
           </div>
           <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm">
-            {FACTS.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-2"><Icon className="size-4 text-terracotta" aria-hidden />{text}</li>
+            {FACTS.map(({ icon: Icon, text, payment }) => (
+              <li key={text} className="flex items-center gap-2"><Icon className="size-4 text-terracotta" aria-hidden />{payment ? shopPaymentShort(payments) : text}</li>
             ))}
           </ul>
         </Reveal>

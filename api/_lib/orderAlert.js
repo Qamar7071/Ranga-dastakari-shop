@@ -57,7 +57,12 @@ export function tokenPayload(token) {
 const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 const oneLine = (s, max = 80) => String(s ?? '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, max)
 const rs = (n) => `Rs ${Math.round(Number(n) || 0).toLocaleString('en-US')}`
-const PAYMENT = { cod: 'Cash on delivery', whatsapp: 'Confirm on WhatsApp' }
+const PAYMENT = { cod: 'Cash on delivery', whatsapp: 'Confirm on WhatsApp', easypaisa: 'Easypaisa', bank: 'Bank transfer' }
+const paymentLine = (p = {}) => {
+  const via = PAYMENT[p.method] || oneLine(p.method, 40)
+  const pct = Number(p.advancePercent)
+  return p.plan === 'advance' && pct > 0 ? `${pct}% advance by ${via}, rest on delivery` : via
+}
 
 /** Subject, plain text and HTML for the owner's "new order" email. Customer text is escaped. */
 export function buildOrderEmail(order, { orderId, siteUrl, storeName = 'Rang-o-Dastakari' }) {
@@ -77,7 +82,7 @@ export function buildOrderEmail(order, { orderId, siteUrl, storeName = 'Rang-o-D
     ['Phone', oneLine(order.customer?.phone || d.phone, 40)],
     ['Email', oneLine(order.customer?.email, 120)],
     ['Deliver to', [d.address, d.city, d.province].map((x) => oneLine(x, 120)).filter(Boolean).join(', ')],
-    ['Payment', PAYMENT[order.payment?.method] || oneLine(order.payment?.method, 40)],
+    ['Payment', paymentLine(order.payment)],
     ['Estimated total', `${rs(total)} (you confirm the final price)`],
   ].filter(([, v]) => v)
   const extras = [

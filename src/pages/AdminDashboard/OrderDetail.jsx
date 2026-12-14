@@ -15,6 +15,7 @@ import { useCatalog } from '../../context/CatalogContext'
 import { useSettings } from '../../context/SettingsContext'
 import { useToast } from '../../context/ToastContext'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
+import { AdminPaymentPanel } from '../../components/orders/PaymentPanel'
 import { confirmOrder, rejectOrder, advanceOrder, setPaymentStatus, saveAdminNote } from '../../services/orderService'
 import { getProduct } from '../../services/productService'
 import { useAsync } from '../../hooks/useAsync'
@@ -179,10 +180,7 @@ function OrderAdminView({ order }) {
             </div>
           </Panel>
           <Panel title="Payment">
-            <p className="text-sm">{order.payment.method === 'cod' ? 'Cash on Delivery' : 'Confirm on WhatsApp'} · <strong>{order.payment.status === 'paid' ? 'Paid' : 'Unpaid'}</strong></p>
-            <Button className="mt-3" size="sm" variant="secondary" loading={busy === 'pay'} onClick={() => run('pay', () => setPaymentStatus(order, order.payment.status === 'paid' ? 'unpaid' : 'paid'), 'Payment status updated')}>
-              Mark as {order.payment.status === 'paid' ? 'unpaid' : 'paid'}
-            </Button>
+            <AdminPaymentPanel order={order} busy={busy} onSet={(status, msg) => run('pay', () => setPaymentStatus(order, status), msg)} />
           </Panel>
           <Panel title="Private note">
             <Textarea id="admin-note" rows={3} placeholder="Only admins can see this" value={adminNote} onChange={(e) => setAdminNote(e.target.value)} />

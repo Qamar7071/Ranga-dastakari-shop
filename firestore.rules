@@ -68,7 +68,7 @@ service cloud.firestore {
 
     match /settings/{name} {
       allow read: if true;
-      allow write: if isAdmin() && name in ['store', 'pricing', 'catalog'];
+      allow write: if isAdmin() && name in ['store', 'pricing', 'catalog', 'payments'];
     }
 
     // ---------- coupons ----------
@@ -102,9 +102,7 @@ service cloud.firestore {
         && data().pricing.estimatedTotal is number && data().pricing.estimatedTotal >= 0
         && data().pricing.subtotal is number && data().pricing.subtotal >= 0
         && data().pricing.currency == 'PKR'
-        && data().payment.keys().hasOnly(['method', 'status'])
-        && data().payment.method in ['cod', 'whatsapp']
-        && data().payment.status == 'unpaid'
+        && validNewPayment(data().payment)
         && str(data().delivery.address, 3, 200)
         && str(data().delivery.city, 2, 80)
         && data().delivery.trackingNo == ''
@@ -117,7 +115,8 @@ service cloud.firestore {
         && data().createdAt == request.time;
 
       // Customers may only cancel their own order while it is still "received",
-      // or update the chat summary (last message, read time) on their own order.
+      // update the chat summary (last message, read time) on their own order,
+      // or report the transaction ID of the advance they sent (the owner then checks it).
       allow update: if isAdmin() || (
         signedIn()
         && resource.data.userId == request.auth.uid
@@ -132,6 +131,12 @@ service cloud.firestore {
         && resource.data.userId == request.auth.uid
         && changedOnly(['chat'])
         && customerChatUpdate()
+      ) || (
+        signedIn()
+        && resource.data.userId == request.auth.uid
+        && changedOnly(['payment', 'updatedAt'])
+        && data().updatedAt == request.time
+        && customerAdvanceSubmit()
       );
       allow delete: if false;
 
@@ -149,6 +154,39 @@ service cloud.firestore {
         allow update: if false;
         allow delete: if isAdmin();
       }
+    }
+
+    // Payment chosen at checkout. Nothing is charged on the site: "advance" means the customer
+    // sends part of the price by Easypaisa or bank transfer after the owner confirms it.
+    // The advance share must be the one the owner set in Admin > Settings > Payments.
+    function advancePercentSetting() {
+      let path = /databases/$(database)/documents/settings/payments;
+      return exists(path) ? get(path).data.get('advancePercent', 50) : 50;
+    }
+    function validNewPayment(p) {
+      return p is map
+        && p.keys().hasOnly(['plan', 'method', 'advancePercent', 'status'])
+        && p.status == 'unpaid'
+        && ((p.get('plan', 'cod') == 'cod' && p.method in ['cod', 'whatsapp'] && p.get('advancePercent', 0) == 0)
+            || (p.get('plan', 'cod') == 'advance' && p.method in ['easypaisa', 'bank']
+                && p.get('advancePercent', 0) is int && p.advancePercent > 0
+                && p.advancePercent == advancePercentSetting()));
+    }
+
+    // Once the owner has confirmed the price, the customer can say "I sent the advance" with the
+    // transaction ID (and correct it until the owner has checked it). Only the owner can mark it received.
+    function customerAdvanceSubmit() {
+      let before = resource.data.payment;
+      let after = data().payment;
+      return before.get('plan', 'cod') == 'advance'
+        && resource.data.pricing.finalPrice != null
+        && !(resource.data.status in ['received', 'rejected', 'cancelled'])
+        && before.status in ['unpaid', 'advance_submitted']
+        && after.diff(before).affectedKeys().hasOnly(['status', 'advanceTid', 'advanceMethod', 'advanceSubmittedAt'])
+        && after.status == 'advance_submitted'
+        && after.advanceTid is string && after.advanceTid.matches('^[A-Za-z0-9-]{4,40}$')
+        && after.advanceMethod in ['easypaisa', 'bank']
+        && after.advanceSubmittedAt == request.time;
     }
 
     // The customer's side of the chat summary: they can say they sent a message or read the

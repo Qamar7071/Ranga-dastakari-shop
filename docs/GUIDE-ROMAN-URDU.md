@@ -165,7 +165,30 @@ se behtar live website (https) par chalta hai.
 5. Kaam ke saath status aage barhayein: **Update status** box mein "Move to …" button:
    Designing → Making → Quality check → Dispatched → Delivered.
    Customer ko har tabdeeli apne order page par foran nazar aati hai.
-6. Paisay mil jaayein to **Mark as paid**.
+6. Paisay: order page par **Payment** ka box (neeche dekhein "Advance payment").
+
+### Advance payment (Easypaisa / bank) aur baqi delivery par
+Pehle ek dafa: **Admin → Settings → Payments** mein
+- **Advance (%)**: kitna pehle lena hai (shuru mein 50%). 0 likhein to advance band.
+- **Also allow full cash on delivery**: on rahe to customer poora cash on delivery bhi chun sakta hai.
+- **Easypaisa** ka number aur account title, aur/ya **Bank** ka naam, account title, account
+  number ya IBAN. Phir **Save payment settings**.
+- Jab tak koi account nahi bharte, checkout par sirf cash on delivery dikhta hai.
+
+Har order par:
+1. Customer checkout par **"50% advance, rest on delivery"** chunta hai (Easypaisa ya bank).
+2. Aap price confirm karte hain (**Accept & confirm price**). Tab customer ke order page par asli
+   advance (maslan Rs 3,000), aap ka Easypaisa number ya bank account aur **Transaction ID** ka
+   khana aa jata hai.
+3. Customer apni Easypaisa ya bank app se paisay bhejta hai aur Transaction ID likh kar
+   **I have sent the advance** dabata hai.
+4. Aap ko Orders mein **Payments to check** filter mein order nazar aata hai. Apni Easypaisa ya bank
+   app mein wohi Transaction ID dhoondein. Paisay aa gaye hon to **Advance received** dabayein.
+5. Delivery ke baad baqi paisay mil jaayein to **Mark fully paid**. Ghalti ho jaaye to **Undo**.
+
+Zaroori: website khud paisay nahi leti aur Transaction ID ko Easypaisa ya bank se check nahi karti.
+Is liye **Advance received** sirf apni app mein paisay dekh kar dabayein. Customer khud kabhi
+"paid" nahi kar sakta.
 
 ### Customer se baat karna (Messages)
 - Har order page par **Messages** ka box hai. Likhein aur **Enter** dabayein (ya Send button).
@@ -190,8 +213,17 @@ se behtar live website (https) par chalta hai.
    aa jaati hai.
 4. Sab products ke liye ek saath qaide (material, extra rang, naam likhwane ki fees, quantity
    discount): **Settings → Pricing rules**.
-5. Launch se pehle sample products hatane hon to: **Products → Remove demo data**. Aap ke apne
+5. **Sir ko dikhane ke liye** sample products: **Products → Add sample products**. Ek click mein
+   6 categories aur 19 sample products aa jaate hain, har product mein 5 rang. Har ek par "Sample"
+   likha hota hai.
+6. Launch se pehle sample products hatane hon to: **Products → Remove demo data**. Aap ke apne
    products aur orders ko kuch nahi hota.
+
+### Customer apni photo bheje (reference photo)
+Har product par **Customize this piece** button hai (product edit mein "Customizable" on ho). Studio
+ke **Personalise** step mein customer **Upload a reference photo** se apni photo laga sakta hai ke
+cheez kaisi chahiye. Photo order ke saath aap ko order page par nazar aati hai. Storage abhi on na ho
+to bhi order chala jata hai: photo ki chhoti copy order ke andar save ho jaati hai.
 
 ### Sirf owner bechta hai
 Yeh ek hi owner ki dukaan hai. Website par jo bhi account banata hai woh customer hota hai. Products
@@ -238,7 +270,8 @@ mukhtasar tareeqa yeh hai:
    - **Storage** → is ke liye **Blaze** plan chahiye (chhoti dukaan ke liye aam taur par muft rehta
      hai, magar card lagana parta hai). Google Cloud Billing mein **$1 ka budget alert** laga dein.
      Shuru mein ye chhor bhi sakte hain: website free plan par sample photos ke saath chal jaati
-     hai, bas product ki nayi photos aur customer ki reference photo upload ke liye Storage chahiye.
+     hai. Customer ki reference photo tab order ke andar chhoti copy ki shakal mein save hoti hai. Apne
+     products ki nayi photos upload karne ke liye Storage chahiye.
    - **Project settings → Your apps → Web app** banayein aur config copy karein.
 2. Project folder mein `.env.example` ki copy `.env.local` naam se banayein aur config us mein paste
    karein. `VITE_USE_EMULATORS=false` rakhein.
@@ -326,8 +359,10 @@ nahi chalta, parhne mein mushkil hota hai, is liye text ke liye usi rang ka gehr
 
 ## Zaroori baatein
 
-- **Online card payment nahi hai.** Payment Cash on Delivery ya WhatsApp par hoti hai, aur owner khud
-  "Mark as paid" karta hai. Card payment ke liye asli payment gateway chahiye.
+- **Payment gateway nahi hai.** Advance customer apni Easypaisa ya bank app se bhejta hai aur
+  Transaction ID likhta hai; owner apni app mein check kar ke "Advance received" karta hai. Website
+  khud paisay nahi kaat'ti. Automatic check ya card payment ke liye merchant account aur asli payment
+  gateway (maslan Easypaisa merchant, JazzCash, Safepay) chahiye.
 - **3D preview nahi hai.** Studio product ki asli photo dikhata hai, saath chune hue options likhe hote
   hain.
 - **Sample products** par "Sample" likha hota hai. Yeh asli stock nahi hai; launch se pehle

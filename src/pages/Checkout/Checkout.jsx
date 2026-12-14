@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { Timestamp } from 'firebase/firestore'
-import { Lock, Truck, MessageCircle, AlertCircle, Sparkles } from 'lucide-react'
+import { Lock, Truck, Wallet, AlertCircle, Sparkles } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { Input, Textarea, Select, Checkbox } from '../../components/ui/Field'
 import { EmptyState, PageLoader, Notice } from '../../components/ui/Feedback'
@@ -20,17 +20,14 @@ import { estimatePrice, shippingFor } from '../../utils/pricing'
 import { productImage } from '../../utils/product'
 import { formatPrice, formatRange } from '../../utils/format'
 import { makeOrderCode } from '../../utils/slug'
-import { dataUrlToBlob } from '../../utils/imageCompress'
+import { dataUrlToBlob, shrinkToDataUrl } from '../../utils/imageCompress'
 import { PROVINCES } from '../../utils/constants'
 import { newOrderId, createOrder } from '../../services/orderService'
 import { notifyOwnerOfOrder } from '../../services/orderAlertService'
 import { uploadImage } from '../../services/storageService'
 import { updateUserProfile } from '../../services/userService'
+import { checkoutPlans, advanceMethods, advanceVia, percentOf, METHOD_LABELS } from '../../utils/payment'
 
-const PAYMENT = [
-  { id: 'cod', icon: Truck, title: 'Cash on Delivery', text: 'Pay in cash when your order arrives.' },
-  { id: 'whatsapp', icon: MessageCircle, title: 'Confirm on WhatsApp', text: 'We agree payment details with you on WhatsApp (e.g. bank transfer) before we start.' },
-]
 
 const schema = {
   name: [rules.required('Please enter the receiver’s name.'), rules.max(80)],
@@ -42,6 +39,21 @@ const schema = {
   notes: [rules.max(300)],
 }
 
+/**
+ * Upload the reference photo to Storage. If Storage is not set up (or does not answer in time),
+ * keep a small copy inside the order instead, so the order still goes through with the photo.
+ */
+async function uploadReference(dataUrl, path) {
+  try {
+    const blob = await dataUrlToBlob(dataUrl)
+    const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('upload timed out')), 25_000))
+    return await Promise.race([uploadImage(blob, path, { compress: false }), timeout])
+  } catch (err) {
+    console.warn('Reference photo upload failed, keeping a small copy in the order instead', err)
+    return { url: await shrinkToDataUrl(dataUrl), path: '', inline: true }
+  }
+}
+
 export default function Checkout() {
   useDocumentTitle('Checkout')
   const [params] = useSearchParams()
@@ -50,9 +62,16 @@ export default function Checkout() {
   const { user, profile, profileLoaded } = useAuth()
   const bag = useBag()
   const { getById, loading } = useCatalog()
-  const { pricing, store } = useSettings()
+  const { pricing, store, payments } = useSettings()
   const { toast } = useToast()
-  const [payment, setPayment] = useState('cod')
+  // Payment: the plans the owner offers (Admin > Settings > Payments). The first one is preselected.
+  const plans = checkoutPlans(payments)
+  const methods = advanceMethods(payments)
+  const [planChoice, setPlanChoice] = useState(null)
+  const [methodChoice, setMethodChoice] = useState(null)
+  const plan = plans.includes(planChoice) ? planChoice : plans[0]
+  const method = methods.includes(methodChoice) ? methodChoice : methods[0]
+  const pct = payments.advancePercent
   const [saveProfile, setSaveProfile] = useState(true)
   const [stage, setStage] = useState('')
   const [customCoupon, setCustomCoupon] = useState('')
@@ -151,8 +170,7 @@ export default function Checkout() {
       const items = built.items.map((i) => ({ ...i, customization: i.customization ? { ...i.customization } : null }))
       if (mode === 'custom' && ref?.dataUrl) {
         setStage('Uploading your reference image…')
-        const blob = await dataUrlToBlob(ref.dataUrl)
-        items[0].customization.referenceImage = await uploadImage(blob, `references/${user.uid}/${orderId}/reference`, { compress: false })
+        items[0].customization.referenceImage = await uploadReference(ref.dataUrl, `references/${user.uid}/${orderId}/reference`)
       }
       setStage('Placing your order…')
       const order = {
@@ -185,7 +203,9 @@ export default function Checkout() {
           estimatedTo: delivery ? Timestamp.fromDate(delivery.to) : null,
           trackingNo: '',
         },
-        payment: { method: payment, status: 'unpaid' },
+        payment: plan === 'advance'
+          ? { plan: 'advance', method, advancePercent: pct, status: 'unpaid' }
+          : { plan: 'cod', method: 'cod', advancePercent: 0, status: 'unpaid' },
       }
       await createOrder(orderId, order)
       notifyOwnerOfOrder(orderId) // email to the owner; never blocks or fails the order
@@ -252,18 +272,43 @@ export default function Checkout() {
 
           <section aria-labelledby="payment-title" className="card-surface p-6 sm:p-8">
             <h2 id="payment-title" className="text-lg font-semibold">Payment</h2>
-            <p className="mt-1 text-sm muted">No online payment is taken. Choose how you would like to pay.</p>
+            <p className="mt-1 text-sm muted">
+              Nothing is charged on this website. {plan === 'advance'
+                ? 'Once we confirm the final price, your order page shows our account details: you send the advance from your own app and type the transaction ID there.'
+                : 'You pay in cash when your order arrives.'}
+            </p>
             <div className="mt-5 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-labelledby="payment-title">
-              {PAYMENT.map(({ id, icon: Icon, title, text }) => (
-                <label key={id} className={`flex cursor-pointer gap-3 rounded-2xl border-2 p-4 transition-colors ${payment === id ? 'border-chocolate bg-cream/40' : 'border-cream hover:border-line'}`}>
-                  <input type="radio" name="payment" value={id} checked={payment === id} onChange={() => setPayment(id)} className="mt-1 size-4 accent-chocolate" />
-                  <span>
-                    <span className="flex items-center gap-2 font-semibold"><Icon className="size-4 text-terracotta-dark" />{title}</span>
-                    <span className="mt-1 block text-sm muted">{text}</span>
-                  </span>
-                </label>
-              ))}
+              {plans.map((id) => {
+                const advance = id === 'advance'
+                const Icon = advance ? Wallet : Truck
+                return (
+                  <label key={id} className={`flex cursor-pointer gap-3 rounded-2xl border-2 p-4 transition-colors ${plan === id ? 'border-chocolate bg-cream/40' : 'border-cream hover:border-line'}`}>
+                    <input type="radio" name="payment-plan" value={id} checked={plan === id} onChange={() => setPlanChoice(id)} className="mt-1 size-4 accent-chocolate" />
+                    <span>
+                      <span className="flex items-start gap-2 font-semibold"><Icon className="mt-1 size-4 shrink-0 text-terracotta-dark" aria-hidden />{advance ? `${pct}% advance, rest on delivery` : 'Cash on delivery'}</span>
+                      <span className="mt-1 block text-sm muted">
+                        {advance
+                          ? `About ${formatPrice(percentOf(total, pct))} by ${advanceVia(payments)} before we start, and the rest when it arrives.`
+                          : 'Pay the full amount in cash when your order arrives.'}
+                      </span>
+                    </span>
+                  </label>
+                )
+              })}
             </div>
+            {plan === 'advance' && methods.length > 1 && (
+              <fieldset className="mt-5">
+                <legend className="text-sm font-semibold">I will pay the advance with</legend>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {methods.map((m) => (
+                    <label key={m} className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-terracotta-dark ${method === m ? 'border-chocolate bg-chocolate text-ivory' : 'border-line bg-white hover:border-chocolate/40'}`}>
+                      <input type="radio" name="payment-method" value={m} checked={method === m} onChange={() => setMethodChoice(m)} className="sr-only" />
+                      {METHOD_LABELS[m]}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
           </section>
         </div>
 
@@ -299,6 +344,15 @@ export default function Checkout() {
               <div className="flex justify-between"><dt className="muted">Delivery</dt><dd>{shipping ? formatPrice(shipping) : 'Free'}</dd></div>
               <div className="flex justify-between border-t border-cream pt-3 text-base font-semibold"><dt>Estimated total</dt><dd>{formatPrice(total)}</dd></div>
             </dl>
+            {plan === 'advance' && (
+              <div className="rounded-xl bg-cream/60 px-3 py-2.5 text-sm">
+                <dl className="space-y-1">
+                  <div className="flex justify-between gap-3"><dt className="muted">Advance ({pct}%)</dt><dd className="whitespace-nowrap font-semibold">≈ {formatPrice(percentOf(total, pct))}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="muted">On delivery</dt><dd className="whitespace-nowrap">≈ {formatPrice(total - percentOf(total, pct))}</dd></div>
+                </dl>
+                <p className="mt-1.5 text-xs muted">You send the advance after we confirm the final price.</p>
+              </div>
+            )}
             {delivery && <p className="text-sm muted">Estimated delivery: <span className="font-semibold text-chocolate">{formatRange(delivery.from, delivery.to)}</span></p>}
             {mode === 'custom' && <p className="rounded-xl bg-[#F7E7C8] p-3 text-xs text-[#6A4A12]">Custom orders may require final price confirmation by the shop before work begins.</p>}
             <Button type="submit" variant="accent" size="lg" className="w-full" icon={Lock} loading={!!stage || form.submitting} disabled={built.problems.length > 0}>

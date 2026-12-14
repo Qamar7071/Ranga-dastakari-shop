@@ -81,14 +81,20 @@ and architecture write-up is in [`docs/PHASE-1-ARCHITECTURE.md`](docs/PHASE-1-AR
   **never** presented as a live 3D render.
 - **Gift Finder**: pick an occasion and a budget, and get matching pieces.
 - **Bag and checkout**: coupons, a delivery fee with a free-delivery threshold, address
-  prefilled from the profile, and
-  **Cash on Delivery or a WhatsApp confirmation only** (see
+  prefilled from the profile, and a choice of **part advance (Easypaisa or bank transfer), rest on
+  delivery** or **cash on delivery**, as the owner sets it. No money moves through the website (see
   [What this project does not do](#what-this-project-does-not-do)).
+- **Reference photo**: in the Studio a customer can attach a photo of how they want the piece.
+  Every sample product can be customised. If Firebase Storage is not set up yet, a small copy of the
+  photo is kept inside the order instead, so the order still goes through.
 - **Customer dashboard**:
   - Orders with a live status timeline.
   - **Messages** with the studio on each order (colours, size, delivery), with a "New reply"
     badge when the studio answers.
   - The final price, once the studio confirms it.
+  - **Payment** box: once the price is confirmed it shows the exact advance, the shop's Easypaisa
+    number or bank account (with Copy buttons) and a field for the **transaction ID**. The status
+    then reads "Advance sent, being checked" until the owner marks it received.
   - Cancel while the order is still "Received".
   - Reviews of delivered items.
   - Wishlist (prices and availability are live; pieces the owner has hidden are counted, with a
@@ -265,15 +271,15 @@ Windows asks whether to allow Node.js or Java on the network, choose **Private n
 npm test
 ```
 
-This runs 49 unit tests: the price estimator (including the worked example that comes to Rs
+This runs 55 unit tests: the price estimator (including the worked example that comes to Rs
 6,730), coupons, delivery fees, WhatsApp links, the order status rules, analytics, the shop filters,
-and the new-order email function (`tests/api`).
+the payment plans, and the new-order email function (`tests/api`).
 
 ```bash
 npm run test:rules
 ```
 
-This runs 36 Firestore and Storage security-rule tests. It starts its own emulators, so **stop
+This runs 42 Firestore and Storage security-rule tests. It starts its own emulators, so **stop
 `npm run emulators` first**. The tests clear the emulator database, so never point them at the
 emulators that hold your dev data.
 
@@ -297,8 +303,8 @@ You need to do this once, on your own computer.
 4. Open **Build → Storage → Get started**. Storage needs the pay-as-you-go **Blaze** plan. It has
    a free monthly allowance, so a small shop usually pays nothing, but a card must be on file. Set
    a **budget alert** (for example $1) in Google Cloud Billing. You can skip this step at first: the
-   site runs on the free plan with the sample photos, but uploading product photos and customers'
-   reference photos needs Storage.
+   site runs on the free plan with the sample photos, and customers' reference photos are then
+   kept as a small copy inside the order. Uploading your own product photos needs Storage.
 5. Open **Project settings → General → Your apps**, add a **Web app**, and copy its config.
 
 ### 2. Connect the site
@@ -335,7 +341,14 @@ npm run deploy:firestore -- --project YOUR-PROJECT-ID
 
 ### 4. Load the starter catalogue (optional)
 You can skip this: the site works with no products yet, and you add your own categories and
-products in the dashboard. To start with the sample catalogue instead (it needs your computer):
+products in the dashboard.
+
+The easiest way to show how the shop looks: sign in as the owner and press **Admin → Products →
+Add sample products**. It adds the six categories and the 19 **sample** products (each with 5
+colours) in one click, from the browser. They carry a "Sample" badge, and **Remove demo data**
+takes them away again.
+
+Or, from your computer:
 1. In **Project settings → Service accounts**, click **Generate new private key** and save the file
    in the project folder as `service-account.json`.
 2. Run:
@@ -437,7 +450,12 @@ can read it, a fake token is refused, and only an order placed in the last 15 mi
    cut from inspiration screenshots. No page uses them on its own: the About page, the sign-in
    pages, the collection tiles and the custom-order band all take their photos from your products,
    so once the demo data is gone the site shows only your own pictures.
-5. **Coupons**: create a welcome code if you want one.
+5. **Settings → Payments**: the advance share (50% by default; 0 means no advance), whether full
+   cash on delivery is also allowed, and your **Easypaisa** number and/or **bank account** (bank,
+   title, account number or IBAN). The advance option appears at checkout only once at least one
+   account is filled in; until then customers see cash on delivery only. These details are shown
+   to customers on their order page, so use the account you want paid into.
+6. **Coupons**: create a welcome code if you want one.
 
 ### Daily work
 1. A new order arrives as **Received**; the Orders menu shows a count. Open it, look at the design,
@@ -448,7 +466,12 @@ can read it, a fake token is refused, and only an order placed in the last 15 mi
 3. Move it forward as you work: Designing → Making → Quality check → Dispatched → Delivered, with
    the "Move to …" button in **Update status** on the order page. The customer sees every change
    live on their order page.
-4. Press **Mark as paid** when the cash or transfer arrives.
+4. **Payment** box on the order page. With the advance plan, the customer sees how much to send
+   once you accept the price, sends it from their own app and types the transaction ID. Orders
+   waiting for you show under the **Payments to check** filter. Find that transaction ID in your
+   Easypaisa or banking app, then press **Advance received**. After delivery, press **Mark fully
+   paid**. For cash on delivery there is just **Mark fully paid**. **Undo** steps back if you
+   pressed the wrong one.
 5. After delivery, the customer can leave a review. Approve it in **Reviews** to show it on the
    product page.
 
@@ -560,9 +583,14 @@ headings and tinted fills.
 
 ## What this project does not do
 
-- **No online card payments.** Payment is Cash on Delivery or arranged on WhatsApp, and the admin
-  marks orders paid by hand. Card payments need a real gateway (for example Safepay, PayFast or
-  Stripe) plus a server to verify payments; none of that is simulated.
+- **No payment gateway.** The website never takes money. For the advance, the customer pays from
+  their own Easypaisa or banking app and types the transaction ID; the website does **not** check
+  it with Easypaisa or the bank. The owner checks it in their own app and marks it received by
+  hand. The security rules let a customer only *report* a transaction ID (after the price is
+  confirmed), never mark anything as paid, and the advance share must match the owner's setting.
+  Automatic checking or card payments need a merchant account with a real gateway (for example
+  Easypaisa merchant, JazzCash, Safepay or PayFast) plus a server to verify payments; none of that
+  is simulated.
 - **WhatsApp is click-to-chat** (`wa.me` links with a prefilled message). A person presses Send;
   nothing is automated.
 - **No live 3D preview.** The Studio shows the product photo with the chosen options listed beside

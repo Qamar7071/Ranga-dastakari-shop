@@ -1,3 +1,4 @@
+import { DEFAULT_PAYMENTS } from './payment.js'
 // Default configuration. Every value here can be changed by the owner in
 // Admin > Settings; Firestore values always win over these defaults.
 
@@ -55,6 +56,8 @@ export const DEFAULT_SETTINGS = {
   catalog: {
     occasions: DEFAULT_OCCASIONS,
   },
+  // How customers pay: see src/utils/payment.js. Account details stay empty until the owner adds them.
+  payments: DEFAULT_PAYMENTS,
 }
 
 export const COMPLEXITY_OPTIONS = [

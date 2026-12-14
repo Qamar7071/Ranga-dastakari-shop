@@ -8,6 +8,7 @@ import { CouponField, useCoupon } from './CouponField'
 import { useBag } from '../../context/BagContext'
 import { useCatalog } from '../../context/CatalogContext'
 import { useSettings } from '../../context/SettingsContext'
+import { shopPaymentSentence } from '../../utils/payment'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { resolveBag } from '../../utils/bag'
 import { shippingFor } from '../../utils/pricing'
@@ -17,7 +18,7 @@ export default function Bag() {
   useDocumentTitle('Your bag')
   const bag = useBag()
   const { getById, loading } = useCatalog()
-  const { pricing, store } = useSettings()
+  const { pricing, store, payments } = useSettings()
   const lines = useMemo(() => resolveBag(bag.items, getById, pricing), [bag.items, getById, pricing])
   const subtotal = lines.reduce((n, l) => n + (l.line?.total || 0), 0)
   const coupon = useCoupon(bag.couponCode, subtotal)
@@ -70,7 +71,7 @@ export default function Bag() {
                 <div className="flex justify-between border-t border-cream pt-3 text-base font-semibold"><dt>Estimated total</dt><dd>{formatPrice(afterDiscount + shipping)}</dd></div>
               </dl>
               <Button to={blocked ? undefined : '/checkout'} disabled={blocked} variant="accent" size="lg" className="w-full" iconRight={ArrowRight}>Checkout</Button>
-              <p className="text-center text-xs muted">Pay cash on delivery. Nothing is charged online.</p>
+              <p className="text-center text-xs muted">{shopPaymentSentence(payments)}</p>
             </div>
           </aside>
         </div>

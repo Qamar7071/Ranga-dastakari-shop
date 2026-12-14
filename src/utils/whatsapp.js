@@ -1,5 +1,6 @@
 import { formatPrice } from './format'
 import { statusLabel } from './orderStatus'
+import { planLabel, isAdvancePlan, advanceAmount, balanceAmount } from './payment'
 
 /** Normalise a Pakistani (or international) number to wa.me digits. */
 export function normalizePhone(phone = '') {
@@ -23,7 +24,7 @@ export function orderConfirmationText(order, storeName = 'Rang-o-Dastakari') {
     `I have placed order *${order.orderCode}*.`,
     ...order.items.map((i) => `• ${i.name} × ${i.qty}`),
     `Estimated total: ${formatPrice(order.pricing?.estimatedTotal)}`,
-    `Payment: ${order.payment?.method === 'cod' ? 'Cash on Delivery' : 'Confirm on WhatsApp'}`,
+    `Payment: ${planLabel(order.payment)}`,
     'Please confirm my order. Thank you!',
   ]
   return lines.join('\n')
@@ -32,7 +33,12 @@ export function orderConfirmationText(order, storeName = 'Rang-o-Dastakari') {
 export function statusUpdateText(order, storeName = 'Rang-o-Dastakari') {
   const name = order.customer?.name?.split(' ')[0] || ''
   const lines = [`Assalam o Alaikum ${name}!`, `Your ${storeName} order *${order.orderCode}* is now: *${statusLabel(order.status)}*.`]
-  if (order.pricing?.finalPrice != null) lines.push(`Confirmed price: ${formatPrice(order.pricing.finalPrice)}`)
+  if (order.pricing?.finalPrice != null) {
+    lines.push(`Confirmed price: ${formatPrice(order.pricing.finalPrice)}`)
+    if (isAdvancePlan(order) && order.payment?.status === 'unpaid' && !['rejected', 'cancelled'].includes(order.status)) {
+      lines.push(`Advance to send: ${formatPrice(advanceAmount(order))} (the rest, ${formatPrice(balanceAmount(order))}, on delivery). Our account details are on your order page.`)
+    }
+  }
   if (order.status === 'rejected' && order.rejectionReason) lines.push(`Reason: ${order.rejectionReason}`)
   if (order.delivery?.trackingNo) lines.push(`Tracking no: ${order.delivery.trackingNo}`)
   lines.push('You can track it any time from your account. Thank you!')

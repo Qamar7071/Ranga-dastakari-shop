@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, Pencil, Trash2, Eraser } from 'lucide-react'
+import { Plus, Pencil, Trash2, Eraser, PackagePlus } from 'lucide-react'
 import { AdminHeader, Table, SearchInput } from '../../components/admin/AdminUI'
 import { Button } from '../../components/ui/Button'
 import { Badge, SampleBadge } from '../../components/ui/Badge'
@@ -11,7 +11,7 @@ import { useCatalog } from '../../context/CatalogContext'
 import { useSettings } from '../../context/SettingsContext'
 import { useToast } from '../../context/ToastContext'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
-import { adminListProducts, deleteProduct, deleteDemoData } from '../../services/productService'
+import { adminListProducts, deleteProduct, deleteDemoData, addSampleCatalog } from '../../services/productService'
 import { productImage, priceRange, isLowStock } from '../../utils/product'
 import { formatPrice } from '../../utils/format'
 import { AVAILABILITY } from '../../utils/constants'
@@ -26,6 +26,7 @@ export default function Products() {
   const [q, setQ] = useState('')
   const [toDelete, setToDelete] = useState(null)
   const [demoConfirm, setDemoConfirm] = useState(false)
+  const [sampleConfirm, setSampleConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
 
   const products = useMemo(() => {
@@ -67,6 +68,22 @@ export default function Products() {
     }
   }
 
+  const addSamples = async () => {
+    setBusy(true)
+    try {
+      const n = await addSampleCatalog()
+      toast({ title: 'Sample products added', description: `${n} sample products are now in the shop, each marked Sample.` })
+      setSampleConfirm(false)
+      reload()
+      catalog.reload()
+    } catch (err) {
+      toast({ title: 'Could not add sample products', description: friendlyFirebaseError(err), tone: 'error' })
+    } finally {
+      setBusy(false)
+    }
+  }
+  const sampleButton = (size) => <Button variant="secondary" size={size} icon={PackagePlus} onClick={() => setSampleConfirm(true)}>Add sample products</Button>
+
   return (
     <div>
       <AdminHeader
@@ -74,7 +91,9 @@ export default function Products() {
         description="Every product in your shop. Products marked Sample are demo data, not real inventory."
         actions={
           <>
-            {demoCount > 0 && <Button variant="secondary" size="sm" icon={Eraser} onClick={() => setDemoConfirm(true)}>Remove demo data ({demoCount})</Button>}
+            {demoCount > 0
+              ? <Button variant="secondary" size="sm" icon={Eraser} onClick={() => setDemoConfirm(true)}>Remove demo data ({demoCount})</Button>
+              : sampleButton('sm')}
             <Button to="/admin/products/new" icon={Plus} size="sm">New product</Button>
           </>
         }
@@ -83,7 +102,7 @@ export default function Products() {
       {/* Phones: a card per product with price, stock and the edit/delete buttons in view. */}
       <ul className="space-y-3 md:hidden" aria-label="Products">
         {products.length === 0 ? (
-          <li><EmptyState title="No products" description="Create your first product." action={<Button to="/admin/products/new" icon={Plus}>New product</Button>} /></li>
+          <li><EmptyState title="No products" description="Create your first product, or add sample products to show how the shop looks." action={<div className="flex flex-wrap justify-center gap-2"><Button to="/admin/products/new" icon={Plus}>New product</Button>{sampleButton('md')}</div>} /></li>
         ) : (
           products.map((p) => (
             <li key={p.id} className="card-surface flex items-center gap-3 p-3">
@@ -111,7 +130,7 @@ export default function Products() {
         )}
       </ul>
       <div className="max-md:hidden">
-      <Table head={['Product', 'Category', 'Price', 'Availability', 'Status', '']} empty={products.length === 0 && <EmptyState className="m-4 border-0" title="No products" description="Create your first product." action={<Button to="/admin/products/new" icon={Plus}>New product</Button>} />}>
+      <Table head={['Product', 'Category', 'Price', 'Availability', 'Status', '']} empty={products.length === 0 && <EmptyState className="m-4 border-0" title="No products" description="Create your first product, or add sample products to show how the shop looks." action={<div className="flex flex-wrap justify-center gap-2"><Button to="/admin/products/new" icon={Plus}>New product</Button>{sampleButton('md')}</div>} />}>
         {products.map((p) => (
           <tr key={p.id} className="hover:bg-cream/60">
             <td className="px-4 py-3">
@@ -138,6 +157,15 @@ export default function Products() {
       </Table>
       </div>
       <ConfirmDialog open={!!toDelete} onClose={() => setToDelete(null)} onConfirm={remove} loading={busy} title="Delete product?" message={`“${toDelete?.name}” and its uploaded images will be permanently deleted. Past orders keep their own copy of the details.`} confirmLabel="Delete" />
+      <ConfirmDialog
+        open={sampleConfirm}
+        onClose={() => setSampleConfirm(false)}
+        onConfirm={addSamples}
+        loading={busy}
+        title="Add sample products?"
+        message="Adds 19 sample products in 6 categories, each with 5 colours, so you can show how the shop works. Every one is marked Sample, and their photos are small placeholders, not your work. Remove them with “Remove demo data” before real customers order."
+        confirmLabel="Add sample products"
+      />
       <ConfirmDialog open={demoConfirm} onClose={() => setDemoConfirm(false)} onConfirm={removeDemo} loading={busy} title="Remove all demo data?" message="This deletes every sample product, sample review and sample coupon, and takes the sample photos off the sample categories. Your own products, categories and orders are not touched." confirmLabel="Remove demo data" />
     </div>
   )

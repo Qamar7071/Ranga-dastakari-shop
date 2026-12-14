@@ -57,3 +57,16 @@ export async function dataUrlToBlob(dataUrl) {
   const res = await fetch(dataUrl)
   return res.blob()
 }
+
+/**
+ * A small copy of a photo as a data URL (at most about `maxChars`), for keeping it inside an
+ * order document when it cannot be uploaded to Storage.
+ */
+export async function shrinkToDataUrl(dataUrl, maxChars = 300_000) {
+  const src = await dataUrlToBlob(dataUrl)
+  for (const [maxSize, quality] of [[1000, 0.72], [760, 0.66], [560, 0.6], [420, 0.55]]) {
+    const out = await blobToDataUrl(await compressImage(src, { maxSize, quality }))
+    if (out.length <= maxChars) return out
+  }
+  throw new Error('Your reference photo is too large. Please go back and choose a smaller one.')
+}

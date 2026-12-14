@@ -8,7 +8,8 @@ import { useOrder } from '../../hooks/useOrders'
 import { useSettings } from '../../context/SettingsContext'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import { orderConfirmationText } from '../../utils/whatsapp'
-import { formatRange } from '../../utils/format'
+import { formatRange, formatPrice } from '../../utils/format'
+import { planLabel, isAdvancePlan, percentOf } from '../../utils/payment'
 
 export default function OrderSuccess() {
   useDocumentTitle('Order placed')
@@ -43,7 +44,13 @@ export default function OrderSuccess() {
             <p>{order.delivery.name} · {order.delivery.phone}</p>
             <p className="muted">{order.delivery.address}, {order.delivery.city}, {order.delivery.province}</p>
             {order.delivery.estimatedFrom && <p className="pt-2">Estimated: <strong>{formatRange(order.delivery.estimatedFrom, order.delivery.estimatedTo)}</strong></p>}
-            <p className="pt-2">Payment: <strong>{order.payment.method === 'cod' ? 'Cash on Delivery' : 'Confirm on WhatsApp'}</strong></p>
+            <p className="pt-2">Payment: <strong>{planLabel(order.payment)}</strong></p>
+            {isAdvancePlan(order) && (
+              <p className="pt-1 muted">
+                About {formatPrice(percentOf(order.pricing.estimatedTotal, order.payment.advancePercent))} in advance. Please wait until we confirm the price:
+                your order page will then show the exact amount and where to send it.
+              </p>
+            )}
           </div>
         </div>
       </div>

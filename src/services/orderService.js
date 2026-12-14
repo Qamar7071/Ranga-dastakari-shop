@@ -148,6 +148,17 @@ export async function setPaymentStatus(order, status) {
   await updateDoc(doc(db, 'orders', order.id), { 'payment.status': status, updatedAt: serverTimestamp() })
 }
 
+/** Customer: "I sent the advance", with the transaction ID from their Easypaisa or bank app. */
+export async function submitAdvance(order, { method, tid }) {
+  await updateDoc(doc(db, 'orders', order.id), {
+    'payment.status': 'advance_submitted',
+    'payment.advanceMethod': method,
+    'payment.advanceTid': tid.trim(),
+    'payment.advanceSubmittedAt': serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  })
+}
+
 export async function saveAdminNote(order, adminNote) {
   await updateDoc(doc(db, 'orders', order.id), { adminNote, updatedAt: serverTimestamp() })
 }

@@ -3,12 +3,13 @@ import { Mail, Phone, MapPin, MessageCircle } from 'lucide-react'
 import { InstagramIcon, FacebookIcon, TikTokIcon } from '../brand/SocialIcons'
 import { Logo } from '../brand/Logo'
 import { useSettings } from '../../context/SettingsContext'
+import { shopPaymentShort } from '../../utils/payment'
 import { useCatalog } from '../../context/CatalogContext'
 import { waLink } from '../../utils/whatsapp'
 
 /** Every link here goes to a page that exists. */
 export function SiteFooter() {
-  const { store } = useSettings()
+  const { store, payments } = useSettings()
   const { categories } = useCatalog()
   const socials = [
     store.socials?.instagram && { href: store.socials.instagram, label: 'Instagram', Icon: InstagramIcon },
@@ -64,7 +65,7 @@ export function SiteFooter() {
         <div className="container-x flex flex-col gap-2 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {store.name || 'Rang-o-Dastakari'}. Handmade with love, designed by you.</p>
           <p>
-            Cash on delivery · Prices in PKR ·{' '}
+            {shopPaymentShort(payments)} · Prices in PKR ·{' '}
             <Link to="/admin/login" className="-my-2 inline-block py-2 font-medium text-chocolate hover:underline">Admin login</Link>
           </p>
         </div>

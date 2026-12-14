@@ -24,6 +24,7 @@ import { formatDateTime, formatRange } from '../../utils/format'
 import { nextStatuses } from '../../utils/orderStatus'
 import { friendlyFirebaseError } from '../../utils/validation'
 import { OrderChat } from '../../components/orders/OrderChat'
+import { CustomerPaymentPanel } from '../../components/orders/PaymentPanel'
 
 export default function OrderDetail() {
   const { orderId } = useParams()
@@ -112,8 +113,8 @@ function OrderView({ order }) {
             <p>{order.delivery.name} · {order.delivery.phone}</p>
             <p className="muted">{order.delivery.address}, {order.delivery.city}, {order.delivery.province}</p>
             {order.delivery.estimatedFrom && <p className="pt-2">Estimated: <strong>{formatRange(order.delivery.estimatedFrom, order.delivery.estimatedTo)}</strong></p>}
-            <p className="pt-2">Payment: <strong>{order.payment.method === 'cod' ? 'Cash on Delivery' : 'Confirm on WhatsApp'}</strong> · {order.payment.status === 'paid' ? 'Paid' : 'Unpaid'}</p>
           </section>
+          <CustomerPaymentPanel order={order} />
         </div>
       </div>
 

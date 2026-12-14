@@ -12,11 +12,16 @@ import { orderValue } from '../../utils/analytics'
 import { statusLabel } from '../../utils/orderStatus'
 import { hasUnreadChat } from '../../utils/chat'
 import { UnreadChatBadge } from '../../components/orders/OrderParts'
+import { PaymentStatusBadge } from '../../components/orders/PaymentPanel'
+import { planLabel, paymentStatusLabel, METHOD_LABELS } from '../../utils/payment'
+
+const shortPlan = (p = {}) => (p.plan === 'advance' ? `${p.advancePercent}% advance · ${METHOD_LABELS[p.advanceMethod || p.method]}` : p.method === 'whatsapp' ? 'WhatsApp' : 'COD')
 
 const FILTERS = [
   { id: 'all', label: 'All', test: () => true },
   { id: 'received', label: 'New', test: (o) => o.status === 'received' },
   { id: 'messages', label: 'Unread messages', test: (o) => hasUnreadChat(o, 'admin') },
+  { id: 'payments', label: 'Payments to check', test: (o) => o.payment?.status === 'advance_submitted' },
   { id: 'active', label: 'In progress', test: (o) => ['confirmed', 'designing', 'making', 'quality_check'].includes(o.status) },
   { id: 'dispatched', label: 'Dispatched', test: (o) => o.status === 'dispatched' },
   { id: 'delivered', label: 'Delivered', test: (o) => o.status === 'delivered' },
@@ -41,7 +46,7 @@ export default function Orders() {
   const download = () =>
     exportCsv('orders.csv', [
       ['Order', 'Date', 'Customer', 'Phone', 'City', 'Type', 'Items', 'Estimated', 'Final', 'Status', 'Payment'],
-      ...list.map((o) => [o.orderCode, formatDate(o.createdAt), o.customer.name, o.customer.phone, o.delivery?.city, o.type, o.items.map((i) => `${i.name} x${i.qty}`).join('; '), o.pricing.estimatedTotal, o.pricing.finalPrice ?? '', statusLabel(o.status), `${o.payment.method}/${o.payment.status}`]),
+      ...list.map((o) => [o.orderCode, formatDate(o.createdAt), o.customer.name, o.customer.phone, o.delivery?.city, o.type, o.items.map((i) => `${i.name} x${i.qty}`).join('; '), o.pricing.estimatedTotal, o.pricing.finalPrice ?? '', statusLabel(o.status), `${planLabel(o.payment)} / ${paymentStatusLabel(o.payment.status)}`]),
     ])
 
   return (
@@ -69,7 +74,7 @@ export default function Orders() {
                 <div className="mt-3 flex items-end justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate font-medium">{o.customer.name}</p>
-                    <p className="text-xs muted">{o.delivery?.city}{o.delivery?.city ? ' · ' : ''}{o.payment.method === 'cod' ? 'COD' : 'WhatsApp'} · {o.payment.status}</p>
+                    <p className="text-xs muted">{o.delivery?.city}{o.delivery?.city ? ' · ' : ''}{shortPlan(o.payment)} · {paymentStatusLabel(o.payment.status)}</p>
                   </div>
                   <p className="shrink-0 text-right font-semibold">
                     {formatPrice(orderValue(o))}
@@ -94,7 +99,7 @@ export default function Orders() {
             <td className="px-4 py-3"><span className="block font-medium">{o.customer.name}</span><span className="text-xs muted">{o.delivery?.city}</span></td>
             <td className="px-4 py-3">{o.type === 'custom' ? 'Custom' : 'Ready-made'}</td>
             <td className="px-4 py-3 font-semibold">{formatPrice(orderValue(o))}{o.pricing.finalPrice == null && <span className="block text-xs font-normal muted">estimate</span>}</td>
-            <td className="px-4 py-3 text-xs">{o.payment.method === 'cod' ? 'COD' : 'WhatsApp'} · <span className={o.payment.status === 'paid' ? 'font-semibold text-[#3E4630]' : 'muted'}>{o.payment.status}</span></td>
+            <td className="px-4 py-3 text-xs">{shortPlan(o.payment)}<span className="mt-1 block"><PaymentStatusBadge status={o.payment.status} /></span></td>
             <td className="px-4 py-3"><StatusBadge status={o.status} /></td>
           </tr>
         ))}
